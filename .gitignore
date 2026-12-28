@@ -1,0 +1,9 @@
+# Documents de travail, gardés en local
+visuels/
+graphify-out/
+.claude/
+CLAUDE.md
+IDEES.md
+
+# macOS
+.DS_Store
