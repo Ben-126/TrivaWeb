@@ -1,5 +1,6 @@
 # Documents de travail, gardés en local
 visuels/
+atelier/
 graphify-out/
 .claude/
 CLAUDE.md
@@ -7,3 +8,11 @@ IDEES.md
 
 # macOS
 .DS_Store
+
+# Outils
+node_modules/
+dist/
+.vercel
+
+# Secrets
+.env*

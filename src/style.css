@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  background: #f7f7f5;
+  color: #1c1c1e;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}

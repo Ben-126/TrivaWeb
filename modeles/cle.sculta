@@ -1,0 +1,10 @@
+# Loupe-clé de Triva, aux mesures exactes du logo (triva-logo-clair.svg).
+# Les dents sont des pièces séparées : elles poussent quand la loupe devient une clé.
+units("mm")
+def capsule(l, r) = revolve([(0.0, 0.0 - r)] + [(r * cos(pi * (i - 16) / 32), r * sin(pi * (i - 16) / 32)) for i in range(1, 17)] + [(r * cos(pi * i / 32), l + r * sin(pi * i / 32)) for i in range(0, 16)] + [(0.0, l + r)], segs=48)
+def bleu(m) = m | mat("bleu", color=(0.0, 0.195, 1.0), metallic=0.1, roughness=0.35) | smooth(60)
+anneau = bleu(torus(47, 7, segs=96, rings=32) | rot(90, 0, 0))
+manche = bleu(capsule(36, 8) | rot(0, 135, 0) | move(41.3, 0, -43.3))
+dent_1 = bleu(capsule(21, 7) | rot(0, 45, 0) | move(56.1, 0, -58.1))
+dent_2 = bleu(capsule(15, 7) | rot(0, 45, 0) | move(67.4, 0, -69.4))
+verre = sphere(41, segs=64, rings=32) | scale(1, 0.12, 1) | mat("verre", color=(0.92, 0.96, 1.0), roughness=0.03, transmission=1.0) | smooth(60)
