@@ -81,20 +81,20 @@ class Voyage implements Partie {
     this.#oublier()
   }
 
-  readonly #suivreSens = (remonte: boolean): void => {
+  readonly #suivreSens = (remonte: number): void => {
     if (this.#empile.matches) return
     this.#cible() // retient le point atteint, même entre deux images
-    if (remonte && this.#atteint > this.#retire) this.#liberer()
+    if (remonte > 0 && this.#atteint > this.#retire) this.#liberer(remonte)
   }
 
   /** En remontant, rien ne résiste : le défilement déjà utilisé quitte la page, sans que l'image bouge. */
-  #liberer(): void {
+  #liberer(remonte: number): void {
     if (this.#atteint >= MAC_OUVERT) this.#atteint = 1
     this.#retire = this.#atteint
     raccourcir(this.element, () => {
       this.element.style.setProperty('--v-retire', String(this.#retire))
       this.element.classList.toggle('v-fini', this.#retire === 1)
-    }, 0)
+    }, 0, remonte)
   }
 
   #mesurer(): void {

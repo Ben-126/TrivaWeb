@@ -56,12 +56,8 @@
   opacity: 1;
 }
 
-.x-mot,
-.x-phrase {
-  transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0, 0.1, 1), color 0.3s;
-}
-
 .x-mot {
+  transition: opacity 0.3s 0.15s, color 0.3s;
   min-width: 44px;
   min-height: 44px;
   padding: 0 10px;
@@ -95,11 +91,14 @@
   text-wrap: balance;
   visibility: hidden;
   opacity: 0;
+  transition: opacity 0.15s, transform 0.45s cubic-bezier(0.2, 0, 0.1, 1), visibility 0s 0.15s;
 }
 
+/* Elle attend que la phrase d'avant soit effacée : sur un écran étroit, elles ont la même place. */
 .x-actif .x-phrase {
   visibility: visible;
   opacity: 1;
+  transition: opacity 0.35s 0.12s, transform 0.45s 0.12s cubic-bezier(0.2, 0, 0.1, 1), visibility 0s;
 }
 
 /* Écran étroit : la phrase au-dessus de l'iPhone, les mots dessous. L'iPhone prend la place entre les deux. */
@@ -150,8 +149,10 @@
   transform: none;
 }
 
+/* Le mot et sa phrase ont la même place : l'un finit de s'effacer quand l'autre arrive. */
 .x-large .x-actif .x-mot {
   opacity: 0;
+  transition: opacity 0.12s, color 0.3s;
 }
 
 .x-large .x-pour-sources,

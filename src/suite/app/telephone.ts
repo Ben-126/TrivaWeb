@@ -1,4 +1,4 @@
-import { creer, creerIcone } from '../dom'
+import { animationsReduites, creer, creerIcone } from '../dom'
 import { APP } from '../textes'
 import { Feuille } from './feuille'
 import { creerTemoins, creerTrace } from './icones'
@@ -6,6 +6,7 @@ import { BOUTONS, DECOUVRIR, MODES, NOM_ECRAN, type Ecran, type Mode } from './t
 import { creerTouche, vueConversation, vueDecouvrir, vueHors, vueModes, type Gestes, type Vue, type VueConversation, type VueModes } from './vues'
 
 const HEURE = '09:41'
+const FONDU = 350 // millisecondes, comme dans telephone.css
 const MARGE_FIL = 24 // points au-dessus des images, comme en haut de la conversation
 /** Milieu de chaque onglet, en points, relevé sur l'app. */
 const MILIEUX = [68, 134, 204, 272, 331] as const
@@ -57,6 +58,8 @@ export class Telephone {
   montrer(ecran: Ecran): void {
     this.#feuille.fermer()
     this.#ecran.dataset.ecran = ecran
+    // Sur les autres écrans, la conversation s'efface telle qu'elle était.
+    if (this.#vues[ecran] === this.#conversation.element) this.#conversation.element.dataset.suite = ecran === 'images' ? 'medias' : 'boutons'
     for (const vue of new Set(Object.values(this.#vues))) {
       const visible = vue === this.#vues[ecran]
       vue.classList.toggle('x-visible', visible)
@@ -64,11 +67,22 @@ export class Telephone {
     }
     const decouvrir = ecran === 'decouvrir'
     this.#saisie.inert = decouvrir
-    this.#titre.textContent = decouvrir ? DECOUVRIR.titre : APP.onglets[0].nom
+    this.#titrer(decouvrir ? DECOUVRIR.titre : APP.onglets[0].nom)
     this.#onglets.forEach((onglet, i) => {
       if (i === (decouvrir ? 1 : 0)) onglet.setAttribute('aria-current', 'page')
       else onglet.removeAttribute('aria-current')
     })
+  }
+
+  /** Charge les images avant qu'on y arrive : elles n'apparaissent pas après coup. */
+  preparer(): void {
+    for (const image of this.#conversation.medias.querySelectorAll('img')) image.loading = 'eager'
+  }
+
+  #titrer(titre: string): void {
+    if (this.#titre.textContent === titre) return
+    this.#titre.textContent = titre
+    if (!animationsReduites()) this.#titre.animate({ opacity: [0, 1] }, FONDU)
   }
 
   /** Où la conversation doit être arrivée. lecture : de 0 (la question) à 1 (le bas des sources). */

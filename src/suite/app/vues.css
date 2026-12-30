@@ -145,9 +145,16 @@
   gap: calc(12 * var(--p));
 }
 
-[data-ecran='sources'] .x-medias,
-[data-ecran='images'] .x-chercher {
+.x-chercher,
+.x-medias {
+  transition: opacity 0.35s, visibility 0s;
+}
+
+[data-suite='boutons'] .x-medias,
+[data-suite='medias'] .x-chercher {
   visibility: hidden; /* garde sa place : la conversation ne saute pas */
+  opacity: 0;
+  transition: opacity 0.35s, visibility 0s 0.35s;
 }
 
 .x-medias {

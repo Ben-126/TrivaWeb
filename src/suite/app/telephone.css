@@ -152,6 +152,7 @@
 .x-vues {
   position: absolute;
   inset: 0;
+  isolation: isolate;
 }
 
 .x-vue {
@@ -159,15 +160,25 @@
   inset: calc(138 * var(--p)) 0 calc(170 * var(--p));
   display: flex;
   flex-direction: column;
+  z-index: 0;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.35s, visibility 0s 0.35s;
+  transition: opacity 0s 0.25s, visibility 0s 0.25s; /* l'ancienne vue reste entière sous la nouvelle : ce qu'elles ont en commun ne clignote pas */
+}
+
+.x-vue::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-138 * var(--p)) 0 calc(-170 * var(--p));
+  background: #000;
 }
 
 .x-visible {
+  z-index: 1;
   visibility: visible;
   opacity: 1;
-  transition: opacity 0.35s;
+  transition: opacity 0.25s;
 }
 
 .x-moteur {

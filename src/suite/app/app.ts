@@ -78,14 +78,14 @@ class App implements Partie {
   }
 
   /** En remontant, les mots ne se rejouent pas : l'écran montré reste, et ce qui a déjà défilé quitte la page. */
-  #suivreSens(remonte: boolean): void {
+  #suivreSens(remonte: number): void {
     if (this.#calme || this.element.offsetHeight === 0) return
     this.#atteint = Math.max(this.#atteint, this.#avancement(this.element.getBoundingClientRect().top))
-    if (remonte && this.#tenu !== null) this.#tenu = this.#tenu === Infinity ? Infinity : Math.min(this.#tenu, scrollY)
-    if (!remonte || this.#atteint <= this.#retire) return
+    if (remonte > 0 && this.#tenu !== null) this.#tenu = this.#tenu === Infinity ? Infinity : Math.min(this.#tenu, scrollY)
+    if (remonte === 0 || this.#atteint <= this.#retire) return
     this.#retire = this.#atteint >= DERNIER_MOT ? 1 : this.#atteint
     this.#atteint = this.#retire
-    raccourcir(this.element, () => this.element.style.setProperty('--x-retire', String(this.#retire)), this.#avance.offsetHeight)
+    raccourcir(this.element, () => this.element.style.setProperty('--x-retire', String(this.#retire)), this.#avance.offsetHeight, remonte)
     if (this.#tenu !== null && this.#tenu !== Infinity) this.#tenu = scrollY
   }
 
@@ -166,6 +166,7 @@ class App implements Partie {
   #suivre(visible: boolean): void {
     cancelAnimationFrame(this.#boucle)
     if (!visible) return
+    this.#telephone.preparer()
     if (this.#calme) {
       this.#arriver(1, 1)
       return
@@ -200,7 +201,8 @@ class App implements Partie {
       this.#boucle = requestAnimationFrame(this.#image)
       return
     }
-    const { ecran, part } = etapeA(this.#avancement(top))
+    this.#atteint = Math.max(this.#atteint, this.#avancement(top))
+    const { ecran, part } = etapeA(this.#atteint) // jamais en arrière
     if (this.#tenu !== null && scrollY - this.#tenu > PART_DE_PAS * this.#pas()) this.#tenu = null
     if (this.#tenu === null && ecran !== this.#ecran) this.#montrer(ecran)
     if (this.#ecran === 'sources' || this.#ecran === 'images') {
