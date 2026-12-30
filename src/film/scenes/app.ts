@@ -9,12 +9,12 @@ import type { SceneFilm } from '../types'
 import type { EtatVerrou } from '../verrou/verrou'
 import { vueFinale } from '../vues-fin'
 
-/** Scène 10 : l'app s'ouvre depuis son icône, avec la même réponse à la même place ; puis le reste de l'app autour. */
+/** Scène 10 : l'app s'ouvre depuis son icône, avec toute son interface et la même réponse à la même place. */
 export class SceneApp implements SceneFilm {
   readonly nom = 'app'
   readonly duree = 3.2
   readonly textes: readonly string[] = [...REPONSE.phrases, ...REPONSE.sources.map(({ nom }) => nom)]
-  readonly #etat = { ouvre: 0, approche: 0, reste: 0, credit: 0 }
+  readonly #etat = { ouvre: 0, approche: 0, credit: 0 }
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
   readonly #ecrans: EcransDeFin
@@ -35,7 +35,6 @@ export class SceneApp implements SceneFilm {
     timeline
       .to(e, { ouvre: 1, duration: 1.2, ease: 'power2.inOut' }, debut + 0.25)
       .to(e, { approche: 1, duration: 1.7, ease: 'sine.inOut' }, debut + 0.25)
-      .to(e, { reste: 1, duration: 0.6, ease: 'sine.inOut' }, debut + 1.6)
       .to(e, { credit: 1, duration: 0.4, ease: 'none' }, debut + 2.2)
   }
 
@@ -57,7 +56,7 @@ export class SceneApp implements SceneFilm {
     iphone.poser(IPHONE_COMPLET)
     this.#ecrans.poserVerrou(1, 0)
     this.#ecrans.poserIcone(1, 1)
-    this.#ecrans.poserApp(e.ouvre, e.reste)
+    this.#ecrans.poserApp(e.ouvre)
     loupe.objet.visible = false
   }
 

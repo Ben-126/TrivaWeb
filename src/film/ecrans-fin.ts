@@ -1,4 +1,4 @@
-import { DataTexture, type CanvasTexture, type Texture } from 'three'
+import { DataTexture, type Texture } from 'three'
 import { ORDRE } from './constantes'
 import { Plaque } from './plaque'
 import { preparerSurface, type Rect } from './surfaces/commun'
@@ -60,15 +60,15 @@ export class EcransDeFin {
   readonly #accueil = creerEcranAccueil(PIXELS_PAR_POINT, { avecIcone: false })
   readonly #avecIcone = creerEcranAccueil(PIXELS_PAR_POINT)
   readonly #textures: readonly Texture[]
-  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'tuile' | 'case' | 'bloc' | 'icone' | 'reponse' | 'app' | 'ilot', Plaque>>
+  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'tuile' | 'case' | 'bloc' | 'icone' | 'app' | 'ilot', Plaque>>
 
   constructor(iphone: Iphone) {
     this.#iphone = iphone
     const verrou = iphone.texture(this.#verrouille.canvas)
     const avecIcone = iphone.texture(this.#avecIcone.canvas)
-    const app = (mode: 'porte' | 'iphone'): CanvasTexture => iphone.texture(creerEcranTriva({ mode }, PIXELS_PAR_POINT).canvas)
-    const [reponse, complete, icone, uni] = [app('porte'), app('iphone'), iphone.texture(dessinerIcone()), blanc()]
-    this.#textures = [verrou, iphone.texture(this.#accueil.canvas), avecIcone, reponse, complete, icone, uni]
+    const app = iphone.texture(creerEcranTriva({ mode: 'iphone' }, PIXELS_PAR_POINT).canvas)
+    const [icone, uni] = [iphone.texture(dessinerIcone()), blanc()]
+    this.#textures = [verrou, iphone.texture(this.#accueil.canvas), avecIcone, app, icone, uni]
     let ordre = ORDRE.dedans + 0.81 // juste devant l'écran, dans cet ordre
     const creer = (texture: Texture): Plaque => {
       const plaque = new Plaque(texture, (ordre += 0.01))
@@ -77,7 +77,7 @@ export class EcransDeFin {
     }
     this.#plaques = {
       verrou: creer(verrou), cache: creer(verrou), indication: creer(verrou),
-      tuile: creer(uni), case: creer(avecIcone), bloc: creer(uni), icone: creer(icone), reponse: creer(reponse), app: creer(complete), ilot: creer(verrou),
+      tuile: creer(uni), case: creer(avecIcone), bloc: creer(uni), icone: creer(icone), app: creer(app), ilot: creer(verrou),
     }
     iphone.montrer(this.#verrouille.canvas)
   }
@@ -123,9 +123,9 @@ export class EcransDeFin {
     this.#plaques.case.poser({ place: zone, fenetre: enParts(zone), force: icone })
   }
 
-  /** Comme sur un iPhone : l'icône s'étire d'un seul bloc jusqu'à remplir l'écran, l'app apparaît dedans, puis le reste de l'app apparaît autour de la réponse. */
-  poserApp(ouverture: number, reste: number): void {
-    const { bloc, reponse, icone, app } = this.#plaques
+  /** Comme sur un iPhone : l'icône s'étire d'un seul bloc jusqu'à remplir l'écran, puis l'app apparaît dedans, avec toute son interface. */
+  poserApp(ouverture: number): void {
+    const { bloc, icone, app } = this.#plaques
     const place = melangerRects(this.#accueil.zones.icone, ECRAN, ouverture)
     const rayon = melanger(RAYON_ICONE, RAYON_ECRAN, ouverture)
     const force = ouverture > 0 ? 1 : 0
@@ -134,7 +134,6 @@ export class EcransDeFin {
     const carre = { ...place, y: place.y + (place.h - place.l) / 2, h: place.l } // le logo reste au milieu du bloc
     bloc.poser({ place, rayon, force })
     icone.poser({ place: carre, rayon: place.h > place.l + 2 * rayon ? 0 : rayon, force: force * (1 - progres(ouverture, LOGO_PART)) })
-    reponse.poser({ place, rayon, force: force * progres(ouverture, APP_VIENT), fenetre: { x: 0, y: 0, l: 1, h: visible } })
-    app.poser({ place: ECRAN, force: reste })
+    app.poser({ place, rayon, force: force * progres(ouverture, APP_VIENT), fenetre: { x: 0, y: 0, l: 1, h: visible } })
   }
 }
