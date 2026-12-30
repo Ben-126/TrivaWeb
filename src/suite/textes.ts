@@ -73,8 +73,9 @@ export const FIN = {
   liens: [
     { nom: 'Le code', adresse: 'https://github.com/Ben-126/Triva' },
     { nom: 'Aide', adresse: 'https://ben-126.github.io/Triva/assistance' },
-    { nom: 'Confidentialité', adresse: 'https://ben-126.github.io/Triva/confidentialite' },
-    { nom: 'Mentions légales', adresse: 'https://ben-126.github.io/Triva/mentions-legales' },
+    { nom: 'Confidentialité', adresse: './confidentialite/' },
+    { nom: 'Mentions légales', adresse: './mentions-legales/' },
+    { nom: 'Crédits', adresse: './credits/' },
   ],
 } as const
 

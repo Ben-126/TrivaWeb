@@ -1,0 +1,93 @@
+/* Pages légales : du texte, rien d'autre. Mêmes couleurs que la suite du site. */
+:root {
+  --encre: #1c1c1e;
+  --gris: #6e6e73;
+  --lien: #0066cc;
+}
+
+body {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 24px max(24px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: #fff;
+  color: var(--encre);
+  font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1 {
+  margin: 48px 0 8px;
+  font-size: clamp(32px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 48px 0 8px;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  margin: 32px 0 8px;
+  font-size: 19px;
+}
+
+ul,
+ol {
+  padding-left: 1.3em;
+}
+
+li {
+  margin: 6px 0;
+}
+
+em {
+  color: var(--gris);
+  font-style: normal;
+}
+
+a {
+  color: var(--lien);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid #007aff;
+  outline-offset: 3px;
+}
+
+pre {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2f2f5;
+  font: 12px/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+}
+
+header a,
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 64px;
+  font-size: 14px;
+}
+
+nav a {
+  color: var(--gris);
+}
+
+nav [aria-current] {
+  color: var(--encre);
+  text-decoration: none;
+}

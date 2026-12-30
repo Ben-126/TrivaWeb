@@ -15,7 +15,7 @@ export function creerFin(): Partie {
   const bouton = creer('button', { classe: 'f-revoir', attributs: { type: 'button' } }, creerIconeTrait('revoir'), FIN.revoir)
   bouton.addEventListener('click', revoirLeFilm)
   const liens = FIN.liens.map(({ nom, adresse }) => {
-    const logo = new URL(adresse).hostname === 'github.com' ? [creerLogoGithub()] : []
+    const logo = adresse.startsWith('https://github.com/') ? [creerLogoGithub()] : []
     return creer('li', {}, creer('a', { attributs: { href: adresse } }, ...logo, nom))
   })
   const element = creer('footer', { classe: 's-fin' }, bouton,

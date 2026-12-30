@@ -86,7 +86,7 @@ public/    les fichiers servis tels quels : icônes, modèles 3D prêts à l'emp
 
 ## Licence
 
-Le code est sous [licence MIT](LICENSE). Les photos du film sont libres de droits (CC0) ; les extraits vidéo viennent de la NASA (« Courtesy NASA/JPL-Caltech »).
+Le code écrit pour ce site est sous [licence MIT](LICENSE). Elle ne couvre ni le nom et le logo Triva, ni GSAP, ni les textes, photos et vidéos d'autres auteurs : tout est détaillé dans [Crédits et licences](https://trivaweb.vercel.app/credits/).
 
 ---
 
