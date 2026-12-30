@@ -46,7 +46,7 @@ L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En 
 - [x] Le film en entier, en brouillon, au bon rythme
 - [x] La suite de la page, en brouillon
 - [x] Les scènes finales et l'app à toucher
-- [ ] Finitions : téléphone, animations réduites, vitesse de chargement
+- [x] Finitions : téléphone, animations réduites, vitesse de chargement
 - [ ] Sortie
 
 ## Fabriqué avec
