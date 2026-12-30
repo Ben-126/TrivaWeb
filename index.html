@@ -3,16 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex" />
-    <title>Pourquoi le ciel est bleu ?</title>
-    <!-- L'aperçu du lien dans les messages ; l'onglet, lui, garde la question. -->
+    <title>Triva : l'app de recherche IA qui montre ses sources</title>
+    <meta name="description" content="Triva est une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, trie, répond et montre ses sources. Pas de compte, pas de pub." />
+    <link rel="canonical" href="https://trivaweb.vercel.app/" />
+    <!-- L'aperçu du lien dans les messages. -->
     <meta property="og:title" content="Triva" />
+    <meta property="og:description" content="Triva est une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, trie, répond et montre ses sources. Pas de compte, pas de pub." />
+    <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://trivaweb.vercel.app/" />
     <meta property="og:image" content="https://trivaweb.vercel.app/icone-apple.png" />
     <link rel="icon" href="/icone-48.png" sizes="48x48" type="image/png" />
     <link rel="icon" href="/icone.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icone-apple.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Triva",
+            "url": "https://trivaweb.vercel.app/",
+            "inLanguage": "fr"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Triva",
+            "description": "Triva est une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, trie, répond et montre ses sources. Pas de compte, pas de pub.",
+            "url": "https://trivaweb.vercel.app/",
+            "image": "https://trivaweb.vercel.app/icone-apple.png",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "iOS, iPadOS, macOS",
+            "inLanguage": "fr",
+            "sameAs": "https://github.com/Ben-126/Triva"
+          }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -21,7 +48,7 @@
       <h1 class="pour-lecteurs">Pourquoi le ciel est bleu ?</h1>
       <canvas id="scene" aria-hidden="true"></canvas>
       <div id="piste"></div>
-      <p id="panne" role="alert" hidden></p>
+      <div id="panne" role="alert" data-nosnippet hidden></div>
       <div id="suite" tabindex="-1" hidden></div>
     </main>
     <noscript><p class="message">Ce film a besoin de JavaScript. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
