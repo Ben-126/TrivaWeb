@@ -126,7 +126,9 @@ class Voyage implements Partie {
   #defilement(): number {
     if (this.#empile.matches) {
       const [a, b, c] = this.#centres
-      return avancementEmpile(innerHeight * REGARD - this.#scene.getBoundingClientRect().top, [a.y, b.y, c.y], APRES_MAC)
+      const { top, width } = this.#scene.getBoundingClientRect()
+      if (width === 0 || b.y === 0) return 0 // suite cachée pendant le film, ou places pas encore mesurées
+      return avancementEmpile(innerHeight * REGARD - top, [a.y, b.y, c.y], APRES_MAC)
     }
     const { top, height } = this.element.getBoundingClientRect()
     return this.#retire + (1 - this.#retire) * borner(-top / Math.max(1, height - innerHeight))
