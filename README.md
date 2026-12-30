@@ -1,6 +1,8 @@
 # TrivaWeb
 
-Le site de présentation de [Triva](https://github.com/Ben-126/Triva). En cours de construction.
+Le site de présentation de [Triva](https://github.com/Ben-126/Triva).
+
+> **En cours de construction : le site n'est pas fini.** La version en ligne, https://trivaweb.vercel.app, est mise à jour au fil du travail. Elle peut être incomplète, et tout peut encore changer.
 
 ## Lancer le site
 
