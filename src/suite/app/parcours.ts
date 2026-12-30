@@ -38,12 +38,6 @@ export const avancementDe = (ecran: Ecran): number => (ECRANS.indexOf(ecran) + P
 /** Défilement de la conversation pendant « Sources » : de la question jusqu'au bas des sources. */
 export const lectureDesSources = (part: number): number => adoucir(borner((part - DEBUT_LECTURE) / (FIN_LECTURE - DEBUT_LECTURE)))
 
-/**
- * Espace entre les lettres, en em, pour retrouver les fins de ligne du film. La police du système
- * s'écarte quand elle est petite ; dans le film, elle est dessinée en grand puis réduite. Mesuré à 14,4 pixels.
- */
-export const serrageDe = (taille: number): number => -Math.min(0.035, Math.max(0, 0.0128 + (14.4 - taille) * 0.0052))
-
 export interface PlaceTelephone {
   readonly echelle: number
   /** Décalage vers le bas, en pixels. */

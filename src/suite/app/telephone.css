@@ -7,9 +7,6 @@
   border-radius: calc(72.4 * var(--p));
   background: #000;
   color: #fff;
-  font-size: max(var(--mini), 17 * var(--p));
-  line-height: 1.294;
-  letter-spacing: var(--serrage, -0.0128em); /* l'approche du corps 17 : mêmes fins de ligne que dans le film */
 }
 
 /* Le trait de lumière de la porte, devenu le bord de l'iPhone. */
@@ -22,12 +19,20 @@
   pointer-events: none;
 }
 
+/* Mis en page en vrais points d'iPhone, comme l'image du film, puis réduit d'un bloc : les deux sont identiques. */
 .x-ecran {
-  --t13: max(var(--mini), 13 * var(--p));
-  --t12: max(var(--mini), 12 * var(--p));
+  --p: 1px;
+  --t13: 13px;
+  --t12: 12px;
   position: relative;
-  height: 100%;
+  width: 402px;
+  height: 874px;
   overflow: hidden;
+  transform: scale(var(--points, 1));
+  transform-origin: 0 0;
+  font-size: 17px;
+  line-height: 1.294;
+  -webkit-font-smoothing: auto; /* même épaisseur de trait que dans le film */
   border-radius: calc(62 * var(--p));
 }
 
@@ -132,6 +137,11 @@
   border-radius: 50%;
   background: #202020;
   transition: opacity 0.35s;
+}
+
+.x-ecran .x-compose .s-icone {
+  width: calc(23 * var(--p));
+  height: calc(23 * var(--p));
 }
 
 [data-ecran='decouvrir'] .x-compose {
@@ -246,7 +256,7 @@
   inset: auto calc(20 * var(--p)) calc(109 * var(--p));
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: calc(12 * var(--p));
   height: calc(49 * var(--p));
   transition: opacity 0.35s;
 }
@@ -279,6 +289,10 @@
   background: #202020;
 }
 
+.x-micro {
+  --l: calc(41 * var(--p));
+}
+
 .x-micro > span {
   border: 0;
   background: #0a84ff;
@@ -286,13 +300,13 @@
 
 .x-champ {
   box-sizing: border-box;
-  flex: 0 1 calc(193 * var(--p));
+  flex: 0 0 calc(193 * var(--p));
   height: 100%;
   padding: 0 calc(15 * var(--p));
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: calc(20 * var(--p));
   background: #202020;
-  color: #8e8e93;
+  color: #6b6b6b;
   line-height: calc(47 * var(--p));
   white-space: nowrap;
 }

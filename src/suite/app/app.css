@@ -1,7 +1,8 @@
 /* A. L'app en vrai. L'iPhone est exactement à la place et à la taille de la dernière image du film (vueFinale, vues-fin.ts). */
 .s-app {
   --x-pas: 70lvh;
-  height: calc(100lvh + var(--x-avance, 0lvh) + 5 * var(--x-pas));
+  height: calc(100lvh + var(--x-avance, 0lvh) + 5 * var(--x-pas) * (1 - var(--x-retire, 0))); /* app.ts retire ce qui a déjà servi */
+  overflow-anchor: none;
 }
 
 .x-avance {

@@ -1,5 +1,8 @@
 /* La fiche d'une source, le schéma en grand */
 .x-feuille {
+  /* Absente du film : ses petits textes restent à 11 pixels réels au moins. */
+  --t13: max(var(--mini), 13 * var(--p));
+  --t12: max(var(--mini), 12 * var(--p));
   position: absolute;
   z-index: 2;
   inset: 0;

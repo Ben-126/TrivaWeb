@@ -2,6 +2,7 @@ import { BOUT, creerCle } from './cle'
 import { animationsReduites, creer, creerIcone, creerSvg, type Partie } from './dom'
 import { creerIpad, creerIphone, creerMac, type Appareil } from './ecrans'
 import { avancementEmpile, borner, courbe, etatVoyage, type Point } from './trajet'
+import { ecouterDefilement, raccourcir } from './remontee'
 import { VOYAGE } from './textes'
 
 const EMPILE = '(max-width: 819px)' // même seuil que dans suite.css
@@ -53,7 +54,7 @@ class Voyage implements Partie {
   #atteint = 0
   /** Part du voyage dont le défilement a été retiré de la page. */
   #retire = 0
-  #hauteurPage = 0
+  #oublier: () => void = () => {}
 
   constructor() {
     const pointilles = creerSvg('svg', { classe: 'v-traces' }, ...this.#etapes.flatMap(({ noeuds }) => noeuds))
@@ -70,20 +71,17 @@ class Voyage implements Partie {
     }
     this.#taille.observe(this.#scene)
     this.#vue.observe(this.element)
-    this.#hauteurPage = scrollY
-    addEventListener('scroll', this.#ecouterSens, { passive: true })
+    this.#oublier = ecouterDefilement(this.#suivreSens)
   }
 
   detruire(): void {
     this.#taille.disconnect()
     this.#vue.disconnect()
     cancelAnimationFrame(this.#boucle)
-    removeEventListener('scroll', this.#ecouterSens)
+    this.#oublier()
   }
 
-  readonly #ecouterSens = (): void => {
-    const remonte = scrollY < this.#hauteurPage
-    this.#hauteurPage = scrollY
+  readonly #suivreSens = (remonte: boolean): void => {
     if (this.#empile.matches) return
     this.#cible() // retient le point atteint, même entre deux images
     if (remonte && this.#atteint > this.#retire) this.#liberer()
@@ -91,16 +89,12 @@ class Voyage implements Partie {
 
   /** En remontant, rien ne résiste : le défilement déjà utilisé quitte la page, sans que l'image bouge. */
   #liberer(): void {
-    const avant = this.element.getBoundingClientRect()
     if (this.#atteint >= MAC_OUVERT) this.#atteint = 1
     this.#retire = this.#atteint
-    this.element.style.setProperty('--v-retire', String(this.#retire))
-    this.element.classList.toggle('v-fini', this.#retire === 1)
-    if (avant.top >= 0) return // la partie est plus bas : rien à compenser
-    const apres = this.element.getBoundingClientRect()
-    const collee = avant.bottom >= innerHeight
-    scrollBy({ top: collee ? apres.top : apres.bottom - avant.bottom, behavior: 'instant' })
-    this.#hauteurPage = scrollY
+    raccourcir(this.element, () => {
+      this.element.style.setProperty('--v-retire', String(this.#retire))
+      this.element.classList.toggle('v-fini', this.#retire === 1)
+    }, 0)
   }
 
   #mesurer(): void {
