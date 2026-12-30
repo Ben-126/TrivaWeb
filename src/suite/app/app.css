@@ -75,9 +75,15 @@
   pointer-events: auto;
 }
 
-.x-mot:hover,
 .x-actif .x-mot {
   color: var(--s-encre);
+}
+
+/* Au doigt, le survol resterait allumé après un glissement. */
+@media (hover: hover) {
+  .x-mot:hover {
+    color: var(--s-encre);
+  }
 }
 
 .x-phrase {
