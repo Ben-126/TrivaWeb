@@ -9,8 +9,8 @@ export interface Page {
   readonly toile: HTMLCanvasElement
   readonly piste: HTMLElement
   readonly passer: HTMLButtonElement
-  readonly credit: HTMLElement
   readonly panne: HTMLElement
+  readonly suite: HTMLElement
 }
 
 function trouver<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -24,36 +24,36 @@ export function lirePage(): Page {
     toile: trouver('scene', HTMLCanvasElement),
     piste: trouver('piste', HTMLElement),
     passer: trouver('passer', HTMLButtonElement),
-    credit: trouver('credit', HTMLElement),
     panne: trouver('panne', HTMLElement),
+    suite: trouver('suite', HTMLElement),
   }
   page.passer.textContent = PHRASES_DU_FILM.passer
-  page.credit.textContent = PHRASES_DU_FILM.creditVideo
   return page
 }
 
-/** Jamais de page blanche : un message clair remplace le film. */
-export function montrerPanne({ toile, piste, passer, credit, panne }: Page): void {
-  for (const element of [toile, piste, passer, credit]) element.hidden = true
+/** Jamais de page blanche : un message clair remplace le film, et la suite se lit dessous. */
+export function montrerPanne({ toile, piste, passer, panne, suite }: Page): void {
+  for (const element of [toile, piste, passer]) element.hidden = true
+  suite.classList.remove('apres-film')
+  suite.hidden = false
   document.body.style.backgroundColor = ''
   panne.textContent = PANNE
   panne.hidden = false
 }
 
-/** Le crédit apparaît quand le film finit ; « Passer » n'a alors plus lieu d'être. */
-export function suivreFin({ passer, credit }: Page, film: Film): void {
-  const presence = film.credit
-  credit.hidden = presence === 0
-  credit.style.opacity = String(presence)
-  passer.hidden = presence > 0
+/** Quand le film finit, « Passer » n'a plus lieu d'être. Le crédit de la vidéo est dans le pied de page. */
+export function suivreFin({ passer }: Page, film: Film): void {
+  passer.hidden = film.credit > 0
 }
 
-/** « Passer » : l'image s'efface, le film saute à l'app ouverte, l'image revient. */
-export function brancherPasser({ toile, passer }: Page, film: Film): void {
+/** « Passer » : l'image s'efface, le film saute à l'app ouverte, et la suite prend sa place. */
+export function brancherPasser({ toile, passer, suite }: Page, film: Film, surFin: () => void): void {
   passer.addEventListener('click', () => {
     toile.classList.add('efface')
     setTimeout(() => {
       film.terminer()
+      surFin()
+      suite.focus({ preventScroll: true }) // le clavier et le lecteur d'écran repartent de là
       toile.classList.remove('efface')
     }, FONDU)
   })

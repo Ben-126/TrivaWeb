@@ -1,0 +1,199 @@
+/* A. L'app en vrai. L'iPhone est exactement à la place et à la taille de la dernière image du film (vueFinale, vues-fin.ts). */
+.s-app {
+  --x-pas: 70lvh;
+  height: calc(100lvh + var(--x-avance, 0lvh) + 5 * var(--x-pas));
+}
+
+.x-avance {
+  height: var(--x-avance, 0lvh);
+}
+
+.x-calme .x-avance {
+  display: none;
+}
+
+.x-scene {
+  --x-haut-telephone: 84lvh;
+  --x-monte: 1.8lvh;
+  --p: calc(var(--x-haut-telephone) / 894.8); /* un point de l'iPhone */
+  --mini: 11px;
+  --cible: 44px;
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: clip;
+}
+
+@media (orientation: portrait) {
+  .x-scene {
+    --x-haut-telephone: 76lvh;
+    --x-monte: 3.5lvh;
+  }
+}
+
+.x-telephone {
+  position: absolute;
+  top: calc(50% - var(--x-monte) - var(--x-haut-telephone) / 2);
+  left: calc(50% - 214.45 * var(--p));
+  transform: translateY(calc(var(--decalage, 0px) * var(--arrivee, 0))) scale(calc(1 + (var(--echelle, 1) - 1) * var(--arrivee, 0)));
+}
+
+/* Les mots */
+.x-zone {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.x-place {
+  opacity: 0;
+  transition: opacity 0.7s 0.25s;
+}
+
+.x-arrive .x-place {
+  opacity: 1;
+}
+
+.x-mot,
+.x-phrase {
+  transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0, 0.1, 1), color 0.3s;
+}
+
+.x-mot {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--s-gris);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.x-mot:hover,
+.x-actif .x-mot {
+  color: var(--s-encre);
+}
+
+.x-phrase {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.x-actif .x-phrase {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Écran étroit : la phrase au-dessus de l'iPhone, les mots dessous. L'iPhone prend la place entre les deux. */
+.s-app:not(.x-large) .x-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  justify-content: center;
+  gap: 0 4px;
+  padding: 0 12px 8px;
+}
+
+.s-app:not(.x-large) .x-phrase {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  right: 12px;
+  left: 12px;
+  font-size: clamp(20px, 6vw, 34px);
+  text-align: center;
+}
+
+/* Grand écran : les mots flottent des deux côtés, et le mot touché devient sa phrase. */
+.x-large .x-place {
+  --x-ecart: clamp(28px, 4vw, 72px);
+  position: absolute;
+  display: grid;
+  align-items: center;
+  width: min(400px, calc(50vw - 214.45 * var(--p) - var(--x-ecart) - 24px));
+  translate: 0 -50%;
+}
+
+.x-large .x-place > * {
+  grid-area: 1 / 1;
+}
+
+.x-large .x-mot {
+  justify-self: start;
+  margin: 0 -10px;
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+
+.x-large .x-phrase {
+  font-size: clamp(28px, 2.9vw, 42px);
+  transform: translateY(8px);
+}
+
+.x-large .x-actif .x-phrase {
+  transform: none;
+}
+
+.x-large .x-actif .x-mot {
+  opacity: 0;
+}
+
+.x-large .x-pour-sources,
+.x-large .x-pour-modes {
+  right: calc(50% + 214.45 * var(--p) + var(--x-ecart));
+  text-align: right;
+}
+
+.x-large .x-pour-sources .x-mot,
+.x-large .x-pour-modes .x-mot {
+  justify-self: end;
+}
+
+.x-large .x-pour-images,
+.x-large .x-pour-hors,
+.x-large .x-pour-decouvrir {
+  left: calc(50% + 214.45 * var(--p) + var(--x-ecart));
+}
+
+.x-large .x-pour-sources { top: 30%; }
+.x-large .x-pour-modes { top: 70%; margin-right: 28px; }
+.x-large .x-pour-images { top: 20%; margin-left: 20px; }
+.x-large .x-pour-hors { top: 50%; }
+.x-large .x-pour-decouvrir { top: 78%; margin-left: 32px; }
+
+/* Le mot effacé garde son contour au clavier : il entoure la phrase. */
+.x-large .x-actif:has(.x-mot:focus-visible) {
+  outline: 3px solid #007aff;
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+/* Animations réduites ou écran très bas : tout est là, rien ne se fige ni ne change seul. */
+.x-calme {
+  height: auto;
+}
+
+.x-calme .x-scene {
+  position: relative;
+}
+
+@media (max-height: 559px) {
+  .x-scene {
+    --x-haut-telephone: 660px;
+    --x-monte: 0px;
+    height: 860px;
+  }
+
+  .x-zone {
+    height: 100%;
+  }
+}

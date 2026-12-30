@@ -1,0 +1,507 @@
+/* Les appareils et l'app dedans. --p vaut un point de l'appareil : tout l'écran grandit ensemble. */
+.appareil {
+  position: relative;
+  text-align: left;
+}
+
+.a-ecran {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  container-type: inline-size;
+}
+
+.a-iphone,
+.a-ipad,
+.a-capot {
+  border: 1px solid #8e8e93;
+  background: #0a0a0a;
+}
+
+.a-iphone {
+  padding: 3px;
+  border-radius: 15% / 7%;
+}
+
+.a-iphone .a-ecran {
+  aspect-ratio: 402 / 874;
+  border-radius: 14% / 6.500%;
+}
+
+.a-iphone canvas {
+  display: block;
+  width: 100%;
+}
+
+.a-ipad {
+  padding: clamp(7px, 0.8vw, 11px);
+  border-radius: 6.500% / 5%;
+}
+
+.a-ipad .a-ecran {
+  aspect-ratio: 1032 / 1376;
+  border-radius: 3% / 2.250%;
+}
+
+.a-capot {
+  margin: 0 4.500%;
+  padding: 1.300% 1.300% 1.600%;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+.a-mac .a-ecran {
+  border-radius: 6px 6px 0 0;
+}
+
+.v-scene .a-mac .a-ecran {
+  aspect-ratio: 16 / 10;
+}
+
+.a-socle {
+  height: clamp(7px, 1.300vw, 14px);
+  border-radius: 2px 2px 12px 12px;
+  background: #aeaeb2;
+}
+
+.a-veille {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.a-veille .s-icone {
+  width: clamp(16px, 6cqw, 28px);
+  height: auto;
+}
+
+/* L'app */
+.e-fenetre {
+  --p: calc(100cqw / 1170);
+  --e-corps: calc(13 * var(--p));
+  --e-petit: calc(11 * var(--p));
+  --e-ligne: 1.35;
+  display: flex;
+  height: 100%;
+  background: #1f1f20;
+  color: #fff;
+  font-size: var(--e-corps);
+  line-height: var(--e-ligne);
+}
+
+.e-ipad {
+  --p: calc(100cqw / 1032);
+  --e-corps: calc(17 * var(--p));
+  --e-petit: calc(13 * var(--p));
+  background: #000;
+}
+
+.s-icone {
+  flex: none;
+  width: calc(18 * var(--p, 1px));
+  height: calc(18 * var(--p, 1px));
+}
+
+.e-ipad .s-icone {
+  width: calc(24 * var(--p));
+  height: calc(24 * var(--p));
+}
+
+.e-lateral {
+  flex: none;
+  width: calc(144 * var(--p));
+  padding: 0 calc(10 * var(--p));
+  border-right: 1px solid #3a3a3c;
+  background: #252629;
+}
+
+.e-ipad .e-lateral {
+  width: calc(320 * var(--p));
+  padding: calc(24 * var(--p)) calc(16 * var(--p)) 0;
+  border: 0;
+  background: #191e21;
+}
+
+.e-lateral-haut {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--p));
+  height: calc(52 * var(--p));
+  padding-left: calc(9 * var(--p));
+}
+
+.e-ipad .e-lateral-haut {
+  height: calc(72 * var(--p));
+}
+
+.e-ipad .e-lateral-haut b {
+  flex: 1;
+  text-align: center;
+}
+
+.e-lateral-haut i {
+  width: calc(14 * var(--p));
+  height: calc(14 * var(--p));
+  border-radius: 50%;
+}
+
+.e-rouge { background: #ec6a5e; }
+.e-jaune { background: #f4bf4f; }
+.e-vert { background: #61c554; }
+
+.e-rond {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(36 * var(--p));
+  height: calc(36 * var(--p));
+  margin-left: auto;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: #353537;
+}
+
+.e-ipad .e-rond {
+  width: calc(44 * var(--p));
+  height: calc(44 * var(--p));
+  background: #202020;
+}
+
+.e-onglet {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--p));
+  height: calc(32 * var(--p));
+  padding: 0 calc(10 * var(--p));
+  border-radius: calc(8 * var(--p));
+}
+
+.e-choisi {
+  background: #424346;
+  font-weight: 600;
+}
+
+.e-ipad .e-onglet {
+  gap: calc(12 * var(--p));
+  height: calc(52 * var(--p));
+  padding: 0 calc(16 * var(--p));
+  border-radius: calc(26 * var(--p));
+}
+
+.e-ipad .e-choisi {
+  background: #13a4ff;
+  font-weight: 400;
+}
+
+.e-zone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.e-titre {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(52 * var(--p));
+  padding: 0 calc(8 * var(--p)) 0 calc(20 * var(--p));
+  border-bottom: 1px solid #333335;
+  background: #262628;
+  font-size: calc(15 * var(--p));
+}
+
+.e-ipad .e-titre {
+  height: calc(96 * var(--p));
+  padding: calc(24 * var(--p)) calc(12 * var(--p)) 0;
+  border: 0;
+  background: none;
+  font-size: var(--e-corps);
+}
+
+.e-ipad .e-titre b {
+  flex: 1;
+  padding-left: calc(44 * var(--p));
+  text-align: center;
+}
+
+.e-ipad .e-titre .e-rond {
+  margin: 0;
+}
+
+/* La colonne de la conversation : 640 points au plus, centrée. */
+.e-fil {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--p));
+  width: 100%;
+  max-width: calc(680 * var(--p));
+  min-height: 0;
+  margin: 0 auto;
+  padding: calc(12 * var(--p)) calc(20 * var(--p));
+  overflow: hidden;
+}
+
+.e-ipad .e-fil {
+  max-width: none;
+  padding: calc(14 * var(--p)) calc(36 * var(--p));
+}
+
+.e-entete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--p));
+  margin-bottom: calc(16 * var(--p));
+}
+
+.e-badge {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--p));
+  padding: calc(5 * var(--p)) calc(12 * var(--p));
+  border-radius: calc(16 * var(--p));
+  background: #36485c;
+  color: #0a84ff;
+  font-size: var(--e-petit);
+  font-weight: 500;
+}
+
+.e-ipad .e-badge {
+  background: #1a3040;
+}
+
+.e-badge .s-icone,
+.e-ipad .e-badge .s-icone {
+  width: calc(12 * var(--p));
+  height: calc(12 * var(--p));
+}
+
+.e-fil .e-legende {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: var(--e-petit);
+}
+
+.e-bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--p));
+  padding: calc(3 * var(--p)) calc(12 * var(--p));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: calc(6 * var(--p));
+  background: #3a3a3b;
+  white-space: nowrap;
+}
+
+.e-ipad .e-bouton {
+  padding: calc(6 * var(--p)) calc(12 * var(--p));
+  border-radius: calc(18 * var(--p));
+  background: #202020;
+}
+
+.suite .e-bulle {
+  align-self: flex-end;
+  max-width: 100%;
+  padding: calc(15 * var(--p)) calc(16 * var(--p));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: calc(20 * var(--p));
+  background: #303f51;
+  font-size: var(--e-corps);
+  font-weight: 400;
+  line-height: var(--e-ligne);
+  letter-spacing: normal;
+}
+
+.suite .e-ipad .e-bulle {
+  background: #1c2d3b;
+}
+
+.e-carte {
+  width: 100%;
+  padding: calc(16 * var(--p));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: calc(20 * var(--p));
+  background: #383839;
+}
+
+.e-ipad .e-carte {
+  background: #202020;
+}
+
+.e-carte p {
+  margin: 0 0 calc(12 * var(--p));
+}
+
+.e-carte em {
+  color: #0a84ff;
+  font-style: normal;
+}
+
+.e-citation {
+  color: #0a84ff;
+  font-size: var(--e-petit);
+  font-weight: 500;
+}
+
+.e-section {
+  margin: calc(12 * var(--p)) 0 calc(8 * var(--p));
+  color: rgb(235 235 245 / 0.3);
+  font-size: calc(11 * var(--p));
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.e-source {
+  display: flex;
+  margin-bottom: calc(10 * var(--p));
+  font-size: var(--e-petit);
+}
+
+.e-source > em {
+  width: calc(24 * var(--p));
+}
+
+.e-source b {
+  font-weight: 500;
+}
+
+.e-source span {
+  display: block;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.e-actions {
+  display: flex;
+  gap: calc(20 * var(--p));
+  padding: calc(6 * var(--p)) calc(6 * var(--p)) 0;
+}
+
+.e-actions :last-child {
+  margin-left: auto;
+}
+
+.e-medias {
+  display: flex;
+  gap: calc(16 * var(--p));
+}
+
+.e-saisie {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(12 * var(--p));
+  width: 100%;
+  max-width: calc(680 * var(--p));
+  margin: 0 auto;
+  padding: calc(8 * var(--p)) calc(20 * var(--p)) calc(12 * var(--p));
+}
+
+.e-ipad .e-saisie {
+  max-width: none;
+  padding: calc(8 * var(--p)) calc(36 * var(--p)) calc(28 * var(--p));
+}
+
+.e-champ {
+  flex: 1;
+  min-width: 0;
+  padding: calc(12 * var(--p)) calc(16 * var(--p));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: calc(20 * var(--p));
+  background: #3d3d3f;
+  color: #a1a1a6;
+  white-space: nowrap;
+}
+
+.e-ipad .e-champ {
+  background: #202020;
+}
+
+.e-bouton.e-micro {
+  background: #0a84ff;
+}
+
+/* L'histoire : même écran, assez grand pour se lire, et qui s'allonge s'il le faut. */
+.s-histoire .e-fenetre {
+  --p: max(1px, calc(100cqw / 900));
+  --e-corps: calc(15 * var(--p));
+  --e-ligne: 1.42;
+  height: auto;
+  min-height: calc(100cqw * 0.625);
+}
+
+.s-histoire .e-fil {
+  padding-top: calc(20 * var(--p));
+}
+
+.s-histoire .e-lateral,
+.s-histoire .e-saisie {
+  font-size: calc(13 * var(--p));
+}
+
+.e-carte .h-signature {
+  margin: calc(20 * var(--p)) 0 calc(4 * var(--p));
+  font-size: calc(20 * var(--p));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.h-tape {
+  color: #fff;
+}
+
+/* Sur un écran étroit, la barre de saisie est trop bas pour être vue : la question se tape dans sa bulle. */
+.h-attend .e-bulle.h-tape {
+  position: relative;
+  color: transparent;
+  opacity: 1;
+}
+
+.e-bulle.h-tape::after {
+  content: attr(data-tape) / '';
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: #fff;
+}
+
+.s-histoire .e-titre b,
+.s-histoire .e-bulle,
+.s-histoire .e-carte,
+.s-histoire .e-carte p {
+  transition: opacity 0.4s;
+}
+
+.h-attend .e-titre b,
+.h-attend .e-bulle,
+.h-attend .e-carte,
+.h-attend .e-carte p {
+  opacity: 0;
+}
+
+@container (max-width: 760px) {
+  .s-histoire .e-lateral {
+    display: none;
+  }
+}
+
+@container (max-width: 500px) {
+  .s-histoire .e-fenetre {
+    --e-corps: 17px;
+  }
+
+  .s-histoire .e-fil,
+  .s-histoire .e-saisie {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .s-histoire .e-saisie .e-bouton:nth-child(2) {
+    display: none; /* sur un écran étroit, la place va au champ */
+  }
+}

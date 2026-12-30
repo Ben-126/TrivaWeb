@@ -1,0 +1,36 @@
+/* La partie A se pose exactement sur la dernière image du film. Valeurs liées à raccord.ts. */
+.apres-film {
+  --x-avance: 72lvh; /* la fin du film ne bouge plus : la suite est déjà en place, encore invisible */
+  margin-top: calc(-100lvh - var(--x-avance));
+  outline: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+
+.apres-film.devant {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+
+.apres-film.net {
+  transition: none;
+}
+
+/* Même seuil que ECRAN_BAS : l'iPhone n'y a pas la taille du film, la suite arrive par le bas. */
+@media (max-height: 559px) {
+  .apres-film {
+    --x-avance: 0lvh;
+    margin-top: 0;
+  }
+}
+
+/* Pas de défilement du film : la suite commence en haut de la page. */
+@media (prefers-reduced-motion: reduce) {
+  .apres-film {
+    --x-avance: 0lvh;
+    margin-top: -100lvh;
+    transition: none;
+  }
+}

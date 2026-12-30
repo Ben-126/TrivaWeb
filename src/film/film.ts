@@ -142,6 +142,15 @@ export class Film {
   /** Présence du crédit de la vidéo, de 0 à 1 : à 1, le film est fini. */
   get credit(): number { return this.#fin.credit }
 
+  /** La page a sa longueur définitive : ce qui suit le film peut prendre sa place. */
+  get enEntier(): boolean { return this.#options.piste.offsetHeight > this.#verrou.position(this.#total) }
+
+  /** Arrête le rendu quand le film est caché, puis le reprend. */
+  suspendre(arrete: boolean): void {
+    gsap.ticker.remove(this.#image)
+    if (!arrete) gsap.ticker.add(this.#image)
+  }
+
   detruire(): void {
     gsap.ticker.remove(this.#image)
     this.#verrou.detruire()

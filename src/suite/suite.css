@@ -1,0 +1,481 @@
+/* Après le film : page claire, écrans des appareils sombres. */
+.suite {
+  --s-encre: #1c1c1e;
+  --s-gris: #6e6e73;
+  --s-bord: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: relative;
+  z-index: 1; /* passe devant le film, qui reste fixe derrière */
+  background: #fff;
+  color: var(--s-encre);
+  -webkit-font-smoothing: antialiased;
+}
+
+.suite *,
+.suite *::before,
+.suite *::after {
+  box-sizing: border-box;
+}
+
+.suite h2 {
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.suite button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.suite :focus-visible {
+  outline: 3px solid #007aff;
+  outline-offset: 3px;
+}
+
+.s-partie {
+  padding: 0 var(--s-bord);
+}
+
+.s-petit {
+  margin: 16px 0 0;
+  color: var(--s-gris);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* B. Où va ta question ? */
+.s-moteurs {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding-top: clamp(96px, 18vh, 180px);
+  padding-bottom: clamp(96px, 18vh, 180px);
+}
+
+.m-rangee {
+  --m-ferme: 196px;
+  display: flex;
+  gap: 16px;
+  height: 420px;
+  margin-top: 40px;
+  container-type: inline-size;
+}
+
+.m-volet {
+  position: relative;
+  flex: 0 0 var(--m-ferme);
+  overflow: hidden;
+  border: 1px solid #d1d1d6;
+  border-radius: 20px;
+  background: #fff;
+  transition: flex-basis 0.45s cubic-bezier(0.3, 0, 0.1, 1), background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.m-volet.m-ouvert {
+  flex-basis: calc(100cqw - 2 * var(--m-ferme) - 32px);
+  border-color: #0a0a0a;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.m-volet h3 {
+  margin: 0;
+}
+
+.m-volet button {
+  width: 100%;
+  min-height: 44px;
+  padding: 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.m-volet button::after {
+  content: '';
+  position: absolute; /* tout le volet fermé se touche */
+  inset: 0;
+}
+
+.m-ouvert button::after {
+  content: none;
+}
+
+.m-volet:has(button:focus-visible) {
+  outline: 3px solid #007aff;
+  outline-offset: 3px;
+}
+
+.m-volet button:focus-visible {
+  outline: none;
+}
+
+.m-contenu {
+  position: absolute;
+  inset: 72px auto 0 0;
+  width: calc(100cqw - 2 * var(--m-ferme) - 34px); /* largeur du volet ouvert : le texte ne se recoupe pas */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+
+.m-ouvert .m-contenu {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s 0.2s;
+}
+
+.m-dedans {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 24px 24px;
+}
+
+.m-dedans p {
+  max-width: 33em;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.42;
+}
+
+.m-dedans .m-precision {
+  margin-top: 12px;
+  color: #aeaeb2;
+  font-size: 15px;
+}
+
+.t-schema {
+  width: 100%;
+  max-width: 540px;
+  margin-top: auto;
+}
+
+.t-trajet {
+  fill: none;
+  stroke: #0a84ff;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.m-ouvert .t-trajet {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.t-point {
+  fill: #0a84ff;
+  opacity: 0;
+}
+
+.m-ouvert .t-point {
+  opacity: 1;
+  transition: opacity 0.2s 0.8s;
+}
+
+.t-mot,
+.t-ia {
+  fill: #fff;
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+.t-ia {
+  font-weight: 600;
+}
+
+.t-dedans {
+  fill: #0a84ff;
+}
+
+/* C. La clé voyage */
+.s-voyage {
+  height: 340vh;
+}
+
+.v-collant {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 110px 0 40px;
+  overflow: clip;
+  text-align: center;
+}
+
+.suite .s-voyage h2 {
+  text-wrap: wrap;
+}
+
+.v-scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: min(1160px, 100%, 150vh);
+  margin-bottom: 56px;
+}
+
+.v-scene .a-iphone {
+  width: 12.5%;
+}
+
+.v-scene .a-ipad {
+  width: 25.5%;
+}
+
+.v-scene .a-mac {
+  width: 53%;
+}
+
+.v-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v-pointille {
+  fill: none;
+  stroke: #007aff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0 12;
+}
+
+.v-cle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 88px;
+  height: 88px;
+  transform-origin: 87.7% 91.7%; /* le bout de la clé, voir BOUT dans cle.ts */
+  visibility: hidden;
+  will-change: transform;
+}
+
+.v-calme {
+  height: auto;
+}
+
+.v-calme .v-collant {
+  position: static;
+  min-height: 0;
+}
+
+.v-calme .v-traces,
+.v-calme .v-cle {
+  display: none;
+}
+
+/* D. L'histoire */
+.s-histoire {
+  padding-top: clamp(96px, 18vh, 180px);
+}
+
+.s-histoire .a-mac {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* E. La fin */
+.s-fin {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 24px;
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 72px var(--s-bord) calc(40px + env(safe-area-inset-bottom));
+  color: var(--s-gris);
+  font-size: 14px;
+}
+
+.f-revoir {
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: #0066d6; /* le bleu de Triva, foncé juste assez pour se lire sur blanc */
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.s-fin ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 8px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.s-fin li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.s-fin li:has(a) {
+  padding: 0;
+}
+
+.s-fin a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.s-fin a:hover {
+  color: var(--s-encre);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.f-credit {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Même seuil que EMPILE dans voyage.ts */
+@media (max-width: 819px) {
+  .m-rangee {
+    flex-direction: column;
+    gap: 12px;
+    height: auto;
+    margin-top: 32px;
+  }
+
+  .m-volet {
+    flex: none;
+  }
+
+  .m-volet.m-ouvert {
+    flex-basis: auto;
+  }
+
+  .m-volet button {
+    padding: 20px;
+    font-size: 22px;
+  }
+
+  .m-contenu {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    width: auto;
+    transition: grid-template-rows 0.4s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.15s, visibility 0s 0.4s;
+  }
+
+  .m-ouvert .m-contenu {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.4s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s 0.15s;
+  }
+
+  .m-dedans {
+    height: auto;
+    min-height: 0;
+    padding: 0 20px;
+    overflow: hidden;
+  }
+
+  .m-dedans p {
+    font-size: 17px;
+  }
+
+  .t-schema {
+    margin: 24px 0 20px;
+  }
+
+  .s-voyage {
+    height: auto;
+  }
+
+  .v-collant {
+    position: static;
+    display: block;
+    min-height: 0;
+    padding: 24px 0 0;
+    overflow: visible;
+  }
+
+  .v-scene {
+    flex-direction: column;
+    align-items: center;
+    gap: 72px;
+    width: 100%;
+  }
+
+  .v-scene .a-iphone {
+    width: 150px;
+  }
+
+  .v-scene .a-ipad {
+    width: min(250px, 70%);
+  }
+
+  .v-scene .a-mac {
+    width: 100%;
+  }
+
+  .v-cle {
+    width: 72px;
+    height: 72px;
+  }
+
+  .s-histoire {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .s-fin {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 20px;
+  }
+
+  .s-fin ul {
+    justify-content: center;
+  }
+
+  .f-revoir {
+    margin: 0;
+  }
+
+  .f-credit {
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suite *,
+  .suite *::before,
+  .suite *::after {
+    transition: none !important;
+  }
+}
