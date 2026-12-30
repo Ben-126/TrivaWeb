@@ -49,12 +49,22 @@ export const MEDIAS_TEXTE = {
   },
   video: {
     titre: 'Why Is the Sky Blue?', domaine: 'spaceplace.nasa.gov', adresse: 'https://spaceplace.nasa.gov/blue-sky/en/',
-    duree: '2:48', dureeISO: 'PT2M48S', // la vidéo entière
+    duree: '0:16', dureeISO: 'PT16S', // nos deux extraits (VIDEOS_NASA)
   },
+} as const
+
+/** Commandes du lecteur, lues par les lecteurs d'écran ; seule la panne se voit. */
+export const LECTEUR = {
+  jouer: 'Lire',
+  pause: 'Pause',
+  avancement: 'Avancement de la vidéo',
+  description: "Vidéo sans son\u00a0: un prisme sépare la lumière blanche en couleurs, puis le bleu rebondit sur l'air.",
+  panne: 'La vidéo ne peut pas être lue ici.',
 } as const
 
 export const BOUTONS = {
   fermer: 'Fermer',
+  ouvrir: 'Ouvrir la source',
   mode: 'Mode de réponse',
   source: (numero: number): string => `Source ${numero}`,
 } as const

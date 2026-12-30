@@ -2,15 +2,18 @@ import { REPONSE } from '../../film/contenu'
 import { MEDIAS } from '../../film/surfaces/medias'
 import { creer } from '../dom'
 import { APP } from '../textes'
+import { creerTrace } from './icones'
+import { Lecteur } from './lecteur'
 import { BOUTONS, MEDIAS_TEXTE } from './textes'
 import { rendreTirable } from './tirer'
 import { creerTouche } from './touche'
 
-/** Ce qui se pose par-dessus l'app : la fiche d'une source (qu'on tire vers le bas), le schéma en plein écran. */
+/** Ce qui se pose par-dessus l'app : la fiche d'une source (qu'on tire vers le bas), le schéma ou la vidéo en plein écran. */
 export class Feuille {
   readonly element = creer('div', { classe: 'x-feuille', attributs: { role: 'dialog' } })
   readonly #dessous: readonly HTMLElement[]
   #retour: Element | null = null
+  #lecteur: Lecteur | null = null
 
   /** dessous : ce qui ne se touche plus tant qu'elle est ouverte. */
   constructor(dessous: readonly HTMLElement[]) {
@@ -40,17 +43,39 @@ export class Feuille {
     const { url, largeur, hauteur } = MEDIAS.schema
     const { description, domaine } = MEDIAS_TEXTE.schema
     const image = creer('img', { attributs: { src: url, width: String(largeur), height: String(hauteur), alt: description } })
-    this.#ouvrir(MEDIAS_TEXTE.images, creer('div', { classe: 'x-plein' }, this.#fermeture('x-pilule x-fermer', BOUTONS.fermer),
-      creer('div', { classe: 'x-media' }, image), creer('p', { classe: 'x-domaine', texte: domaine })))
+    this.#ouvrir(MEDIAS_TEXTE.images, this.#plein(image, creer('p', { classe: 'x-domaine', texte: domaine })))
+  }
+
+  montrerVideo(): void {
+    const { titre, domaine, adresse } = MEDIAS_TEXTE.video
+    this.#lecteur = new Lecteur()
+    // Ici, deux extraits ; la vidéo complète est chez la NASA.
+    const lien = creer('a', { classe: 'x-pilule x-touche x-lien', attributs: { href: adresse, target: '_blank', rel: 'noopener noreferrer' } },
+      creerTrace('dehors'), BOUTONS.ouvrir)
+    lien.addEventListener('click', () => this.suspendre())
+    this.#ouvrir(MEDIAS_TEXTE.videos, this.#plein(this.#lecteur.element,
+      creer('b', { texte: titre, attributs: { lang: 'en' } }), creer('p', { classe: 'x-domaine', texte: domaine }), lien))
+  }
+
+  /** L'iPhone n'est plus à l'écran : la vidéo ne tourne pas pour rien. */
+  suspendre(): void {
+    this.#lecteur?.pause()
   }
 
   fermer(): void {
     if (this.element.inert) return
     const avaitLeFocus = this.element.contains(document.activeElement)
+    this.#lecteur?.detruire()
+    this.#lecteur = null
     this.element.classList.remove('x-ouverte')
     this.element.inert = true
     for (const e of this.#dessous) e.inert = false
     if (avaitLeFocus && this.#retour instanceof HTMLElement) this.#retour.focus({ preventScroll: true })
+  }
+
+  #plein(media: HTMLElement, ...legendes: readonly HTMLElement[]): HTMLElement {
+    return creer('div', { classe: 'x-plein' }, this.#fermeture('x-pilule x-fermer', BOUTONS.fermer),
+      creer('div', { classe: 'x-media' }, media), creer('div', { classe: 'x-legendes' }, ...legendes))
   }
 
   #fermeture(classe: string, contenu: Node | string): HTMLButtonElement {

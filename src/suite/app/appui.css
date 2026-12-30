@@ -23,11 +23,12 @@
 .x-video,
 .x-tuile,
 .x-mode,
+.x-jouer,
 .x-citation {
   transition: opacity 0.3s;
 }
 
-:is(.x-source, .x-video, .x-tuile, .x-mode, .x-citation):active {
+:is(.x-source, .x-video, .x-tuile, .x-mode, .x-jouer, .x-citation):active {
   opacity: 0.5;
   transition-duration: 0s;
 }

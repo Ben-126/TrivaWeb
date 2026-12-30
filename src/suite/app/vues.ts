@@ -12,6 +12,7 @@ export interface Gestes {
   montrerImages(): void
   ouvrirSource(numero: number): void
   agrandirSchema(): void
+  lireVideo(): void
   choisirMode(mode: Mode): void
 }
 
@@ -64,8 +65,8 @@ function medias(gestes: Gestes): HTMLElement {
   const image = (media: { url: string; largeur: number; hauteur: number }, alt: string): HTMLImageElement =>
     creer('img', { attributs: { src: media.url, width: String(media.largeur), height: String(media.hauteur), alt, loading: 'lazy', decoding: 'async' } })
   const tuile = creerTouche('x-tuile', () => gestes.agrandirSchema(), image(MEDIAS.schema, schema.description))
-  // Elle ne se lance pas ici : l'image dit que c'est une vidéo, la toucher ouvre sa page.
-  const film = creer('a', { classe: 'x-touche x-video', attributs: { href: video.adresse, target: '_blank', rel: 'noopener noreferrer' } },
+  // Une image fixe : la vidéo n'est chargée et lue que si on la touche.
+  const film = creerTouche('x-video', () => gestes.lireVideo(),
     creer('span', { classe: 'x-video-image' }, image(MEDIAS.video, ''),
       creer('span', { classe: 'x-duree' }, creerTrace('lecture'), creer('time', { texte: video.duree, attributs: { datetime: video.dureeISO } }))),
     creer('span', {}, creer('b', { texte: video.titre, attributs: { lang: 'en' } }), creer('span', { classe: 'x-legende', texte: video.domaine })))

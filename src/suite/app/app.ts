@@ -173,7 +173,10 @@ class App implements Partie {
 
   #suivre(visible: boolean): void {
     cancelAnimationFrame(this.#boucle)
-    if (!visible) return
+    if (!visible) {
+      this.#telephone.suspendre()
+      return
+    }
     this.#telephone.preparer()
     if (this.#calme) {
       this.#arriver(1, 1)

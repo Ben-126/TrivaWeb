@@ -9,8 +9,11 @@ const TRACES = {
   fiable: 'M12 2l2.600 2 3.200-.3 1 3.100 2.700 1.700-.9 3.100.9 3.100-2.700 1.700-1 3.100-3.200-.3L12 21.200l-2.600-2-3.200.3-1-3.100-2.700-1.700.9-3.100-.9-3.100 2.700-1.700 1-3.100 3.200.3zM8 12l3 3 5-6',
   coche: 'M5 13l5 6L19 5',
   sansWifi: 'M2 9a15 15 0 0 1 20 0M5.500 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0M12 20h.01M4 3l16 18',
+  jouer: 'M7 4.500v15l12.500-7.500z',
+  pause: 'M8 5v14M16 5v14',
+  dehors: 'M7 17L17 7M8.500 7H17v8.500',
   lecture: 'M4 5h16a1.500 1.500 0 0 1 1.500 1.500v11A1.500 1.500 0 0 1 20 19H4a1.500 1.500 0 0 1-1.500-1.500v-11A1.500 1.500 0 0 1 4 5zM10 9l5 3-5 3z',
-} as const satisfies Record<Mode | 'coche' | 'sansWifi' | 'lecture', string>
+} as const satisfies Record<Mode | 'coche' | 'sansWifi' | 'lecture' | 'jouer' | 'pause' | 'dehors', string>
 
 export function creerTrace(nom: keyof typeof TRACES, classe = ''): SVGSVGElement {
   return creerSvg('svg', { classe: `s-icone ${classe}`.trim(), attributs: { viewBox: '0 0 24 24', 'aria-hidden': 'true' } },

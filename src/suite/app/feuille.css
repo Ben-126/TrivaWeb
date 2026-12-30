@@ -2,7 +2,9 @@
 .x-feuille {
   /* Absente du film : ses petits textes restent à 11 pixels réels au moins. */
   --t17: max(1.2 * var(--mini), 17 * var(--p));
+  --t15: max(1.1 * var(--mini), 15 * var(--p));
   --t13: max(var(--mini), 13 * var(--p));
+  --t12: max(var(--mini), 12 * var(--p));
   --monte: cubic-bezier(0.32, 0.72, 0, 1); /* la courbe des feuilles d'iOS */
   position: absolute;
   z-index: 2;
@@ -81,7 +83,7 @@
   background: #6c6c70;
 }
 
-/* Le schéma, en plein écran */
+/* Le schéma ou la vidéo, en plein écran */
 .x-plein {
   position: relative;
   display: flex;
@@ -115,8 +117,27 @@
   min-height: 0;
 }
 
-.x-media img {
+.x-media img,
+.x-images {
+  overflow: hidden;
   border-radius: calc(20 * var(--p));
+}
+
+.x-legendes b {
+  display: block;
+  margin-bottom: calc(4 * var(--p));
+  font-size: var(--t15);
+}
+
+.x-lien.x-touche {
+  --h: calc(34.3 * var(--p));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--p));
+  margin-top: calc(16 * var(--p) - var(--plus-h));
+  padding: 0 calc(14 * var(--p));
+  font-size: var(--t15);
+  text-decoration: none;
 }
 
 /* La barre d'état reste devant un plein écran, comme sur iOS. */
@@ -132,6 +153,93 @@
 .x-ecran:has(.x-ouverte .x-plein) :is(.x-titre, .x-compose) {
   opacity: 0;
   transition: opacity 0.15s;
+}
+
+/* Le lecteur */
+.x-images {
+  display: grid;
+  aspect-ratio: 16 / 9;
+}
+
+.x-images video {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.x-images .x-montree {
+  opacity: 1;
+}
+
+.x-commandes {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--p));
+  margin-top: calc(8 * var(--p));
+}
+
+.x-jouer.x-touche {
+  --l: calc(28 * var(--p));
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cible);
+  margin-left: calc((28 * var(--p) - var(--cible)) / 2);
+}
+
+.x-ecran .x-jouer .s-icone {
+  width: calc(26 * var(--p));
+  height: calc(26 * var(--p));
+}
+
+.x-jouer path {
+  fill: currentColor;
+  stroke-width: 3;
+}
+
+.x-temps {
+  flex: none;
+  color: rgb(235 235 245 / 0.6);
+  font-size: var(--t12);
+  font-variant-numeric: tabular-nums;
+}
+
+.x-avancement {
+  --piste: linear-gradient(to right, #fff var(--lu, 0%), rgb(255 255 255 / 0.25) 0);
+  flex: 1;
+  min-width: 0;
+  height: var(--cible);
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.x-avancement::-webkit-slider-runnable-track {
+  height: calc(6 * var(--p));
+  border-radius: calc(3 * var(--p));
+  background: var(--piste);
+}
+
+.x-avancement::-moz-range-track {
+  height: calc(6 * var(--p));
+  border-radius: calc(3 * var(--p));
+  background: var(--piste);
+}
+
+.x-avancement::-webkit-slider-thumb {
+  width: 1px;
+  height: calc(6 * var(--p));
+  appearance: none;
+  background: none;
+}
+
+.x-avancement::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+  background: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

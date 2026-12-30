@@ -35,6 +35,7 @@ export class Telephone {
       montrerImages: () => choisir('images'),
       ouvrirSource: (numero) => this.#feuille.montrerSource(numero),
       agrandirSchema: () => this.#feuille.montrerSchema(),
+      lireVideo: () => this.#feuille.montrerVideo(),
       choisirMode: (mode) => {
         this.#regler(mode)
         this.#fermeture = setTimeout(() => this.#presenterChoix(false), RELECTURE)
@@ -66,6 +67,11 @@ export class Telephone {
       if (target instanceof Element && !target.closest('.x-choix, .x-rond-saisie')) this.#presenterChoix(false)
     })
     this.#ecran.addEventListener('keydown', ({ key }) => { if (key === 'Escape') this.#presenterChoix(false) })
+  }
+
+  /** L'iPhone n'est plus à l'écran. */
+  suspendre(): void {
+    this.#feuille.suspendre()
   }
 
   montrer(ecran: Ecran): void {
