@@ -82,6 +82,12 @@ export function rangDePassage(id: string): number {
   return TACS.findIndex((tac) => tac.id === id) + 2
 }
 
+/** Cette page arrive juste après une image, pendant que celle-ci va se ranger. */
+export function suitUneImage(id: string): boolean {
+  const avant = TACS[TACS.findIndex((tac) => tac.id === id) - 1]?.id
+  return avant === ID_SCHEMA || avant === ID_VIDEO
+}
+
 export function creerEtat(foule: readonly Surface[], cookies: readonly Surface[]): EtatTri {
   return {
     scene: { chercher: 1, trier: 0, mot: 0, recul: 0, envol: 0 },

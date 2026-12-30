@@ -11,7 +11,7 @@ import { DISTANCE_LOUPE_DEDANS, DISTANCE_RACCORD, finDuTri, type FinDuTri, type 
 import { placerPetitMot } from '../reponse/composition'
 import { TexteEcran } from '../texte'
 import type { Cadre, SceneFilm } from '../types'
-import { ECLAT_DEHORS, placerLoupe, vueCarte, vuePorteEntiere, vuePres } from '../vues-porte'
+import { ECLAT_DEHORS, placerLoupe, porteRemplitImage, vueCarte, vuePorteEntiere, vuePres } from '../vues-porte'
 
 /** Au-delà de l'angle droit : le battant ouvert reste toujours hors de vue, derrière le mur blanc. */
 export const GRANDE_OUVERTE = 1.5
@@ -93,8 +93,8 @@ export class SceneRepondre implements SceneFilm {
     const e = this.#etat
     const versCarte = melangerVues(vuePres(cadre), vueCarte(cadre), e.carte)
     appliquerVue(camera, melangerVues(versCarte, vuePorteEntiere(cadre), e.porte))
-    // Tout près, l'ouverture noire remplit l'image : le changement de fond ne se voit pas.
-    const dehors = e.carte > 0
+    // Le fond (et les barres de Safari) reste noir tant que la porte remplit l'image ; il devient blanc quand son bord arrive.
+    const dehors = !porteRemplitImage(camera)
     this.#moteur.reglerFond(dehors ? COULEURS.fond : COULEURS.noir)
     sol.regler(dehors ? 1 : 0, 1)
     question.placer(0, 0, 1, 0)

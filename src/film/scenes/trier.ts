@@ -2,7 +2,7 @@ import { AdditiveBlending, MathUtils } from 'three'
 import type { Acteurs } from '../acteurs'
 import { disposerFoule, melangerPlaces, placeDansLaFoule, varier, type PlaceDansLaFoule } from '../bazar/foule'
 import { bondir, gesticuler } from '../bazar/gestes'
-import { BONNES, creerEtat, DUREE_TRI, ecrirePartition, rangDePassage, type EtatPage, type EtatTri } from '../bazar/partition'
+import { BONNES, creerEtat, DUREE_TRI, ecrirePartition, rangDePassage, suitUneImage, type EtatPage, type EtatTri } from '../bazar/partition'
 import { PhraseEnMots } from '../bazar/phrase'
 import { ID_VIDEO, poseDansLeNoir, type PlaceSurface, type Surface } from '../bazar/surfaces'
 import { appliquerVue, vueEntree } from '../cadrages'
@@ -16,8 +16,9 @@ import type { Cadre, SceneFilm } from '../types'
 import { loupeSousLeMot, placeDeChercher } from './chercher'
 
 const DIAMETRE_LOUPE = 108
-const DISTANCE = { examen: 44, chute: 40.5, cookies: 38 } // la loupe est à 30, les phrases en place à 48
+const DISTANCE = { examen: 44, devantImage: 43.9, chute: 40.5, cookies: 38 } // la loupe est à 30, les phrases en place à 48
 const ECART_DE_RANG = 0.1
+const CHANGE_DE_COTE = 0.8 // part de l'arrivée
 const AVANCE_EN_TOMBANT = 3 // une page qui tombe passe devant les autres
 const PAGE_ENTIERE = { largeur: 360, hauteur: 480 }
 const GROSSISSEMENT_MAX = 1.15 // les petites surfaces ne remplissent pas toute la place
@@ -127,7 +128,8 @@ export class SceneTrier implements SceneFilm {
       ...FACE, x: examen.x, y: examen.y, distance: DISTANCE.examen + rangDePassage(surface.id) * ECART_DE_RANG, rz: varier(rang, 5) * 0.05,
       echelle: examen.echelle * Math.min(PAGE_ENTIERE.largeur / largeur, PAGE_ENTIERE.hauteur / hauteur, GROSSISSEMENT_MAX),
     }
-    const venue = melangerPlaces(foule, devant, page.venir)
+    const arrive = melangerPlaces(foule, devant, page.venir)
+    const venue = cadre.portrait && suitUneImage(surface.id) ? passerDevant(arrive, page.venir) : arrive
     if (page.range > 0) return melangerPlaces(venue, placeRangee(surface, fin), page.range)
     if (page.efface > 0) return { ...venue, opacite: 1 - page.efface }
     return page.chute > 0 ? tomber(venue, page.chute, surface, cadre, varier(rang, 6)) : venue
@@ -199,6 +201,15 @@ export class SceneTrier implements SceneFilm {
     loupe.reglerNuit(1)
     loupe.reglerVie(1 - (1 - VIE_EN_EXAMEN) * l.grossit)
   }
+}
+
+/**
+ * Au téléphone, l'image qu'on range est encore au milieu quand la page suivante arrive de derrière.
+ * La page s'efface, change de côté pendant qu'elle est invisible, et revient devant l'image.
+ */
+function passerDevant(place: PlaceSurface, venir: number): PlaceSurface {
+  if (venir < CHANGE_DE_COTE) return { ...place, opacite: 1 - venir / CHANGE_DE_COTE }
+  return { ...place, distance: DISTANCE.devantImage, opacite: (venir - CHANGE_DE_COTE) / (1 - CHANGE_DE_COTE) }
 }
 
 function placeRangee({ id }: Surface, { schema, video }: FinDuTri): PlaceSurface {
