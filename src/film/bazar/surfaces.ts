@@ -8,8 +8,10 @@ import type { Porte } from '../porte'
 import type { Pose } from '../poses'
 import type { Taille } from '../surfaces/commun'
 import { preparerSurface } from '../surfaces/commun'
+import { dessinerLecteur } from '../surfaces/lecteur'
 import { chargerImage, MEDIAS, type Media } from '../surfaces/medias'
 import { composerBazar, creerPage, tailleDe, type Descripteur } from '../surfaces/pages'
+import { chargerPhotos } from '../surfaces/photos'
 import type { Cadre } from '../types'
 
 /** Où et comment se tient une surface, vue depuis la fin de l'entrée : pixels CSS depuis le centre, y vers le haut. */
@@ -28,17 +30,23 @@ export interface PlaceSurface {
 }
 
 export interface EchellesTextures {
-  /** Pixels par point des pages vues de près, puis des autres. */
+  /** Pixels par point des deux pages lues sous le verre, de celles vues de près, puis des autres. */
+  readonly examen: number
   readonly pres: number
   readonly loin: number
 }
 
-export const ECHELLES_ORDINATEUR: EchellesTextures = { pres: 2.5, loin: 1.75 }
-export const ECHELLES_TELEPHONE: EchellesTextures = { pres: 2, loin: 1.25 }
+export const ECHELLES_ORDINATEUR: EchellesTextures = { examen: 4, pres: 2.5, loin: 1.75 }
+export const ECHELLES_TELEPHONE: EchellesTextures = { examen: 3, pres: 2, loin: 1.25 }
+
+/** Les deux premières pages du tri : la loupe s'y attarde et les grossit. */
+const PAGES_EXAMINEES: ReadonlySet<string> = new Set(['site-0-0', 'bonne-0'])
+const PAUSE_ENTRE_PAGES = 45 // ms : les photos arrivent page par page, sans à-coup pendant le début du film
 
 const LARGEUR_MEDIA = 320
 const RAYON_MEDIA = 14
-const RAYON_LECTURE = 26
+/** L'image fixe de la vidéo de la NASA : à 91 s, sur 168. */
+const INSTANT_VIDEO = { position: 91, duree: 168 } as const
 const ANISOTROPIE = 4
 const PORTEE = 2000 // au-delà, l'ordre de dessin ne change plus
 const MARGE_ORDRE = 0.9
@@ -70,20 +78,7 @@ function dessinerMedia(media: Media, image: HTMLImageElement, lecture: boolean, 
   ctx.roundRect(0, 0, taille.largeur, taille.hauteur, RAYON_MEDIA)
   ctx.clip()
   ctx.drawImage(image, 0, 0, taille.largeur, taille.hauteur)
-  if (lecture) {
-    const [x, y] = [taille.largeur / 2, taille.hauteur / 2]
-    ctx.fillStyle = '#ffffff'
-    ctx.beginPath()
-    ctx.arc(x, y, RAYON_LECTURE, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#111111'
-    ctx.beginPath()
-    ctx.moveTo(x - 7, y - 11)
-    ctx.lineTo(x + 12, y)
-    ctx.lineTo(x - 7, y + 11)
-    ctx.closePath()
-    ctx.fill()
-  }
+  if (lecture) dessinerLecteur(ctx, taille, INSTANT_VIDEO)
   return { canvas, taille }
 }
 
@@ -127,17 +122,46 @@ export const ID_SCHEMA = 'schema'
 export const ID_VIDEO = 'video'
 export const NOMBRE_RETOURS_COOKIES = 4
 
+interface PageAIllustrer {
+  readonly surface: Surface
+  readonly descripteur: Descripteur
+  readonly echelle: number
+  readonly canvas: HTMLCanvasElement
+}
+
+function echelleDe(id: string, vedettes: ReadonlySet<string>, { examen, pres, loin }: EchellesTextures): number {
+  if (PAGES_EXAMINEES.has(id)) return examen
+  return vedettes.has(id) ? pres : loin
+}
+
+/** Redessine les pages avec leurs photos, une à la fois, en commençant par celles du premier rang. */
+async function illustrer(rendu: WebGLRenderer, pages: readonly PageAIllustrer[]): Promise<void> {
+  const photos = await chargerPhotos()
+  for (const { surface, descripteur, echelle, canvas } of pages) {
+    creerPage(descripteur, echelle, canvas, photos)
+    const { map } = surface.objet.material
+    if (map) {
+      map.needsUpdate = true
+      rendu.initTexture(map)
+    }
+    await new Promise((suite) => { setTimeout(suite, PAUSE_ENTRE_PAGES) })
+  }
+}
+
 /** Toutes les surfaces du bazar, partagées par « Chercher. » et « Trier. ». */
 export class Bazar {
   readonly objet = new Group()
   /** Les pages et les deux images, sans les fenêtres des cookies. */
   readonly foule: readonly Surface[]
   readonly cookies: readonly Surface[]
+  /** Tenue quand toutes les photos sont posées. Le film n'attend pas : il commence avant. */
+  readonly illustre: Promise<void>
   readonly #parId: ReadonlyMap<string, Surface>
   readonly #vedettes: number
   #nombre: number
 
-  private constructor(foule: readonly Surface[], cookies: readonly Surface[], vedettes: number) {
+  private constructor(foule: readonly Surface[], cookies: readonly Surface[], vedettes: number, illustre: Promise<void>) {
+    this.illustre = illustre
     this.#vedettes = vedettes
     this.#nombre = foule.length
     this.foule = foule
@@ -149,8 +173,14 @@ export class Bazar {
 
   /** « vedettes » : pages vues de près, dessinées plus finement et gardées quand la qualité baisse. */
   static async creer(rendu: WebGLRenderer, porte: Porte, vedettes: ReadonlySet<string>, echelles: EchellesTextures): Promise<Bazar> {
-    const page = (d: Descripteur, echelle: number): Surface => new Surface(identifier(d), tailleDe(d), creerPage(d, echelle).canvas)
-    const pages = composerBazar().map((d) => page(d, vedettes.has(identifier(d)) ? echelles.pres : echelles.loin))
+    const attentes: PageAIllustrer[] = []
+    const page = (d: Descripteur, echelle: number): Surface => {
+      const { canvas, zones } = creerPage(d, echelle)
+      const surface = new Surface(identifier(d), tailleDe(d), canvas)
+      if (zones.manquantes.size > 0) attentes.push({ surface, descripteur: d, echelle, canvas })
+      return surface
+    }
+    const pages = composerBazar().map((d) => page(d, echelleDe(identifier(d), vedettes, echelles)))
     const cookies = Array.from({ length: NOMBRE_RETOURS_COOKIES }, (_, retour) => page({ type: 'cookies', retour }, echelles.pres))
     const [schema, video] = await Promise.all([chargerImage(MEDIAS.schema), chargerImage(MEDIAS.video)])
     const medias = ([[ID_SCHEMA, MEDIAS.schema, schema], [ID_VIDEO, MEDIAS.video, video]] as const).map(([id, media, image]) => {
@@ -163,7 +193,9 @@ export class Bazar {
       porte.garderDedans(objet.material)
       if (objet.material.map) rendu.initTexture(objet.material.map) // envoyée maintenant, pas au milieu du film
     }
-    return new Bazar(foule, cookies, vedettes.size)
+    const rang = new Map(foule.map(({ id }, i) => [id, i]))
+    attentes.sort((a, b) => (rang.get(a.surface.id) ?? 0) - (rang.get(b.surface.id) ?? 0))
+    return new Bazar(foule, cookies, vedettes.size, illustrer(rendu, attentes))
   }
 
   /** Pages montrées : les premières de la foule. */

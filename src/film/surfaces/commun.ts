@@ -14,6 +14,8 @@ export interface Taille {
 
 /** Trace d'un texte dessiné, en points : sert à vérifier que rien n'est coupé ni hors cadre. */
 export interface TexteDessine {
+  /** Hauteur ajoutée au cadre par l'inclinaison du texte : les lettres, elles, n'y sont pas. */
+  readonly penche?: number;
   readonly texte: string;
   readonly rect: Rect;
   /** Vrai si le texte dépasse la largeur qui lui était réservée. */
