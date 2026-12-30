@@ -1,5 +1,6 @@
 import { animationsReduites, creer, type Partie } from './dom'
-import { creerFenetre, creerMac } from './ecrans'
+import { creerFenetre } from './ecrans'
+import { creerMac } from './appareils'
 import { APP, HISTOIRE } from './textes'
 
 const ATTENTE = 500 // millisecondes avant la première lettre

@@ -1,5 +1,6 @@
 import { PHRASES_DU_FILM } from '../film/contenu'
 import { creer, type Partie } from './dom'
+import { creerIconeTrait } from './icones'
 import { FIN } from './textes'
 
 /** Le film se reprend au début avec un iPhone verrouillé : recharger la page remet tout en place. */
@@ -11,7 +12,7 @@ function revoirLeFilm(): void {
 
 /** E. La fin : revoir le film, et les petites lignes. */
 export function creerFin(): Partie {
-  const bouton = creer('button', { classe: 'f-revoir', texte: FIN.revoir, attributs: { type: 'button' } })
+  const bouton = creer('button', { classe: 'f-revoir', attributs: { type: 'button' } }, creerIconeTrait('revoir'), FIN.revoir)
   bouton.addEventListener('click', revoirLeFilm)
   const liens = FIN.liens.map(({ nom, adresse }) => creer('li', {}, creer('a', { texte: nom, attributs: { href: adresse } })))
   const element = creer('footer', { classe: 's-fin' }, bouton,

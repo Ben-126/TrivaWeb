@@ -1,37 +1,39 @@
 import { REPONSE } from '../film/contenu'
 import { ACCENT } from '../film/surfaces/ecranTrivaHabillage'
-import { creerEcranTriva } from '../film/surfaces/ecranTriva'
-import { creer, creerIcone, creerSvg } from './dom'
-import { APP } from './textes'
+import { creerTemoins } from './app/icones'
+import { creer, creerIcone } from './dom'
+import { creerIconeTrait } from './icones'
+import { APP, VERROU } from './textes'
 
-const GRIS_ACTIONS = 'rgba(235, 235, 245, 0.6)'
-const ECHELLE_IPHONE = 1.5 // pixels par point : l'iPhone est petit à l'écran
+const GRIS_ACTIONS = 'rgba(235, 235, 245, 0.42)'
+
+/** Sur iPad et Mac, ces onglets sont au trait ; l'iPhone les remplit. */
+const AU_TRAIT = ['journal', 'horloge', 'engrenage'] as const
 
 export type Systeme = 'ipad' | 'mac'
 
-export interface Appareil {
-  readonly element: HTMLElement
-  readonly ecran: HTMLElement
-}
-
-function panneauLateral(): SVGSVGElement {
-  const trait = { fill: 'none', stroke: '#fff', 'stroke-width': '1.8' }
-  return creerSvg('svg', { classe: 's-icone', attributs: { viewBox: '0 0 24 24', 'aria-hidden': 'true' } },
-    creerSvg('rect', { attributs: { x: '2', y: '4', width: '20', height: '16', rx: '4', ...trait } }),
-    creerSvg('path', { attributs: { d: 'M9 4v16M4.800 8h1.700M4.800 11h1.700', ...trait } }),
-  )
+function iconeOnglet(nom: (typeof APP.onglets)[number]['icone'], couleur: string): Element {
+  const trait = AU_TRAIT.find((autre) => autre === nom)
+  return trait ? creerIconeTrait(trait) : creerIcone(nom, couleur)
 }
 
 function barreLaterale(systeme: Systeme): HTMLElement {
   const onglets = APP.onglets.map(({ nom, icone }, i) =>
     creer('div', { classe: i === 0 ? 'e-onglet e-choisi' : 'e-onglet' },
-      creerIcone(icone, systeme === 'ipad' && i === 0 ? '#fff' : ACCENT), nom))
+      iconeOnglet(icone, systeme === 'ipad' && i === 0 ? '#fff' : ACCENT), nom))
   const haut = systeme === 'mac'
     ? [creer('i', { classe: 'e-rouge' }), creer('i', { classe: 'e-jaune' }), creer('i', { classe: 'e-vert' })]
     : [creer('b', { texte: 'Triva' })]
   return creer('div', { classe: 'e-lateral' },
-    creer('div', { classe: 'e-lateral-haut' }, ...haut, creer('span', { classe: 'e-rond' }, panneauLateral())),
+    creer('div', { classe: 'e-lateral-haut' }, ...haut, creer('span', { classe: 'e-rond' }, creerIconeTrait('panneau'))),
     ...onglets)
+}
+
+/** L'heure, la date et l'app à gauche, le Wi-Fi et la batterie à droite. */
+function barreDEtat(): HTMLElement {
+  const date = VERROU.date.charAt(0).toUpperCase() + VERROU.date.slice(1)
+  return creer('div', { classe: 'e-etat', attributs: { 'aria-hidden': 'true' } },
+    creer('span', { texte: VERROU.heure }), creer('span', { texte: date }), creer('b', { texte: 'Triva' }), creerTemoins(false))
 }
 
 function barreDeSaisie(): HTMLElement {
@@ -49,16 +51,18 @@ export function creerFenetre(systeme: Systeme, titre: string, contenu: readonly 
   const lateral = barreLaterale(systeme)
   const saisie = barreDeSaisie()
   for (const decor of [lateral, saisie]) decor.setAttribute('aria-hidden', 'true')
-  return creer('div', { classe: `e-fenetre e-${systeme}` }, lateral,
+  const fenetre = creer('div', { classe: `e-fenetre e-${systeme}` }, lateral,
     creer('div', { classe: 'e-zone' }, barre, creer('div', { classe: 'e-fil' }, ...contenu), saisie))
+  if (systeme === 'ipad') fenetre.append(barreDEtat())
+  return fenetre
 }
 
-function enTete(systeme: Systeme): HTMLElement[] {
+function enTete(systeme: Systeme): HTMLElement {
   const badge = creer('span', { classe: 'e-badge' }, creerIcone('cadenas', ACCENT), APP.badge)
-  if (systeme === 'mac') return [creer('div', { classe: 'e-entete' }, badge)]
-  return [creer('div', { classe: 'e-entete' }, badge,
-    creer('span', { classe: 'e-legende', texte: APP.legende }),
-    creer('span', { classe: 'e-bouton', texte: APP.changer }))]
+  const reste = systeme === 'mac'
+    ? [creer('span', { classe: 'e-bouton e-changer' }, creerIconeTrait('changer'))]
+    : [creer('span', { classe: 'e-legende', texte: APP.legende }), creer('span', { classe: 'e-bouton', texte: APP.changer })]
+  return creer('div', { classe: 'e-entete' }, badge, ...reste)
 }
 
 function reponse(): HTMLElement {
@@ -80,30 +84,16 @@ function reponse(): HTMLElement {
     creer('div', { classe: 'e-actions' }, ...actions))
 }
 
-function conversation(systeme: Systeme): HTMLElement {
+/** La conversation du film, telle que l'app la montre sur iPad ou sur Mac. */
+export function creerConversation(systeme: Systeme): HTMLElement {
   return creerFenetre(systeme, REPONSE.question, [
-    ...enTete(systeme),
+    enTete(systeme),
     creer('div', { classe: 'e-bulle', texte: REPONSE.question }),
     reponse(),
     creer('div', { classe: 'e-medias' },
-      creer('span', { classe: 'e-bouton', texte: APP.images }), creer('span', { classe: 'e-bouton', texte: APP.videos })),
+      creer('span', { classe: 'e-bouton' }, creerIconeTrait('image'), APP.images),
+      creer('span', { classe: 'e-bouton' }, creerIconeTrait('video'), APP.videos)),
+    creer('div', { classe: 'e-creuser' }, creer('div', { classe: 'e-section', texte: APP.creuser }),
+      ...APP.suggestions.map((texte) => creer('span', { classe: 'e-bouton', texte }))),
   ])
-}
-
-export function creerIphone(): Appareil {
-  const { canvas } = creerEcranTriva({ mode: 'iphone' }, ECHELLE_IPHONE)
-  const ecran = creer('div', { classe: 'a-ecran' }, canvas)
-  return { element: creer('div', { classe: 'appareil a-iphone' }, ecran), ecran }
-}
-
-export function creerIpad(): Appareil {
-  const ecran = creer('div', { classe: 'a-ecran' }, conversation('ipad'))
-  return { element: creer('div', { classe: 'appareil a-ipad' }, ecran), ecran }
-}
-
-/** Le Mac : un écran et son socle. Sans contenu donné, il montre la conversation. */
-export function creerMac(contenu: HTMLElement = conversation('mac')): Appareil {
-  const ecran = creer('div', { classe: 'a-ecran' }, contenu)
-  const capot = creer('div', { classe: 'a-capot' }, ecran)
-  return { element: creer('div', { classe: 'appareil a-mac' }, capot, creer('div', { classe: 'a-socle' })), ecran }
 }

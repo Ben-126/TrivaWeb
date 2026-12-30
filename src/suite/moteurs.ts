@@ -1,10 +1,11 @@
 import { creer, type Partie } from './dom'
-import { creerSchema } from './schema'
+import { Schema } from './schema'
 import { MOTEURS, type TexteMoteur } from './textes'
 
 const OUVERT = 'm-ouvert'
 
 interface Volet {
+  readonly moteur: TexteMoteur
   readonly element: HTMLElement
   readonly bouton: HTMLButtonElement
 }
@@ -14,21 +15,25 @@ function creerVolet(moteur: TexteMoteur): Volet {
   const bouton = creer('button', { texte: moteur.nom, attributs: { type: 'button', id: `${id}-bouton`, 'aria-controls': id } })
   const dedans = creer('div', { classe: 'm-dedans' }, creer('p', { texte: moteur.texte }))
   if (moteur.precision) dedans.append(creer('p', { classe: 'm-precision', texte: moteur.precision }))
-  dedans.append(creerSchema(moteur))
   const contenu = creer('div', { classe: 'm-contenu', attributs: { id, role: 'region', 'aria-labelledby': `${id}-bouton` } }, dedans)
-  return { element: creer('div', { classe: 'm-volet' }, creer('h3', {}, bouton), contenu), bouton }
+  return { moteur, element: creer('div', { classe: 'm-volet' }, creer('h3', {}, bouton), contenu), bouton }
 }
 
-/** B. « Où va ta question ? » : trois boutons, un seul développé à la fois, toujours un d'ouvert. */
+/** B. « Où va ta question ? » : une grande scène, et trois boutons dont un seul est ouvert. */
 export function creerMoteurs(): Partie {
+  const schema = new Schema()
   const volets = MOTEURS.choix.map(creerVolet)
   const arret = new AbortController()
   const { signal } = arret
+  let ouvert: Volet | null = null
   const ouvrir = (choisi: Volet): void => {
-    for (const { element, bouton } of volets) {
-      element.classList.toggle(OUVERT, bouton === choisi.bouton)
-      bouton.setAttribute('aria-expanded', String(bouton === choisi.bouton))
+    if (choisi === ouvert) return
+    ouvert = choisi
+    for (const volet of volets) {
+      volet.element.classList.toggle(OUVERT, volet === choisi)
+      volet.bouton.setAttribute('aria-expanded', String(volet === choisi))
     }
+    schema.montrer(choisi.moteur.id, choisi.moteur.trajet)
   }
   for (const volet of volets) {
     volet.element.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType === 'mouse') ouvrir(volet) }, { signal })
@@ -39,7 +44,13 @@ export function creerMoteurs(): Partie {
   if (!premier) throw new Error('Aucun moteur à montrer.')
   ouvrir(premier)
   const element = creer('section', { classe: 's-partie s-moteurs', attributs: { 'aria-labelledby': 'titre-moteurs' } },
-    creer('h2', { texte: MOTEURS.titre, attributs: { id: 'titre-moteurs' } }),
+    creer('h2', { texte: MOTEURS.titre, attributs: { id: 'titre-moteurs' } }), schema.element,
     creer('div', { classe: 'm-rangee' }, ...volets.map((volet) => volet.element)))
-  return { element, detruire: () => arret.abort() }
+  return {
+    element,
+    detruire(): void {
+      arret.abort()
+      schema.detruire()
+    },
+  }
 }

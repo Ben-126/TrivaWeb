@@ -1,0 +1,146 @@
+/* D. L'histoire */
+.s-histoire {
+  padding-top: var(--s-souffle);
+}
+
+.s-histoire .a-mac {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* L'histoire : même écran, assez grand pour se lire, et qui s'allonge s'il le faut. */
+.s-histoire .e-fenetre {
+  --p: max(1px, calc(100cqw / 900));
+  --e-corps: calc(15 * var(--p));
+  --e-ligne: 1.42;
+  height: auto;
+  min-height: calc(100cqw * 0.625);
+}
+
+.s-histoire .e-fil {
+  padding-top: calc(20 * var(--p));
+}
+
+.s-histoire .e-lateral,
+.s-histoire .e-saisie {
+  font-size: calc(13 * var(--p));
+}
+
+.e-carte .h-signature {
+  margin: calc(26 * var(--p)) 0 calc(6 * var(--p));
+  font-size: calc(26 * var(--p));
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.h-tape {
+  color: #fff;
+}
+
+/* Le curseur de l'app, à la suite de ce qui est tapé */
+.e-champ.h-tape::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: #0a84ff;
+  vertical-align: -0.18em;
+}
+
+/* Sur un écran étroit, la barre de saisie est trop bas pour être vue : la question se tape dans sa bulle. */
+.h-attend .e-bulle.h-tape {
+  position: relative;
+  color: transparent;
+  opacity: 1;
+}
+
+.e-bulle.h-tape::after {
+  content: attr(data-tape) / '';
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: #fff;
+}
+
+.s-histoire .e-titre b,
+.s-histoire .e-bulle,
+.s-histoire .e-carte,
+.s-histoire .e-carte p {
+  transition: opacity 0.4s;
+}
+
+.s-histoire .h-net :is(.e-titre b, .e-bulle, .e-carte, .e-carte p) {
+  transition: none;
+}
+
+.h-attend .e-titre b,
+.h-attend .e-bulle,
+.h-attend .e-carte,
+.h-attend .e-carte p {
+  opacity: 0;
+}
+
+@container (max-width: 760px) {
+  .s-histoire .e-lateral {
+    display: none;
+  }
+
+  /* Les trois boutons de la fenêtre partent avec la barre latérale : ils passent dans le titre. */
+  .s-histoire .e-titre::before {
+    content: '';
+    flex: none;
+    width: 58px;
+    height: 14px;
+    margin-right: 14px;
+    background:
+      radial-gradient(circle at 7px 7px, #ec6a5e 6.500px, transparent 7px),
+      radial-gradient(circle at 29px 7px, #f4bf4f 6.500px, transparent 7px),
+      radial-gradient(circle at 51px 7px, #61c554 6.500px, transparent 7px);
+  }
+}
+
+/* Trop étroit pour un Mac entier, que le texte étirerait en hauteur : il ne reste que la fenêtre de l'app. */
+@media (max-width: 819px) {
+  .s-histoire .a-capot {
+    margin: 0;
+    padding: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 12px 32px rgb(0 0 0 / 0.2);
+  }
+
+  .s-histoire .a-ecran {
+    border-radius: 16px;
+  }
+
+  .s-histoire :is(.a-base, .a-menus),
+  .s-histoire .a-capot::after,
+  .s-histoire .appareil::after {
+    display: none;
+  }
+}
+
+@container (max-width: 500px) {
+  .s-histoire .e-fenetre {
+    --e-corps: 17px;
+  }
+
+  .s-histoire .e-fil,
+  .s-histoire .e-saisie {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .s-histoire .e-saisie .e-bouton:nth-child(2) {
+    display: none; /* sur un écran étroit, la place va au champ */
+  }
+}
+
+@media (max-width: 819px) {
+  .s-histoire {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}

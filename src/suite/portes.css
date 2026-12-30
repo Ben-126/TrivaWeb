@@ -1,0 +1,65 @@
+/* Les portes : l'IA choisie, et le cloud privé d'Apple. */
+.m-porte {
+  position: absolute;
+  bottom: 0;
+  left: 53%;
+  width: calc(var(--m-haut) * 0.225);
+  aspect-ratio: 71.9 / 150;
+  translate: -50%;
+  background: #0a0a0a;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.m-porte::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #fff;
+}
+
+.m-porte::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -5%;
+  bottom: -5px;
+  left: -5%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+  filter: blur(5px);
+}
+
+.m-porte b {
+  position: absolute;
+  inset: 19% 8% auto;
+  font-size: clamp(16px, 2.2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.m-serrure {
+  position: absolute;
+  top: 52%;
+  left: 86%;
+  width: 8%;
+  translate: -50% -50%;
+  fill: #fff;
+}
+
+.m-cloud b {
+  inset-inline: 12%;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+[data-moteur='cle'] .m-choisie,
+[data-moteur='apple'] .m-cloud {
+  opacity: 1;
+  transition: opacity 0.35s 0.12s;
+}

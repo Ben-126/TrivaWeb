@@ -1,16 +1,15 @@
 import { BOUT, creerCle } from './cle'
-import { animationsReduites, creer, creerIcone, creerSvg, type Partie } from './dom'
-import { creerIpad, creerIphone, creerMac, type Appareil } from './ecrans'
-import { avancementEmpile, borner, courbe, etatVoyage, type Point } from './trajet'
+import { creerIpad, creerIphone, creerMac, verrouiller } from './appareils'
+import { animationsReduites, creer, creerSvg, type Partie } from './dom'
+import { avancementEmpile, borner, courbe, etatVoyage, pencher, type Point } from './trajet'
 import { ecouterDefilement, raccourcir } from './remontee'
 import { VOYAGE } from './textes'
 
-const EMPILE = '(max-width: 819px)' // même seuil que dans suite.css
+const EMPILE = '(max-width: 819px)' // même seuil que dans voyage.css
 const REGARD = 0.55 // hauteur de l'écran où la clé se trouve quand les appareils sont empilés
 const APRES_MAC = 90 // pixels de défilement pour finir le tour de clé
 const DETOUR = 150 // pixels : écart de la courbe quand les appareils sont empilés
 const HAUT_COURBE = -90 // pixels au-dessus de la rangée (les tangentes, pas le sommet)
-const QUART_DE_TOUR = 90
 const LISSAGE = 0.14 // secondes
 const PRESQUE = 0.0005
 const MAC_OUVERT = 0.95 // à partir de là, le voyage est fini : la clé termine son tour toute seule
@@ -27,25 +26,24 @@ function creerEtape(rang: number): Etape & { readonly noeuds: readonly SVGElemen
   return { trace, cache, noeuds: [masque, trace] }
 }
 
-/** Un écran en veille : noir, avec un petit cadenas, qui s'efface quand la clé tourne. */
-function endormir({ ecran }: Appareil): HTMLElement {
-  const veille = creer('div', { classe: 'a-veille' }, creerIcone('cadenas', '#8e8e93'))
-  ecran.append(veille)
-  return veille
-}
-
 class Voyage implements Partie {
   readonly element: HTMLElement
   readonly #iphone = creerIphone()
   readonly #ipad = creerIpad()
   readonly #mac = creerMac()
-  readonly #veilles = [endormir(this.#ipad), endormir(this.#mac)] as const
+  readonly #verrous = [verrouiller(this.#ipad, 'ipad'), verrouiller(this.#mac, 'mac')] as const
   readonly #cle = creerCle('v-cle')
   readonly #etapes = [creerEtape(1), creerEtape(2)] as const
   readonly #scene: HTMLElement
   readonly #empile = matchMedia(EMPILE)
   readonly #taille = new ResizeObserver(() => this.#mesurer())
   readonly #vue = new IntersectionObserver(([entree]) => this.#suivre(entree?.isIntersecting ?? false))
+  readonly #approche = new IntersectionObserver((entrees) => {
+    if (!entrees.some(({ isIntersecting }) => isIntersecting)) return
+    this.#approche.disconnect()
+    this.#cle.preparer()
+  }, { rootMargin: '150% 0px' })
+  /** Le milieu de l'iPhone, puis les deux cadenas : là où passe le bout de la clé. */
   #centres: readonly [Point, Point, Point] = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }]
   #avancement = 0
   #boucle = 0
@@ -59,7 +57,7 @@ class Voyage implements Partie {
   constructor() {
     const pointilles = creerSvg('svg', { classe: 'v-traces' }, ...this.#etapes.flatMap(({ noeuds }) => noeuds))
     this.#scene = creer('div', { classe: 'v-scene', attributs: { role: 'img', 'aria-label': VOYAGE.description } },
-      pointilles, this.#iphone.element, this.#ipad.element, this.#mac.element, this.#cle)
+      pointilles, this.#iphone.element, this.#ipad.element, this.#mac.element, this.#cle.element)
     const collant = creer('div', { classe: 'v-collant' }, this.#scene,
       creer('h2', { texte: VOYAGE.titre, attributs: { id: 'titre-voyage' } }),
       creer('p', { classe: 's-petit', texte: VOYAGE.precision }))
@@ -71,12 +69,14 @@ class Voyage implements Partie {
     }
     this.#taille.observe(this.#scene)
     this.#vue.observe(this.element)
+    this.#approche.observe(this.element)
     this.#oublier = ecouterDefilement(this.#suivreSens)
   }
 
   detruire(): void {
     this.#taille.disconnect()
     this.#vue.disconnect()
+    this.#approche.disconnect()
     cancelAnimationFrame(this.#boucle)
     this.#oublier()
   }
@@ -100,11 +100,11 @@ class Voyage implements Partie {
   #mesurer(): void {
     const scene = this.#scene.getBoundingClientRect()
     if (scene.width === 0) return
-    const centre = ({ ecran }: Appareil): Point => {
-      const r = ecran.getBoundingClientRect()
+    const centre = (element: Element): Point => {
+      const r = element.getBoundingClientRect()
       return { x: r.left - scene.left + r.width / 2, y: r.top - scene.top + r.height / 2 }
     }
-    this.#centres = [centre(this.#iphone), centre(this.#ipad), centre(this.#mac)]
+    this.#centres = [centre(this.#iphone.ecran), centre(this.#verrous[0].cadenas), centre(this.#verrous[1].cadenas)]
     const [a, b, c] = this.#centres
     const empile = this.#empile.matches
     const traces = [[a, b], [b, c]] as const
@@ -155,8 +155,8 @@ class Voyage implements Partie {
   #poser(avancement: number): void {
     this.#avancement = avancement
     const etat = etatVoyage(avancement)
-    this.#veilles[0].style.opacity = String(1 - etat.ipad)
-    this.#veilles[1].style.opacity = String(1 - etat.mac)
+    this.#verrous[0].regler(etat.serrures[0], etat.ipad)
+    this.#verrous[1].regler(etat.serrures[1], etat.mac)
     const faits = [borner(etat.etape), borner(etat.etape - 1)] as const
     this.#etapes.forEach(({ cache }, i) => cache.setAttribute('stroke-dashoffset', String(1 - faits[i])))
     const rang = etat.etape < 1 ? 0 : 1
@@ -164,8 +164,10 @@ class Voyage implements Partie {
     if (!trace.getAttribute('d')) return
     const { x, y } = trace.getPointAtLength(trace.getTotalLength() * faits[rang])
     const place = `translate(${x}px, ${y}px) translate(${-BOUT.x * 100}%, ${-BOUT.y * 100}%)`
-    this.#cle.style.transform = `${place} rotate(${etat.tour * QUART_DE_TOUR}deg) scale(${etat.taille})`
-    this.#cle.style.visibility = etat.taille > 0 ? 'visible' : 'hidden'
+    const { style } = this.#cle.element
+    this.#cle.tourner(etat.tour)
+    style.transform = `${place} rotate(${pencher(faits[rang])}deg) scale(${etat.taille})`
+    style.visibility = etat.taille > 0 ? 'visible' : 'hidden'
   }
 }
 

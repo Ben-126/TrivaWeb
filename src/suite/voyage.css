@@ -1,0 +1,134 @@
+/* C. La clé voyage */
+.s-voyage {
+  height: calc(100vh + 240vh * (1 - var(--v-retire, 0))); /* voyage.ts retire ce qui a déjà servi */
+  overflow-anchor: none;
+}
+
+.v-collant {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 128px 0 40px;
+  overflow: clip;
+  text-align: center;
+}
+
+.suite .s-voyage h2 {
+  text-wrap: wrap;
+}
+
+.v-scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: min(1160px, 100%, 150vh);
+  margin-bottom: 56px;
+}
+
+.v-scene .a-iphone {
+  width: 11.8%;
+}
+
+.v-scene .a-ipad {
+  width: 26.5%;
+}
+
+.v-scene .a-mac {
+  width: 54%;
+}
+
+.v-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v-pointille {
+  fill: none;
+  stroke: #007aff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 11;
+}
+
+.v-cle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(72px, min(9vw, 13svh), 136px);
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.2));
+  transform-origin: 88% 91.5%; /* le bout de la clé, voir BOUT dans cle.ts */
+  visibility: hidden;
+  will-change: transform;
+}
+
+.v-calme {
+  height: auto;
+}
+
+/* Le Mac est ouvert : la partie redevient une page normale. */
+.s-voyage.v-fini {
+  height: auto;
+}
+
+.v-fini .v-collant {
+  position: static;
+}
+
+.v-calme .v-collant {
+  position: static;
+  min-height: 0;
+}
+
+.v-calme .v-traces,
+.v-calme .v-cle {
+  display: none;
+}
+
+/* Même seuil que EMPILE dans voyage.ts */
+@media (max-width: 819px) {
+  .s-voyage {
+    height: auto;
+  }
+
+  .v-collant {
+    position: static;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .v-scene {
+    flex-direction: column;
+    align-items: center;
+    gap: 72px;
+    width: 100%;
+  }
+
+  .v-scene .a-iphone {
+    width: 150px;
+  }
+
+  .v-scene .a-ipad {
+    width: min(250px, 70%);
+  }
+
+  .v-scene .a-mac {
+    width: 100%;
+  }
+
+  .v-cle {
+    width: 88px;
+  }
+}

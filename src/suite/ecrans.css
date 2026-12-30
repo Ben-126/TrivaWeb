@@ -1,90 +1,14 @@
-/* Les appareils et l'app dedans. --p vaut un point de l'appareil : tout l'écran grandit ensemble. */
-.appareil {
-  position: relative;
-  text-align: left;
-}
-
-.a-ecran {
-  position: relative;
-  overflow: hidden;
-  background: #000;
-  container-type: inline-size;
-}
-
-.a-iphone,
-.a-ipad,
-.a-capot {
-  border: 1px solid #8e8e93;
-  background: #0a0a0a;
-}
-
-.a-iphone {
-  padding: 3px;
-  border-radius: 15% / 7%;
-}
-
-.a-iphone .a-ecran {
-  aspect-ratio: 402 / 874;
-  border-radius: 14% / 6.500%;
-}
-
-.a-iphone canvas {
-  display: block;
-  width: 100%;
-}
-
-.a-ipad {
-  padding: clamp(7px, 0.8vw, 11px);
-  border-radius: 6.500% / 5%;
-}
-
-.a-ipad .a-ecran {
-  aspect-ratio: 1032 / 1376;
-  border-radius: 3% / 2.250%;
-}
-
-.a-capot {
-  margin: 0 4.500%;
-  padding: 1.300% 1.300% 1.600%;
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-}
-
-.a-mac .a-ecran {
-  border-radius: 6px 6px 0 0;
-}
-
-.v-scene .a-mac .a-ecran {
-  aspect-ratio: 16 / 10;
-}
-
-.a-socle {
-  height: clamp(7px, 1.300vw, 14px);
-  border-radius: 2px 2px 12px 12px;
-  background: #aeaeb2;
-}
-
-.a-veille {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #000;
-}
-
-.a-veille .s-icone {
-  width: clamp(16px, 6cqw, 28px);
-  height: auto;
-}
-
 /* L'app */
 .e-fenetre {
   --p: calc(100cqw / 1170);
   --e-corps: calc(13 * var(--p));
   --e-petit: calc(11 * var(--p));
   --e-ligne: 1.35;
+  position: relative;
   display: flex;
+  flex: 1;
   height: 100%;
+  min-height: 0;
   background: #1f1f20;
   color: #fff;
   font-size: var(--e-corps);
@@ -119,7 +43,7 @@
 
 .e-ipad .e-lateral {
   width: calc(320 * var(--p));
-  padding: calc(24 * var(--p)) calc(16 * var(--p)) 0;
+  padding: calc(18 * var(--p)) calc(16 * var(--p)) 0;
   border: 0;
   background: #191e21;
 }
@@ -133,7 +57,7 @@
 }
 
 .e-ipad .e-lateral-haut {
-  height: calc(72 * var(--p));
+  height: calc(68 * var(--p));
 }
 
 .e-ipad .e-lateral-haut b {
@@ -178,6 +102,10 @@
   border-radius: calc(8 * var(--p));
 }
 
+.e-onglet svg {
+  color: #0a84ff;
+}
+
 .e-choisi {
   background: #424346;
   font-weight: 600;
@@ -215,7 +143,7 @@
 
 .e-ipad .e-titre {
   height: calc(96 * var(--p));
-  padding: calc(24 * var(--p)) calc(12 * var(--p)) 0;
+  padding: calc(12 * var(--p)) calc(12 * var(--p)) 0;
   border: 0;
   background: none;
   font-size: var(--e-corps);
@@ -257,6 +185,13 @@
   align-items: flex-start;
   gap: calc(6 * var(--p));
   margin-bottom: calc(16 * var(--p));
+}
+
+.e-mac .e-entete {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .e-badge {
@@ -387,8 +322,33 @@
 }
 
 .e-medias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: start;
+  width: 100%;
+}
+
+.e-creuser {
   display: flex;
-  gap: calc(16 * var(--p));
+  flex-wrap: wrap;
+  gap: calc(8 * var(--p));
+}
+
+.e-ipad .e-creuser {
+  flex-wrap: nowrap;
+}
+
+.e-creuser .e-section {
+  flex: 0 0 100%;
+  margin: 0 0 calc(4 * var(--p));
+}
+
+.e-ipad .e-creuser .e-section {
+  position: absolute;
+}
+
+.e-ipad .e-creuser .e-bouton {
+  margin-top: calc(28 * var(--p));
 }
 
 .e-saisie {
@@ -424,120 +384,4 @@
 
 .e-bouton.e-micro {
   background: #0a84ff;
-}
-
-/* L'histoire : même écran, assez grand pour se lire, et qui s'allonge s'il le faut. */
-.s-histoire .e-fenetre {
-  --p: max(1px, calc(100cqw / 900));
-  --e-corps: calc(15 * var(--p));
-  --e-ligne: 1.42;
-  height: auto;
-  min-height: calc(100cqw * 0.625);
-}
-
-.s-histoire .e-fil {
-  padding-top: calc(20 * var(--p));
-}
-
-.s-histoire .e-lateral,
-.s-histoire .e-saisie {
-  font-size: calc(13 * var(--p));
-}
-
-.e-carte .h-signature {
-  margin: calc(20 * var(--p)) 0 calc(4 * var(--p));
-  font-size: calc(20 * var(--p));
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.h-tape {
-  color: #fff;
-}
-
-/* Sur un écran étroit, la barre de saisie est trop bas pour être vue : la question se tape dans sa bulle. */
-.h-attend .e-bulle.h-tape {
-  position: relative;
-  color: transparent;
-  opacity: 1;
-}
-
-.e-bulle.h-tape::after {
-  content: attr(data-tape) / '';
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  color: #fff;
-}
-
-.s-histoire .e-titre b,
-.s-histoire .e-bulle,
-.s-histoire .e-carte,
-.s-histoire .e-carte p {
-  transition: opacity 0.4s;
-}
-
-.s-histoire .h-net :is(.e-titre b, .e-bulle, .e-carte, .e-carte p) {
-  transition: none;
-}
-
-.h-attend .e-titre b,
-.h-attend .e-bulle,
-.h-attend .e-carte,
-.h-attend .e-carte p {
-  opacity: 0;
-}
-
-@container (max-width: 760px) {
-  .s-histoire .e-lateral {
-    display: none;
-  }
-
-  /* Les trois boutons de la fenêtre partent avec la barre latérale : ils passent dans le titre. */
-  .s-histoire .e-titre::before {
-    content: '';
-    flex: none;
-    width: 58px;
-    height: 14px;
-    margin-right: 14px;
-    background:
-      radial-gradient(circle at 7px 7px, #ec6a5e 6.500px, transparent 7px),
-      radial-gradient(circle at 29px 7px, #f4bf4f 6.500px, transparent 7px),
-      radial-gradient(circle at 51px 7px, #61c554 6.500px, transparent 7px);
-  }
-}
-
-/* Trop étroit pour un Mac entier, que le texte étirerait en hauteur : il ne reste que la fenêtre de l'app. */
-@media (max-width: 819px) {
-  .s-histoire .a-capot {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 16px;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 18px 48px rgb(0 0 0 / 0.28);
-  }
-
-  .s-histoire .a-ecran {
-    border-radius: 16px;
-  }
-
-  .s-histoire .a-socle {
-    display: none;
-  }
-}
-
-@container (max-width: 500px) {
-  .s-histoire .e-fenetre {
-    --e-corps: 17px;
-  }
-
-  .s-histoire .e-fil,
-  .s-histoire .e-saisie {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .s-histoire .e-saisie .e-bouton:nth-child(2) {
-    display: none; /* sur un écran étroit, la place va au champ */
-  }
 }

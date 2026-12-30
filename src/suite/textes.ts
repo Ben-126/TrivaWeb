@@ -21,7 +21,7 @@ export const MOTEURS = {
       nom: 'Apple Intelligence',
       texte: "L'IA d'Apple répond sur ton iPhone ou, si tu le choisis, dans le cloud privé d'Apple.",
       precision: "Le cloud privé d'Apple arrivera avec la sortie de Triva.",
-      trajet: "L'IA est dans l'iPhone. La recherche sort vers le web.",
+      trajet: "L'IA est dans l'iPhone ou, si tu le choisis, dans le cloud privé d'Apple. La recherche sort vers le web.",
     },
     {
       id: 'local',
@@ -36,8 +36,14 @@ export const MOTEURS = {
       trajet: "L'IA est en dehors de l'iPhone. La recherche sort vers le web, la question sort vers l'IA choisie.",
     },
   ] as const satisfies readonly TexteMoteur[],
-  /** Mots du schéma : le premier vient du storyboard 2, les deux autres sont à valider par Ben. */
-  schema: { recherche: 'la recherche', question: 'ta question', ia: 'IA' },
+  /** Mots de la scène : « la recherche » vient du storyboard 2, « cloud privé d'Apple » du texte de Ben. */
+  schema: { recherche: 'la recherche', question: 'ta question', ia: 'IA', cloud: "cloud privé d'Apple" },
+  /** Le badge que l'app affiche vraiment pour chaque moteur (TrivaApp, AIEngineOption+PrivacyBadge.swift). */
+  badges: {
+    apple: { texte: "Apple Intelligence · Sur l'appareil", legende: 'Aucune IA cloud utilisée' },
+    local: { texte: "Modèle local (MLX) · Sur l'appareil", legende: 'Aucune IA cloud utilisée' },
+    cle: { texte: 'Clé API personnelle', legende: 'Envoyé directement à ton fournisseur — jamais à un serveur Triva' },
+  } satisfies Record<Moteur, { readonly texte: string; readonly legende: string }>,
 } as const
 
 export const VOYAGE = {
@@ -45,6 +51,9 @@ export const VOYAGE = {
   precision: 'La synchronisation iCloud arrivera avec la sortie de Triva.',
   description: "Une clé bleue sort de l'iPhone, ouvre l'iPad, puis le Mac. Les trois écrans affichent la même conversation.",
 } as const
+
+/** L'écran verrouillé, comme celui du film (film/surfaces/ecransIphone.ts, qui ne les exporte pas). */
+export const VERROU = { heure: '09:41', date: 'mercredi 9 septembre', dateBarre: 'mer. 9 sept.' } as const
 
 export const HISTOIRE = {
   question: 'Pourquoi Triva existe\u00a0?',
@@ -82,6 +91,8 @@ export const APP = {
   mode: 'Approfondie',
   images: 'Rechercher des images',
   videos: 'Rechercher des vidéos',
+  creuser: 'À creuser',
+  suggestions: ["Qu'est-ce qui cause la couleur de la lumière du Soleil\u00a0?", "Pourquoi la lumière change-t-elle de direction dans l'atmosphère\u00a0?"],
   onglets: [
     { nom: 'Recherche', icone: 'loupe' },
     { nom: 'Découvrir', icone: 'journal' },

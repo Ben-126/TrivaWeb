@@ -1,0 +1,332 @@
+/* B. Où va ta question ? Une scène, et trois boutons dessous. */
+.s-moteurs {
+  max-width: 1176px;
+  margin: 0 auto;
+  padding-top: var(--s-souffle);
+  padding-bottom: var(--s-souffle);
+}
+
+.m-scene {
+  --m-haut: clamp(330px, min(52svh, 44vw), 500px);
+  position: relative;
+  height: var(--m-haut);
+  margin-top: clamp(28px, 4svh, 44px);
+}
+
+/* L'iPhone de la partie A, coupé par le bas de la scène. */
+.m-telephone {
+  --m-large: calc(var(--m-haut) * 0.74);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--m-large);
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.m-telephone .x-telephone {
+  --p: calc(100cqw / 428.9);
+  --points: tan(atan2(100cqw, 428.9px)); /* le même rapport, sans unité */
+  position: relative;
+  transform: none;
+  translate: none;
+}
+
+.m-conversation {
+  position: absolute;
+  inset: 140px 20px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-conversation .x-moteur {
+  height: 146px; /* une légende sur deux lignes ne pousse pas la question */
+  padding: 0;
+}
+
+.m-conversation .x-badge .s-icone {
+  width: 13px;
+  height: 13px;
+}
+
+.m-conversation .x-bulle {
+  margin-top: 16px;
+}
+
+.x-ecran .m-ia {
+  align-items: center;
+  margin-top: 62px;
+  padding: 22px 16px;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: opacity 0.35s, scale 0.5s cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-moteur='cle'] .m-ia {
+  opacity: 0;
+  scale: 0.94;
+}
+
+/* Le web */
+.m-web {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 37%;
+  height: 100%;
+}
+
+.m-page {
+  position: absolute;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 10px 28px rgb(0 0 0 / 0.13);
+}
+
+.m-page:nth-child(1) { top: 1%; right: 0; width: 44%; rotate: 5deg; }
+.m-page:nth-child(2) { top: 7%; left: 5%; width: 45%; rotate: -4deg; }
+.m-page:nth-child(3) { right: 3%; bottom: 1%; width: 42%; rotate: -3deg; }
+.m-page:nth-child(4) { bottom: 5%; left: 14%; width: 46%; rotate: 2deg; }
+
+/* Les fils */
+.m-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.m-fil {
+  fill: none;
+  stroke: #0a84ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.m-vue .m-fil {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.m-vue .m-fil-question {
+  transition-duration: 0.45s;
+}
+
+.m-vue .m-fil-recherche {
+  transition-delay: 0.4s;
+}
+
+.m-bout {
+  fill: #0a84ff;
+  opacity: 0;
+}
+
+.m-vue .m-bout {
+  opacity: 1;
+  transition: opacity 0.2s 0.2s;
+}
+
+.m-vue .m-bout:last-child {
+  transition-delay: 1.15s;
+}
+
+/* Le cloud privé d'Apple : le fil et son bout ne sont là qu'avec Apple Intelligence. */
+.m-scene .m-fil-cloud,
+.m-scene .m-fil-cloud + .m-bout {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.m-vue[data-moteur='apple'] .m-fil-cloud {
+  opacity: 1;
+  transition: opacity 0.4s 0.25s, stroke-dashoffset 0.9s 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.m-vue[data-moteur='apple'] .m-fil-cloud + .m-bout {
+  opacity: 1;
+  transition: opacity 0.2s 1.15s;
+}
+
+.m-mot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--s-gris);
+  font-size: clamp(13px, 1.5vw, 17px);
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-100%);
+  transition: opacity 0.3s;
+}
+
+.m-mot-question {
+  opacity: 0;
+}
+
+[data-moteur='cle'] .m-mot-question {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+/* Les boutons */
+.m-rangee {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 32px;
+  margin-top: clamp(28px, 4svh, 40px);
+}
+
+.m-volet h3 {
+  margin: 0;
+}
+
+.m-volet button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 24px;
+  background: #f0f0f3;
+  color: var(--s-encre);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: background-color 0.25s, color 0.25s, scale 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.m-volet button:active {
+  scale: 0.97;
+}
+
+.m-ouvert button {
+  background: var(--s-encre);
+  color: #fff;
+}
+
+.m-contenu {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s, visibility 0s 0.12s;
+}
+
+.m-ouvert .m-contenu {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s 0.08s;
+}
+
+.m-dedans p {
+  max-width: 34em;
+  margin: 0;
+  padding-top: 16px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.m-dedans .m-precision {
+  padding-top: 8px;
+  color: var(--s-gris);
+  font-size: 14px;
+}
+
+/* Même seuil que ETROIT dans schema.ts */
+@media (max-width: 819px) {
+  .m-scene {
+    --m-haut: clamp(300px, 44svh, 460px);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .m-telephone {
+    --m-large: min(56%, var(--m-haut) * 0.7);
+  }
+
+  .m-web {
+    width: 33%;
+    height: 48%;
+  }
+
+  .m-page:nth-child(1) { top: 0; right: 0; width: 62%; }
+  .m-page:nth-child(2) { display: none; }
+  .m-page:nth-child(3) { top: 14%; right: auto; bottom: auto; left: 0; width: 62%; }
+  .m-page:nth-child(4) { top: auto; right: 0; bottom: 0; left: auto; width: 66%; }
+
+  .m-porte {
+    left: 83.5%;
+    width: calc(var(--m-haut) * 0.17);
+  }
+
+  .m-porte b {
+    font-size: 17px;
+  }
+
+  .m-cloud b {
+    inset: 8% 4% auto;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+
+  .m-fil {
+    stroke-width: 2.25;
+  }
+
+  .m-bout {
+    r: 3.5px;
+  }
+
+  .m-mot {
+    right: 0;
+    left: auto;
+    width: 33%;
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+    transform: none;
+  }
+
+  .m-mot:last-child {
+    top: 49.5%;
+  }
+
+  .m-mot-question {
+    top: auto;
+    bottom: calc(var(--m-haut) * 0.17 * 150 / 71.9 + 5px);
+  }
+
+  .m-rangee {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .m-contenu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.15s, visibility 0s 0.4s;
+  }
+
+  .m-ouvert .m-contenu {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.4s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s 0.15s;
+  }
+
+  .m-dedans {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .m-dedans p {
+    padding-top: 12px;
+  }
+
+  .m-dedans p:last-child {
+    padding-bottom: 14px;
+  }
+}

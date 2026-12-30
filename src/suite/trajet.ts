@@ -15,6 +15,8 @@ export interface EtatVoyage {
   /** Allumage des écrans, de 0 à 1. */
   readonly ipad: number
   readonly mac: number
+  /** Ouverture des deux cadenas, de 0 à 1 : juste avant l'écran. */
+  readonly serrures: readonly [number, number]
 }
 
 /** Moments du voyage où la clé est sur l'iPhone, l'iPad et le Mac. */
@@ -25,6 +27,8 @@ const M = {
   versMac: [0.53, 0.84], retour: [0.53, 0.62], tourMac: [0.84, 0.91], mac: [0.89, 0.97], rentree: [0.92, 1],
 } as const satisfies Record<string, readonly [number, number]>
 
+const INCLINAISON = -14 // degrés, au milieu d'un trajet
+
 export const borner = (v: number): number => Math.min(1, Math.max(0, v))
 const doux = (v: number): number => v * v * (3 - 2 * v)
 const part = (p: number, [debut, fin]: readonly [number, number]): number => doux(borner((p - debut) / (fin - debut)))
@@ -34,6 +38,7 @@ export function etatVoyage(p: number): EtatVoyage {
     etape: part(p, M.versIpad) + part(p, M.versMac),
     taille: part(p, M.sortie) - part(p, M.rentree),
     tour: part(p, M.tourIpad) - part(p, M.retour) + part(p, M.tourMac),
+    serrures: [part(p, M.tourIpad), part(p, M.tourMac)],
     ipad: part(p, M.ipad),
     mac: part(p, M.mac),
   }
@@ -50,6 +55,9 @@ export function avancementEmpile(y: number, centres: readonly [number, number, n
   }
   return 1
 }
+
+/** La clé s'incline dans son élan, et se redresse à l'arrivée. faits : part du trajet en cours. */
+export const pencher = (faits: number): number => Math.sin(borner(faits) * Math.PI) * INCLINAISON
 
 /** Une courbe qui passe au-dessus des appareils côte à côte, ou à côté des appareils empilés. */
 export function courbe(a: Point, b: Point, hautLibre: number, empile: boolean): string {
