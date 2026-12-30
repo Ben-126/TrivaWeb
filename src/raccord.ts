@@ -8,6 +8,7 @@ const ECRAN_BAS = '(max-height: 559px)'
 const SEUIL = 0.1 // en dessous, on revient au film : l'image reste fixe le temps du fondu
 const LOIN = 1.72 // au-delà, on n'attend plus que le film ait rattrapé le défilement
 const VITESSE_FONDU = 2.5 // le film a disparu quand la suite est montée des deux cinquièmes
+const EN_PLACE = 0.72 // la partie A a pris la place du film : --x-avance dans raccord.css
 const REPOS = 400 // millisecondes : le fondu est fini, le film peut s'arrêter et disparaître
 
 /** Passe du film à la suite, et retour, sans que l'iPhone bouge. */
@@ -27,6 +28,17 @@ export class Raccord {
     // Le film arrêté n'appelle plus rien : c'est le défilement qui le réveille.
     addEventListener('scroll', this.actualiser, { passive: true })
     addEventListener('resize', this.actualiser)
+    page.suite.addEventListener('focusin', this.#suivreFocus)
+  }
+
+  /** Au clavier, le navigateur peut s'arrêter juste avant l'app, là où le film la cache encore : on finit le chemin. */
+  readonly #suivreFocus = ({ target }: FocusEvent): void => {
+    const { suite, toile } = this.#page
+    if (target === suite || this.#calme.matches || this.#bas.matches) return
+    requestAnimationFrame(() => {
+      const manque = suite.getBoundingClientRect().top + EN_PLACE * toile.clientHeight
+      if (manque > 0) scrollBy({ top: Math.ceil(manque), behavior: 'instant' })
+    })
   }
 
   /** À chaque image du film, à chaque défilement. */

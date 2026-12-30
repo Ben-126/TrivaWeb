@@ -35,8 +35,13 @@ export function creerMoteurs(): Partie {
     }
     schema.montrer(choisi.moteur.id, choisi.moteur.trajet)
   }
+  // Une souris immobile n'ouvre rien quand la page défile dessous, même si Safari annonce alors un mouvement.
+  let souris = { x: NaN, y: NaN }
+  addEventListener('pointermove', ({ clientX, clientY }) => { souris = { x: clientX, y: clientY } }, { signal, passive: true })
   for (const volet of volets) {
-    volet.element.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType === 'mouse') ouvrir(volet) }, { signal })
+    volet.element.addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
+      if (pointerType === 'mouse' && (clientX !== souris.x || clientY !== souris.y)) ouvrir(volet)
+    }, { signal })
     volet.bouton.addEventListener('focus', () => { if (volet.bouton.matches(':focus-visible')) ouvrir(volet) }, { signal })
     volet.bouton.addEventListener('click', () => ouvrir(volet), { signal })
   }

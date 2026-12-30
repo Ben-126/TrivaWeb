@@ -44,8 +44,8 @@ L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En 
 - [x] Base technique et modèle 3D de la loupe
 - [x] Test technique : la loupe en verre et la porte
 - [x] Le film en entier, en brouillon, au bon rythme
-- [x] L'app à toucher et la suite de la page, en brouillon
-- [ ] Les scènes finales
+- [x] La suite de la page, en brouillon
+- [x] Les scènes finales et l'app à toucher
 - [ ] Finitions : téléphone, animations réduites, vitesse de chargement
 - [ ] Sortie
 

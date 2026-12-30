@@ -272,10 +272,17 @@
     font-size: 17px;
   }
 
+  .m-cloud {
+    left: 81.5%;
+    width: calc(var(--m-haut) * 0.2); /* son nom est long */
+  }
+
   .m-cloud b {
-    inset: 8% 4% auto;
-    font-size: 10.5px;
+    inset: 6% 0 auto;
+    padding: 0 6px;
+    font-size: 10px;
     line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
   .m-fil {

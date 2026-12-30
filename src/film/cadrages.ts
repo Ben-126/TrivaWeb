@@ -72,12 +72,20 @@ export interface Disposition {
 
 const DIAMETRE_LOUPE = 108 // millimètres du modèle
 
+/** Plus l'écran est trapu, plus la question monte : la serrure, elle, reste à la même hauteur. Largeur sur hauteur, puis part de la hauteur. */
+const HAUTEUR_QUESTION = { elance: 0.46, trapu: 0.56, bas: 0.1, haut: 0.15 } as const
+
+function hauteurDeLaQuestion(largeur: number, hauteur: number): number {
+  const { elance, trapu, bas, haut } = HAUTEUR_QUESTION
+  return hauteur * MathUtils.mapLinear(MathUtils.clamp(largeur / hauteur, elance, trapu), elance, trapu, bas, haut)
+}
+
 /** Place de la question et de la loupe à l'écran, en pixels CSS depuis le centre. */
 export function disposer({ largeur, hauteur, portrait }: Cadre): Disposition {
   if (portrait) {
     const taille = Math.min(largeur * 0.115, hauteur * 0.07)
     return {
-      question: { lignes: ['Pourquoi le ciel', 'est bleu\u00a0?'], taille, x: 0, y: hauteur * 0.1 },
+      question: { lignes: ['Pourquoi le ciel', 'est bleu\u00a0?'], taille, x: 0, y: hauteurDeLaQuestion(largeur, hauteur) },
       loupe: { x: largeur * 0.02, y: -hauteur * 0.1, echelle: (largeur * 0.27) / DIAMETRE_LOUPE },
       loupeDedans: { x: -largeur * 0.05, y: -hauteur * 0.12, echelle: (largeur * 0.36) / DIAMETRE_LOUPE },
     }

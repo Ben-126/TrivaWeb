@@ -12,7 +12,7 @@ const DUREE = 650 // millisecondes : le fil passe d'un trajet à l'autre
 const ETROIT = '(max-width: 819px)' // même seuil que dans moteurs.css
 const RAYON_BOUT = '5'
 /** Où chaque mot finit : une part du fil, puis un écart en pixels. */
-const PLACES_MOTS = { question: { part: 0.55, dx: -14, dy: 6 }, recherche: { part: 1, dx: -14, dy: -36 } } as const
+const PLACES_MOTS = { question: { part: 0.62, dx: -6, dy: 10 }, recherche: { part: 1, dx: -14, dy: -36 } } as const
 const NOMS = ['question', 'recherche'] as const
 
 const freiner = (t: number): number => 1 - (1 - t) ** 3
@@ -41,6 +41,7 @@ export class Schema implements Partie {
   readonly #bulle = creer('p', { classe: 'x-bulle' }, creer('span', { texte: REPONSE.question }))
   readonly #ia = creer('p', { classe: 'x-carte m-ia', texte: TEXTES.ia })
   readonly #porte = creerPorte('m-choisie', TEXTES.ia)
+  readonly #porteDuCloud = creerPorte('m-cloud', TEXTES.cloud)
   readonly #web = creerWeb()
   readonly #fils = { question: creerFil('question'), recherche: creerFil('recherche') } as const
   readonly #cloud = creerFil('cloud')
@@ -65,7 +66,7 @@ export class Schema implements Partie {
       ...NOMS.flatMap((nom) => [this.#fils[nom].trait, ...this.#fils[nom].bouts]))
     this.element = creer('div', { classe: 'm-scene', attributs: { role: 'img' } },
       creer('div', { classe: 'm-telephone' }, this.#creerTelephone()),
-      this.#web.element, this.#porte, creerPorte('m-cloud', TEXTES.cloud), traces, this.#mots.question, this.#mots.recherche)
+      this.#web.element, this.#porte, this.#porteDuCloud, traces, this.#mots.question, this.#mots.recherche)
     this.#taille.observe(this.element)
     this.#vue.observe(this.element)
   }
@@ -104,7 +105,7 @@ export class Schema implements Partie {
       const r = element.getBoundingClientRect()
       return { gauche: r.left - scene.left, haut: r.top - scene.top, droite: r.right - scene.left, bas: r.bottom - scene.top }
     }
-    return tendre(this.#moteur, { bulle: boite(this.#bulle), ia: boite(this.#ia), web: boite(this.#web.element), porte: boite(this.#porte) })
+    return tendre(this.#moteur, { bulle: boite(this.#bulle), ia: boite(this.#ia), web: boite(this.#web.element), porte: boite(this.#moteur === 'cle' ? this.#porte : this.#porteDuCloud) })
   }
 
   #mesurer(): void {

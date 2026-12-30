@@ -121,8 +121,8 @@ export function placerLoupe(cadre: Cadre): PlacesLoupe {
     ? {
         pendantLEcriture: place(0.1, -0.33, largeur * 0.25),
         pendantLesFils: place(lecture.x, lecture.y, lecture.diametre),
-        devantLaPorte: place(-0.06, -0.352, largeur * 0.33),
-        pourLeVisiteur: place(-0.04, -0.1, largeur * 0.42),
+        devantLaPorte: place(-0.06, -0.352, Math.min(largeur * 0.33, hauteur * 0.155)),
+        pourLeVisiteur: place(-0.04, -0.1, Math.min(largeur * 0.42, hauteur * 0.2)),
       }
     : {
         pendantLEcriture: place(0.405, -0.35, hauteur * 0.155),
@@ -144,5 +144,5 @@ export function placerPhraseCle({ largeur, hauteur, portrait }: Cadre, phrase: s
   if (!portrait) return { lignes: [phrase], taille: Math.min(largeur * 0.043, hauteur * 0.075), x: largeur * 0.066, y: hauteur * 0.01 }
   const coupe = phrase.indexOf(' qui ')
   if (coupe < 0) throw new Error(`Phrase de la clé inattendue : ${phrase}`)
-  return { lignes: [phrase.slice(0, coupe), phrase.slice(coupe + 1)], taille: largeur * 0.108, x: 0, y: hauteur * 0.13 }
+  return { lignes: [phrase.slice(0, coupe), phrase.slice(coupe + 1)], taille: Math.min(largeur * 0.108, hauteur * 0.055), x: 0, y: hauteur * 0.13 }
 }

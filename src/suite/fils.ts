@@ -17,6 +17,7 @@ export interface Reperes {
   readonly bulle: Boite
   readonly ia: Boite
   readonly web: Boite
+  /** Celle du moteur choisi : l'IA de ta clé, ou le cloud d'Apple. */
   readonly porte: Boite
 }
 
@@ -33,10 +34,13 @@ const TENSION = 0.5
 
 const milieuY = ({ haut, bas }: Boite): number => (haut + bas) / 2
 
+/** La recherche monte plus tôt : elle passe au-dessus de la porte du cloud, sans la couper. */
+const MONTEE = { depart: 0.25, arrivee: 0.7 } as const
+
 /** Part et arrive à l'horizontale. */
-function versLaDroite(x0: number, y0: number, x1: number, y1: number): Fil {
-  const elan = (x1 - x0) * TENSION
-  return [x0, y0, x0 + elan, y0, x1 - elan, y1, x1, y1]
+function versLaDroite(x0: number, y0: number, x1: number, y1: number, { depart, arrivee } = { depart: TENSION, arrivee: TENSION }): Fil {
+  const l = x1 - x0
+  return [x0, y0, x0 + l * depart, y0, x1 - l * arrivee, y1, x1, y1]
 }
 
 /** L'IA de l'appareil y reste : le fil de la question ne sort pas. Avec ta clé, il sort jusqu'à la serrure. */
@@ -54,7 +58,7 @@ export function tendre(moteur: Moteur, { bulle, ia, web, porte }: Reperes): Fils
   const chute = (ia.haut - bulle.bas) * TENSION
   return {
     question: [x0, bulle.bas, x0, bulle.bas + chute, x1, ia.haut - chute, x1, ia.haut],
-    recherche: versLaDroite(ia.droite, yIa, web.gauche, yWeb),
+    recherche: versLaDroite(ia.droite, yIa, web.gauche, yWeb, MONTEE),
     cloud,
   }
 }

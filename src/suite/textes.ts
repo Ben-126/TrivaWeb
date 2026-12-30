@@ -69,7 +69,7 @@ export const HISTOIRE = {
 
 export const FIN = {
   revoir: 'Revoir le film',
-  auteur: 'Fait par Ben',
+  auteur: 'Fait par Ben Podrojsky',
   liens: [
     { nom: 'Le code', adresse: 'https://github.com/Ben-126/Triva' },
     { nom: 'Aide', adresse: 'https://ben-126.github.io/Triva/assistance' },

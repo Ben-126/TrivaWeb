@@ -68,8 +68,8 @@ const DEBUT_TACS = 10.1
 const VIVACITE = 0.8
 const PASSAGES: readonly Tac[] = [
   { id: 'site-4-0', pas: 0.5 }, { id: 'pub-0', pas: 0.38 }, { id: ID_SCHEMA, pas: 0.55 }, { id: 'site-8-0', pas: 0.32 },
-  { id: 'bonne-1', pas: 0.46, souffle: 0.32 }, { id: 'site-5-0', pas: 0.55, cookies: 2 }, { id: 'popup-3', pas: 0.2 }, { id: 'site-6-1', pas: 0.17 },
-  { id: 'bonne-2', pas: 0.34, souffle: 0.32 }, { id: ID_VIDEO, pas: 0.45 }, { id: 'pub-1', pas: 0.13 }, { id: 'site-3-0', pas: 0.11 },
+  { id: 'bonne-1', pas: 0.46, souffle: 0.6 }, { id: 'site-5-0', pas: 0.55, cookies: 2 }, { id: 'popup-3', pas: 0.2 }, { id: 'site-6-1', pas: 0.17 },
+  { id: 'bonne-2', pas: 0.34, souffle: 0.6 }, { id: ID_VIDEO, pas: 0.45 }, { id: 'pub-1', pas: 0.13 }, { id: 'site-3-0', pas: 0.11 },
   { id: 'popup-2', pas: 0.09 }, { id: 'site-2-2', pas: 0.08 }, { id: 'pub-2', pas: 0.07 }, { id: 'site-1-2', pas: 0.06 },
 ]
 const TACS: readonly Tac[] = PASSAGES.map((tac) => ({ ...tac, pas: tac.pas * VIVACITE }))
@@ -77,7 +77,7 @@ const FIN_TACS = DEBUT_TACS + TACS.reduce((somme, { pas, souffle = 0 }) => somme
 const DEBUT_GAG = FIN_TACS + 0.34
 /** Tout est fini : à partir de là, plus rien ne bouge jusqu'à la scène suivante. */
 export const ARRET_NET = DEBUT_GAG + 1.87
-/** Les trois phrases seules dans le noir occupent ce qui reste : près de deux unités. */
+/** Les trois phrases seules dans le noir occupent ce qui reste : un peu plus d'une unité. */
 export const DUREE_TRI = 18.36
 
 /** Pages chassées d'un coup de tête, dans l'ordre : un coup à gauche, un coup à droite. */
