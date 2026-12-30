@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "modeles": "sculta eval --strict --profile visual --scene --out public/modeles/cle.glb modeles/cle.sculta"
+    "modeles": "for m in cle serrure; do sculta eval --strict --profile visual --scene --out public/modeles/$m.glb modeles/$m.sculta || exit 1; done"
   },
   "dependencies": {
     "gsap": "^3.15.1",
