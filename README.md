@@ -84,6 +84,10 @@ modeles/   les modèles 3D, version modifiable
 public/    les fichiers servis tels quels : icônes, modèles 3D prêts à l'emploi
 ```
 
+## Licence
+
+Le code est sous [licence MIT](LICENSE). Les photos du film sont libres de droits (CC0) ; les extraits vidéo viennent de la NASA (« Courtesy NASA/JPL-Caltech »).
+
 ---
 
 <p align="center">Fait par Ben.</p>
