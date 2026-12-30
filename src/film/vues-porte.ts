@@ -51,17 +51,16 @@ const HAUTEUR_LECTURE_MAX = 146
 const CENTRE_LECTURE_MIN = 70 // assez bas pour voir le pied de la carte sur un écran court
 const PIED_HORS_IMAGE = 2.5 // au-dessus du trait du bas
 
-/* Sur une tablette, moins allongée : tout tient de la question à la troisième source, même si le trait se voit. */
-const LARGEUR_TABLETTE = 600 // en points d'écran
-const HAUTEUR_TABLETTE_MIN = 97 // laisse la question sous « Passer »
-const BAS_TABLETTE = 14 // la carte finit à 17 mm
+/* Image peu allongée (tablette, petit iPhone) : tout tient de la question à la troisième source, même si le trait se voit. */
+const HAUTEUR_TRAPUE_MIN = 97 // laisse la question sous « Passer »
+const BAS_TRAPU = 14 // la carte finit à 17 mm
 
 /** Hauteur vue et hauteur visée, en millimètres. */
-function cadrerLecture({ aspect, largeur }: Cadre): { hauteurVue: number; centre: number } {
+function cadrerLecture({ aspect }: Cadre): { hauteurVue: number; centre: number } {
   const hauteurVue = Math.min(LARGEUR_LECTURE / aspect, HAUTEUR_LECTURE_MAX)
-  if (largeur >= LARGEUR_TABLETTE && hauteurVue < 2 * (CENTRE_LECTURE_MIN - BAS_TABLETTE)) {
-    const hauteurTablette = Math.max(hauteurVue, HAUTEUR_TABLETTE_MIN)
-    return { hauteurVue: hauteurTablette, centre: BAS_TABLETTE + hauteurTablette / 2 }
+  if (hauteurVue < 2 * (CENTRE_LECTURE_MIN - BAS_TRAPU)) {
+    const hauteurTrapue = Math.max(hauteurVue, HAUTEUR_TRAPUE_MIN)
+    return { hauteurVue: hauteurTrapue, centre: BAS_TRAPU + hauteurTrapue / 2 }
   }
   return { hauteurVue, centre: Math.max(CENTRE_LECTURE_MIN, PIED_HORS_IMAGE + hauteurVue / 2) }
 }
