@@ -103,12 +103,11 @@ class Voyage implements Partie {
 
   #suivre(visible: boolean): void {
     cancelAnimationFrame(this.#boucle)
-    if (visible) {
-      this.#heure = performance.now()
-      this.#boucle = requestAnimationFrame(this.#image)
-    } else {
-      this.#poser(this.#cible())
-    }
+    // Un grand saut a pu passer par-dessus la partie : on la retrouve toujours dans l'état du défilement.
+    this.#poser(this.#cible())
+    if (!visible) return
+    this.#heure = performance.now()
+    this.#boucle = requestAnimationFrame(this.#image)
   }
 
   readonly #image = (heure: number): void => {

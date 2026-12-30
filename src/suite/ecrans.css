@@ -477,6 +477,10 @@
   transition: opacity 0.4s;
 }
 
+.s-histoire .h-net :is(.e-titre b, .e-bulle, .e-carte, .e-carte p) {
+  transition: none;
+}
+
 .h-attend .e-titre b,
 .h-attend .e-bulle,
 .h-attend .e-carte,

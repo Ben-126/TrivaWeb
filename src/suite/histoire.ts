@@ -6,6 +6,8 @@ const ATTENTE = 500 // millisecondes avant la première lettre
 const PAR_LETTRE = 55
 const ENVOI = 450 // la question est tapée, elle part
 const PAR_PARAGRAPHE = 420
+/** La zone observée monte sans fin : un saut qui passe par-dessus la saisie prévient aussi. */
+const TOUT_AU_DESSUS = '10000000px'
 /** Écrans où le Mac dépasse la hauteur visible, téléphone couché compris. */
 const ETROIT = '(max-width: 819px), (max-height: 699px)'
 
@@ -21,7 +23,7 @@ interface Saisie {
 function saisieDansLeChamp(element: HTMLElement): Saisie {
   return {
     element,
-    marge: '0px 0px -8% 0px',
+    marge: `${TOUT_AU_DESSUS} 0px -8% 0px`,
     ecrire: (texte) => { element.textContent = texte },
     finir: () => { element.textContent = APP.invite },
   }
@@ -30,7 +32,7 @@ function saisieDansLeChamp(element: HTMLElement): Saisie {
 function saisieDansLaBulle(element: HTMLElement): Saisie {
   return {
     element,
-    marge: '0px 0px -40% 0px',
+    marge: `${TOUT_AU_DESSUS} 0px -40% 0px`,
     ecrire: (texte) => { element.dataset.tape = texte },
     finir: () => { delete element.dataset.tape },
   }
@@ -50,8 +52,13 @@ class Frappe {
     this.#lignes = lignes
     fenetre.classList.add('h-attend')
     this.#vue = new IntersectionObserver((entrees) => {
-      if (!entrees.some(({ isIntersecting }) => isIntersecting)) return
+      const entree = entrees.at(-1)
+      if (!entree?.isIntersecting) return
       this.#vue.disconnect()
+      if (entree.boundingClientRect.bottom <= 0) {
+        this.#montrerTout()
+        return
+      }
       this.#minuteur = setTimeout(() => this.#taper(1), ATTENTE)
     }, { rootMargin: saisie.marge })
     this.#vue.observe(saisie.element)
@@ -60,6 +67,12 @@ class Frappe {
   arreter(): void {
     this.#vue.disconnect()
     clearTimeout(this.#minuteur)
+  }
+
+  /** La saisie est déjà passée au-dessus de l'écran : personne ne verrait la frappe. */
+  #montrerTout(): void {
+    this.#fenetre.classList.add('h-net')
+    this.#fenetre.classList.remove('h-attend')
   }
 
   #taper(lettres: number): void {
