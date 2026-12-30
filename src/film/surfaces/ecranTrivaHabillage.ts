@@ -39,9 +39,9 @@ export function verre(ctx: Contexte, r: Rect, rayon: number, fond = VERRE): void
 }
 
 /** L'heure et les témoins, en haut de l'accueil et de l'app. */
-export function barreDEtat(ctx: Contexte, journal: TexteDessine[]): void {
+export function barreDEtat(ctx: Contexte, journal: TexteDessine[], fond?: string): void {
   ecrire(ctx, journal, HEURE, FORT, { x: 81.4, y: 22, largeurMax: 90, aligne: 'centre' });
-  temoinsDEtat(ctx, 358, 32);
+  temoinsDEtat(ctx, 358, 32, fond);
 }
 
 export function enTete(ctx: Contexte, journal: TexteDessine[], nouvelleActive = true): void {

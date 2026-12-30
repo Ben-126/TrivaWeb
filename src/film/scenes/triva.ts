@@ -5,10 +5,9 @@ import type { Acteurs } from '../acteurs'
 import { appliquerVue, type PriseDeVue } from '../cadrages'
 import { COULEURS, ORDRE } from '../constantes'
 import { PHRASES_DU_FILM } from '../contenu'
-import { blanc, LOGO, RAYON_ICONE, COTE_ICONE, type EcransDeFin } from '../ecrans-fin'
+import type { EcransDeFin } from '../ecrans-fin'
 import { IPHONE_COMPLET, placeIphone } from '../iphone'
 import type { Moteur } from '../moteur'
-import { Plaque } from '../plaque'
 import { poseEcran, type PlaceEcran } from '../poses'
 import { DISTANCE_LOUPE_DEDANS } from '../raccords'
 import { TAILLE_ECRAN } from '../surfaces/ecranTriva'
@@ -21,7 +20,6 @@ import { SORTIE } from './cle'
 
 const DEBUT = 0.45 // unités : le film s'arrête un peu après le début de la scène
 const ORDRE_VOILE = ORDRE.question - 2 // devant l'iPhone, derrière les mots et la clé
-const ORDRE_TUILE = ORDRE.question - 1 // devant le voile, derrière la clé
 const RECUL = 0.12 // l'iPhone s'éloigne un peu en s'effaçant
 const PENOMBRE = 0.35 // l'accueil, derrière l'écran verrouillé
 const TAILLE_ETALON = 100
@@ -33,9 +31,11 @@ const DEMI_TOUR = 1.15 // radians : elle revient de profil et se tourne vers nou
 const PENCHE = 0.55
 const COURBE = 2.4 // elle monte surtout au début, puis glisse à sa place
 /** Vers l'icône : elle s'élève d'abord, puis redescend en taille au dernier moment. Une seule courbe. */
-const ENVOL = { avance: 0.75, monte: 0.7, rapetisse: 1.6 } as const
-/** Le fond de l'icône se forme autour de la clé quand elle passe au-dessus de l'iPhone (parts du trajet). */
-const TUILE = { debut: 0.42, fin: 0.86 } as const
+const ENVOL = { avance: 0.6, monte: 0.55, rapetisse: 1.5 } as const
+/** Le fond noir de l'icône s'ouvre derrière la clé, une fois au-dessus de l'écran, jamais plus grand que l'icône (parts du trajet). */
+const TUILE = { debut: 0.7, fin: 0.96 } as const
+/** La clé prend les bleus du logo sombre en quittant la page blanche. */
+const NUIT = { debut: 0.2, fin: 0.8 } as const
 /** L'indication respire : un petit mouvement vers le haut, puis une pause. */
 const INDICATION = { points: 9, periode: 2.2, mouvement: 1.3, depart: 0.8 } as const
 
@@ -61,8 +61,6 @@ export class SceneTriva implements SceneFilm {
     color: COULEURS.fond, depthTest: false, depthWrite: false, blending: CustomBlending,
     blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
   }))
-  /** Le fond blanc de l'icône : la clé l'emporte avec elle depuis la page blanche. */
-  readonly #tuile = new Plaque(blanc(), ORDRE_TUILE)
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
   readonly #ecrans: EcransDeFin
@@ -76,7 +74,7 @@ export class SceneTriva implements SceneFilm {
     this.#verrou = verrou
     this.#voile.renderOrder = ORDRE_VOILE
     this.#voile.frustumCulled = false
-    moteur.ecran.add(this.#voile, this.#tuile.objet, this.#nom.objet, this.#phrase.objet)
+    moteur.ecran.add(this.#voile, this.#nom.objet, this.#phrase.objet)
   }
 
   animer(timeline: gsap.core.Timeline, debut: number): void {
@@ -129,7 +127,6 @@ export class SceneTriva implements SceneFilm {
   afficher(visible: boolean): void {
     for (const objet of [this.#voile, this.#nom.objet, this.#phrase.objet]) objet.visible = visible
     if (visible) return
-    this.#tuile.cacher()
     this.#ecrans.ranger(this.#verrou().ouvert)
     this.#acteurs.loupe.objet.visible = true
   }
@@ -154,22 +151,20 @@ export class SceneTriva implements SceneFilm {
     this.#phrase.placer(phrase.x, phrase.y - (1 - e.phrase) * phrase.taille * 0.5, 1, e.phrase * reste * FORCES.phrase)
   }
 
+  /** La tuile noire suit la clé : son centre, à l'image, redevient un point de l'écran. */
+  #poserTuile(cadre: Cadre, { x, y }: PlaceEcran): void {
+    const { ecran } = placeIphone(cadre)
+    const pixels = ecran.hauteur / TAILLE_ECRAN.hauteur
+    const cle = { x: (x + cadre.largeur / 2 - ecran.x) / pixels, y: (cadre.hauteur / 2 - y - ecran.y) / pixels }
+    this.#ecrans.poserTuile(cle, MathUtils.smoothstep(this.#etat.pose, TUILE.debut, TUILE.fin))
+  }
+
   /** La place du logo dans l'icône, à l'image. */
   #placeIcone(cadre: Cadre): PlaceEcran {
     const { ecran } = placeIphone(cadre)
     const { x, y, echelle } = this.#ecrans.logo
     const pixels = ecran.hauteur / TAILLE_ECRAN.hauteur
     return { x: ecran.x + x * pixels - cadre.largeur / 2, y: cadre.hauteur / 2 - ecran.y - y * pixels, echelle: echelle * pixels }
-  }
-
-  /** L'icône entière autour du logo, à son échelle : elle arrive en même temps que lui, juste à sa place. */
-  #poserTuile({ x, y, echelle }: PlaceEcran, force: number): void {
-    const unite = echelle / LOGO.echelle
-    const cote = LOGO.boite * unite
-    const decalage = (LOGO.boite / 2 - LOGO.centre) * unite
-    this.#tuile.poserALImage({
-      place: { x: x + decalage, y: y - decalage, l: cote, h: cote }, rayon: (cote * RAYON_ICONE) / COTE_ICONE, force,
-    })
   }
 
   #poserLoupe(cadre: Cadre): void {
@@ -194,11 +189,11 @@ export class SceneTriva implements SceneFilm {
       echelle: entree.echelle * (dansLIcone.echelle / entree.echelle) ** (pose ** ENVOL.rapetisse),
     }
     loupe.poser(poseEcran(camera, cadre.hauteur, place, distance))
-    this.#poserTuile(place, icone < 1 ? MathUtils.smoothstep(pose, TUILE.debut, TUILE.fin) : 0)
+    this.#poserTuile(cadre, place)
     loupe.objet.rotateZ(PENCHE * loin)
     loupe.objet.rotateY(-DEMI_TOUR * loin)
     loupe.reglerDents(1)
-    loupe.reglerNuit(0)
+    loupe.reglerNuit(MathUtils.smoothstep(pose, NUIT.debut, NUIT.fin))
     loupe.reglerEclat(ECLAT_DEHORS)
     loupe.reglerVie(0)
     loupe.objet.visible = arrive > 0 && icone < 1

@@ -1,4 +1,4 @@
-/** Icônes au trait, proches des symboles de l'app, et logo de Triva (triva-appicon-clair.svg). */
+/** Icônes au trait, proches des symboles de l'app, et logo de Triva (triva-appicon-sombre.svg). */
 import { disque, rectangle, type Contexte, type Rect } from './commun';
 
 /** Une icône : un trait, des aplats, ou les deux. Chaque tracé tient à peu près dans un carré de 24 x 24. */
@@ -80,7 +80,7 @@ export function cadenas(ctx: Contexte, x: number, y: number, taille: number, cou
   rectangle(ctx, { x: x + 2 * u, y: y + 7 * u, l: 12 * u, h: 9 * u }, couleur, 2 * u);
 }
 
-const LOGO = { bleu: '#007AFF', reflet: '#7FB8FF', fond: '#FFFFFF' } as const;
+const LOGO = { bleu: '#0A84FF', reflet: '#5AAAFF' } as const;
 
 function barreInclinee(ctx: Contexte, r: Rect, couleur: string): void {
   ctx.save();
@@ -91,9 +91,8 @@ function barreInclinee(ctx: Contexte, r: Rect, couleur: string): void {
   ctx.restore();
 }
 
-/** L'icône de l'app, reprise forme pour forme du SVG (boîte de 160). */
-export function iconeTriva(ctx: Contexte, cadre: Rect): void {
-  rectangle(ctx, cadre, LOGO.fond, cadre.l * 0.225);
+/** Le logo de l'icône sombre, repris forme pour forme du SVG (boîte de 160), sans son fond noir. */
+export function logoTriva(ctx: Contexte, cadre: Rect): void {
   ctx.save();
   ctx.translate(cadre.x, cadre.y);
   ctx.scale(cadre.l / 160, cadre.h / 160);
@@ -117,13 +116,14 @@ export function iconeTriva(ctx: Contexte, cadre: Rect): void {
 }
 
 const VERT_BATTERIE = '#34c759';
+const RESEAU_ABSENT = 'rgb(255 255 255 / 0.259)'; // #424242 sur le noir de l'app
 const ECLAIR = 'M15.33 -0.17L8.42 7.83L12.83 8.00L10.92 13.83L18.50 5.50L14.17 5.33Z';
 
-/** Points de réseau, Wi-Fi et batterie en charge, comme sur la capture. droite : 1,3 point avant le bord droit de la batterie. */
-export function temoinsDEtat(ctx: Contexte, droite: number, milieu: number): void {
+/** Points de réseau, Wi-Fi et batterie en charge, comme sur la capture. droite : 1,3 point avant le bord droit de la batterie. fond : ce qu'on voit autour de l'éclair. */
+export function temoinsDEtat(ctx: Contexte, droite: number, milieu: number, fond = '#000'): void {
   ctx.save();
   ctx.translate(droite - 25, milieu - 6.7);
-  for (let i = 0; i < 4; i++) disque(ctx, -54.3 + i * 5.65, 12.7, 1.72, '#424242');
+  for (let i = 0; i < 4; i++) disque(ctx, -54.3 + i * 5.65, 12.7, 1.72, RESEAU_ABSENT);
   ctx.strokeStyle = '#fff';
   ctx.fillStyle = '#fff';
   ctx.lineCap = 'round';
@@ -141,7 +141,7 @@ export function temoinsDEtat(ctx: Contexte, droite: number, milieu: number): voi
   rectangle(ctx, { x: 0, y: 0, l: 26.3, h: 13.7 }, VERT_BATTERIE, 4.2);
   ctx.fill(new Path2D('M27 4.3a2.6 2.6 0 0 1 0 5z'));
   const eclair = new Path2D(ECLAIR);
-  ctx.strokeStyle = '#000';
+  ctx.strokeStyle = fond;
   ctx.lineWidth = 2.6;
   ctx.stroke(eclair);
   ctx.fillStyle = '#808080';
