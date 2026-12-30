@@ -42,6 +42,7 @@ export const ECHELLES_TELEPHONE: EchellesTextures = { examen: 3, pres: 2, loin: 
 
 /** Les deux premières pages du tri : la loupe s'y attarde et les grossit. */
 const PAGES_EXAMINEES: ReadonlySet<string> = new Set(['site-0-0', 'bonne-0'])
+const TRAVAIL_SANS_PAUSE = 40 // ms de dessin d'affilée au chargement, avant de rendre la main au navigateur
 const PAUSE_ENTRE_PAGES = 45 // ms : les photos arrivent page par page, sans à-coup pendant le début du film
 
 const LARGEUR_MEDIA = 320
@@ -149,14 +150,17 @@ async function illustrer(rendu: WebGLRenderer, pages: readonly PageAIllustrer[])
   }
 }
 
-/** La vidéo se charge en dernier, après les photos, et remplace son image fixe sans que rien d'autre change. */
+/** La vidéo ne se charge que lorsqu'on arrive au bazar ; elle remplace alors son image fixe sans que rien d'autre change. */
 function animerVideo({ objet, taille }: Surface): void {
   const { map } = objet.material
   if (!map || !videoPermise()) return
   const dessin = (map.image as HTMLCanvasElement).getContext('2d')
   if (!dessin) return
-  const video = new VideoDuBazar(map, dessin, taille)
-  objet.onBeforeRender = () => { video.montrer() }
+  let video: VideoDuBazar | null = null
+  objet.onBeforeRender = () => {
+    video ??= new VideoDuBazar(map, dessin, taille)
+    video.montrer()
+  }
 }
 
 /** Toutes les surfaces du bazar, partagées par « Chercher. » et « Trier. ». */
@@ -191,7 +195,14 @@ export class Bazar {
       if (zones.manquantes.size > 0) attentes.push({ surface, descripteur: d, echelle, canvas })
       return surface
     }
-    const pages = composerBazar().map((d) => page(d, echelleDe(identifier(d), vedettes, echelles)))
+    const pages: Surface[] = []
+    let reprise = performance.now()
+    for (const d of composerBazar()) {
+      pages.push(page(d, echelleDe(identifier(d), vedettes, echelles)))
+      if (performance.now() - reprise < TRAVAIL_SANS_PAUSE) continue
+      await new Promise((suite) => { setTimeout(suite) })
+      reprise = performance.now()
+    }
     const cookies = Array.from({ length: NOMBRE_RETOURS_COOKIES }, (_, retour) => page({ type: 'cookies', retour }, echelles.pres))
     const [schema, video] = await Promise.all([chargerImage(MEDIAS.schema), chargerImage(MEDIAS.video)])
     const medias = ([[ID_SCHEMA, MEDIAS.schema, schema], [ID_VIDEO, MEDIAS.video, video]] as const).map(([id, media, image]) => {

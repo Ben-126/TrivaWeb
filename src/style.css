@@ -27,6 +27,40 @@ body {
   opacity: 0;
 }
 
+/* La première image du film, avant le film : mêmes calculs que disposer() dans film/cadrages.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  #question.attente {
+    --taille: min(5.55vw, 13lvh);
+    position: fixed;
+    top: 50lvh;
+    left: 50%;
+    width: max-content;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    color: #616161;
+    font-size: var(--taille); /* puis réduite : les lettres d'Apple changent de dessin avec la taille */
+    scale: 0.4;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-align: center;
+    --centre: calc(-50% - var(--taille) * 0.021); /* le milieu d'une ligne n'est pas tout à fait celui des lettres du film */
+    translate: calc(-50% - var(--taille) * 1.258) calc(var(--centre) - 2lvh);
+  }
+
+  @media (orientation: portrait) {
+    #question.attente {
+      --taille: min(11.5vw, 7lvh);
+      translate: calc(-50% - var(--taille) * 0.008) calc(var(--centre) - clamp(10lvh, 50vw - 13lvh, 15lvh));
+    }
+
+    .attente span {
+      display: block;
+    }
+  }
+}
+
 #piste {
   user-select: none;
   -webkit-user-select: none; /* tirer l'écran à la souris ne sélectionne rien */
@@ -81,10 +115,22 @@ body {
   box-sizing: border-box;
   max-width: 34rem;
   margin: 0 auto;
-  padding: 40vh 24px 24px;
+  padding: 24px;
   font-size: 1.125rem;
   line-height: 1.5;
   text-align: center;
+}
+
+#panne img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 24px;
+}
+
+/* Sans JavaScript : sous la question, qui reste affichée. */
+.message {
+  padding-top: 64vh;
 }
 
 [hidden] {

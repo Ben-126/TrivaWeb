@@ -43,7 +43,6 @@ function vueDeGrue(depart: PriseDeVue, arrivee: PriseDeVue, part: number): Prise
 export class SceneIphone implements SceneFilm {
   readonly nom = 'iphone'
   readonly duree = 6.6
-  readonly textes: readonly string[] = []
   readonly #etat = { recule: 0, sol: 1, cote: 0, arrondi: 0, metal: 0, bord: 0, boutons: 0, ecran: 0, allume: 0 }
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs

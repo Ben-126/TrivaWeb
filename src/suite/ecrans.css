@@ -374,7 +374,7 @@
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: calc(20 * var(--p));
   background: #3d3d3f;
-  color: #a1a1a6;
+  color: #a9a9ae;
   white-space: nowrap;
 }
 

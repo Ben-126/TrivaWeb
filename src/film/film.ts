@@ -90,7 +90,6 @@ export class Film {
     this.#appliquerQualite()
     this.#cadrer()
     for (const scene of this.scenes) scene.afficher(false)
-    this.#recopierTextes()
     gsap.ticker.add(this.#image)
   }
 
@@ -121,20 +120,23 @@ export class Film {
     scrollTo(0, this.#verrou.position(temps))
   }
 
+  /** Le moment du film où le visiteur a défilé, en unités : le même quelle que soit la taille de l'image. */
+  get momentDuDefilement(): number { return scrollY / this.#verrou.position(1) }
+
+  /** L'image a changé de taille : la page aussi. Le film reste au même moment, sans défiler. */
+  reprendreA(moment: number): void {
+    this.#verrou.arreterElan()
+    scrollTo({ top: this.#verrou.position(moment), behavior: 'instant' })
+    ScrollTrigger.refresh()
+    this.#timeline.scrollTrigger?.getTween()?.progress(1)
+  }
+
   /** « Passer » : saute à l'app ouverte, sans faire défiler le film. */
   terminer(): void {
     this.aller(1)
     ScrollTrigger.update()
     this.#timeline.scrollTrigger?.getTween()?.progress(1)
     this.#timeline.progress(1)
-  }
-
-  /** L'app ouverte, en image fixe et sans défilement, pour les visiteurs qui réduisent les animations. */
-  figerFin(): void {
-    this.terminer()
-    this.#timeline.scrollTrigger?.kill()
-    this.#timeline.progress(1)
-    this.#options.piste.style.height = '100lvh'
   }
 
   /** L'iPhone est ouvert ; c'est définitif. */
@@ -177,18 +179,6 @@ export class Film {
       debut += scene.duree
     }
     return timeline.set({}, {}, this.#total) // la timeline dure exactement la somme des scènes
-  }
-
-  /** Les mots du film sont dessinés dans la 3D : on les recopie en HTML, invisibles, pour les lecteurs d'écran. */
-  #recopierTextes(): void {
-    const copie = document.createElement('div')
-    copie.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'
-    for (const texte of new Set(this.scenes.flatMap(({ textes }) => textes))) {
-      const ligne = document.createElement('p')
-      ligne.textContent = texte
-      copie.append(ligne)
-    }
-    this.#options.piste.replaceChildren(copie)
   }
 
   #cadrer(): void {

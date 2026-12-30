@@ -14,8 +14,6 @@ export interface SceneFilm {
   readonly nom: string
   /** Durée relative dans la timeline principale. */
   readonly duree: number
-  /** Les mots montrés, recopiés en HTML pour les lecteurs d'écran. */
-  readonly textes: readonly string[]
   animer(timeline: gsap.core.Timeline, debut: number): void
   /** Recalcule la mise en page ; appelé au départ et à chaque changement de taille. */
   cadrer(cadre: Cadre): void

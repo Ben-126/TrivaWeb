@@ -42,7 +42,6 @@ function glisser(a: PoseVue, b: PoseVue, part: number): PoseVue {
 export class SceneFermer implements SceneFilm {
   readonly nom = 'fermer'
   readonly duree = 4.8
-  readonly textes: readonly string[] = []
   readonly #etat = { ferme: 0, approche: 0, presente: 0, insere: 0, tour: 0, sort: 0, recule: 0, envol: 0 }
   readonly #versSerrure = orientationSerrure()
   /** La caméra telle qu'elle est devant la serrure. */

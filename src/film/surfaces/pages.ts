@@ -86,7 +86,6 @@ export function creerPage(
   return { ...surface, zones: dessinerPage(surface.ctx, d, photos) };
 }
 
-export const NOMBRE_DE_SURFACES = 40;
 /** Premier avec 40 : la permutation passe une fois par chaque surface et mélange les familles. */
 const PAS_DE_MELANGE = 17;
 

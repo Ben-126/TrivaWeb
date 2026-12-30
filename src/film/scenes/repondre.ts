@@ -30,9 +30,6 @@ export function melangerPlaces(a: PlaceEcran, b: PlaceEcran, part: number): Plac
 export class SceneRepondre implements SceneFilm {
   readonly nom = 'repondre'
   readonly duree = 11.4
-  readonly textes: readonly string[] = [
-    MOTS.repondre, ...REPONSE.phrases, ...REPONSE.sources.map(({ numero, nom, titre, domaine }) => `[${numero}] ${nom} : ${titre}, ${domaine}`),
-  ]
   readonly #etat = {
     images: 0, mot: 0, grandit: 0, ecrit: 0, range: 0, ecran: 0, carte: 0, porte: 0, adieu: 0,
     loupeEcrit: 0, loupeFils: 0, loupeDescend: 0, loupePorte: 0, non: 0, oui: 0, sursaut: 0, tac: 0, penche: 0,

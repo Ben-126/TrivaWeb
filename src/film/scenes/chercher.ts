@@ -2,7 +2,7 @@ import { AdditiveBlending } from 'three'
 import type { Acteurs } from '../acteurs'
 import { appliquerVue, disposer, vueEntree } from '../cadrages'
 import { COULEURS } from '../constantes'
-import { MOTS, POP_UPS, PUBS, SITES } from '../contenu'
+import { MOTS } from '../contenu'
 import { bondir, gesticuler } from '../bazar/gestes'
 import { disposerFoule, placeDansLaFoule, PREMIER_RANG, type PlaceDansLaFoule } from '../bazar/foule'
 import type { Moteur } from '../moteur'
@@ -39,7 +39,6 @@ export function loupeSousLeMot({ largeur, hauteur, portrait }: Cadre): PlaceEcra
 export class SceneChercher implements SceneFilm {
   readonly nom = 'chercher'
   readonly duree = 6
-  readonly textes: readonly string[] = [MOTS.chercher, ...SITES.map(({ titre }) => titre), ...PUBS.map(({ titre }) => titre), ...POP_UPS.map(({ titre }) => titre)]
   readonly #etat = { mot: 0, avance: 0, regardX: 0, regardY: 0, range: 0, sursaut: 0, penche: 0, non: 0, oui: 0, tac: 0 }
   readonly #jaillit: { part: number }[]
   readonly #mot = new TexteEcran()

@@ -10,7 +10,7 @@ import { SERRURE } from '../porte'
 import { creerPose, melangerPoses, poseEcran, type Pose } from '../poses'
 import { TrajetLoupe } from '../trajet'
 import type { Cadre, SceneFilm } from '../types'
-import { DISTANCE_LOUPE, QUESTION } from './questions'
+import { DISTANCE_LOUPE } from './questions'
 
 export const ECHELLE_CLE = 0.07 // ses dents entrent dans la serrure
 const DISTANCE_DEDANS = 30
@@ -33,7 +33,6 @@ export function orientationSerrure(): Quaternion {
 export class ScenePorte implements SceneFilm {
   readonly nom = 'porte'
   readonly duree = 10
-  readonly textes: readonly string[] = [QUESTION]
   readonly #etat = {
     porte: 0, sol: 0, vol: 0, approche: 0, question: 1, demiTour: 0, dents: 0,
     regard: 0, fierte: 0, presente: 0, insere: 0, tour: 0, ouverture: 0, entree: 0, avance: 0, envol: 0,

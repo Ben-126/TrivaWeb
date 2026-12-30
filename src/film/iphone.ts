@@ -6,6 +6,7 @@ import type { PriseDeVue } from './cadrages'
 import { ORDRE, PORTE } from './constantes'
 import { Chassis } from './iphone-chassis'
 import { chargerModele, trouverPiece } from './modeles'
+import { MODELES } from './telechargements'
 import { creerTexture } from './plaque'
 import type { Porte } from './porte'
 import type { Rectangle } from './texte'
@@ -13,7 +14,7 @@ import { TAILLE_ECRAN } from './surfaces/ecranTriva'
 import type { Cadre } from './types'
 import { MM_PAR_POINT, OUVERTURE } from './vues-porte'
 
-const CHEMIN = '/modeles/iphone.glb'
+const CHEMIN = MODELES.iphone
 const BOUTONS = ['action', 'volume_haut', 'volume_bas', 'marche'] as const
 const CACHE_BOUTON = 0.5 // millimètres : rentré dans la tranche
 const ORDRE_ECRAN = ORDRE.dedans + 0.8 // devant le battant et la serrure, sous le trait

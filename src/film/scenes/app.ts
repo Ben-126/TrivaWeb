@@ -2,7 +2,6 @@ import { MathUtils } from 'three'
 import type { Acteurs } from '../acteurs'
 import { appliquerVue, melangerVues } from '../cadrages'
 import { COULEURS } from '../constantes'
-import { REPONSE } from '../contenu'
 import type { EcransDeFin } from '../ecrans-fin'
 import { IPHONE_COMPLET, placeIphone } from '../iphone'
 import type { Moteur } from '../moteur'
@@ -16,7 +15,6 @@ const ACCUEIL_ASSOMBRI = 0.3 // derrière l'app qui s'ouvre
 export class SceneApp implements SceneFilm {
   readonly nom = 'app'
   readonly duree = 3.2
-  readonly textes: readonly string[] = [...REPONSE.phrases, ...REPONSE.sources.map(({ nom }) => nom)]
   readonly #etat = { ouvre: 0, approche: 0, credit: 0 }
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs

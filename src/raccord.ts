@@ -2,7 +2,6 @@ import './raccord.css'
 import type { Film } from './film/film'
 import { suivreFin, type Page } from './page'
 
-const CALME = '(prefers-reduced-motion: reduce)'
 const ECRAN_BAS = '(max-height: 559px)'
 /* En hauteurs d'image, depuis le haut de la suite. */
 const SEUIL = 0.1 // en dessous, on revient au film : l'image reste fixe le temps du fondu
@@ -15,7 +14,6 @@ const REPOS = 400 // millisecondes : le fondu est fini, le film peut s'arrêter 
 export class Raccord {
   readonly #page: Page
   readonly #film: Film
-  readonly #calme = matchMedia(CALME)
   readonly #bas = matchMedia(ECRAN_BAS)
   #ouverte = false
   #couvert = false
@@ -31,10 +29,22 @@ export class Raccord {
     page.suite.addEventListener('focusin', this.#suivreFocus)
   }
 
+  /** Le visiteur regarde déjà la suite : le film est caché derrière. */
+  get couvert(): boolean { return this.#couvert }
+
+  detruire(): void {
+    clearTimeout(this.#attente)
+    removeEventListener('scroll', this.actualiser)
+    removeEventListener('resize', this.actualiser)
+    this.#page.suite.removeEventListener('focusin', this.#suivreFocus)
+    this.#page.toile.style.opacity = ''
+    this.#page.toile.style.visibility = ''
+  }
+
   /** Au clavier, le navigateur peut s'arrêter juste avant l'app, là où le film la cache encore : on finit le chemin. */
   readonly #suivreFocus = ({ target }: FocusEvent): void => {
     const { suite, toile } = this.#page
-    if (target === suite || this.#calme.matches || this.#bas.matches) return
+    if (target === suite || this.#bas.matches) return
     requestAnimationFrame(() => {
       const manque = suite.getBoundingClientRect().top + EN_PLACE * toile.clientHeight
       if (manque > 0) scrollBy({ top: Math.ceil(manque), behavior: 'instant' })
@@ -47,8 +57,7 @@ export class Raccord {
     const { suite, toile } = this.#page
     if (!this.#ouverte) {
       // Le film s'arrête à l'iPhone verrouillé parce que la page s'y arrête : la suite n'y a pas encore de place.
-      const figee = this.#calme.matches && this.#film.deverrouille // image fixe, sans défilement : voir figerFin
-      if (!this.#film.enEntier && !figee) return
+      if (!this.#film.enEntier) return
       this.#ouverte = true
       suite.hidden = false
     }
@@ -61,13 +70,13 @@ export class Raccord {
   }
 
   #estDevant(avance: number): boolean {
-    if (this.#calme.matches || this.#bas.matches) return true
+    if (this.#bas.matches) return true
     return avance >= SEUIL && (this.#film.credit === 1 || avance > LOIN)
   }
 
   /** Écran bas : la suite monte par-dessus le film, dont l'iPhone s'efface au lieu d'être coupé. */
   #estomper(reste: number): void {
-    const montee = this.#bas.matches && !this.#calme.matches && reste < 1
+    const montee = this.#bas.matches && reste < 1
     this.#page.toile.style.opacity = montee ? String(Math.max(0, 1 - (1 - reste) * VITESSE_FONDU)) : ''
   }
 

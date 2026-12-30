@@ -26,7 +26,7 @@ export const SANS_PHOTOS: Photos = {};
 /** Une photo qui manque ne gâche pas les autres : sa place reste grise, et on le signale. */
 export async function chargerPhotos(): Promise<Photos> {
   const noms = Object.keys(PHOTOS) as NomPhoto[];
-  const essais = await Promise.allSettled(noms.map(async (nom) => [nom, await chargerImage(PHOTOS[nom])] as const));
+  const essais = await Promise.allSettled(noms.map(async (nom) => [nom, await chargerImage(PHOTOS[nom], 'low')] as const));
   return Object.fromEntries(essais.flatMap((essai) => {
     if (essai.status === 'fulfilled') return [essai.value];
     console.warn('Photo du bazar absente.', essai.reason);

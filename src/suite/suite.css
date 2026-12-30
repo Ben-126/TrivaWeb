@@ -138,6 +138,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Il n'y a pas de film à revoir. */
+  .suite .f-revoir {
+    display: none;
+  }
+
+  .s-fin ul {
+    margin-top: 0;
+  }
+
   .suite *,
   .suite *::before,
   .suite *::after {

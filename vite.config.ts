@@ -23,7 +23,7 @@ export default defineConfig({
   plugins: [prechargerFilm],
   build: {
     rolldownOptions: {
-      input: ['index.html', 'mentions-legales/index.html', 'confidentialite/index.html', 'credits/index.html'],
+      input: ['index.html', '404.html', 'mentions-legales/index.html', 'confidentialite/index.html', 'credits/index.html'],
       output: { comments: { legal: true } }, // GSAP et Three.js demandent de garder leur notice dans les fichiers publiés
     },
   },

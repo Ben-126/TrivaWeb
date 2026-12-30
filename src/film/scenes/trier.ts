@@ -8,7 +8,7 @@ import { PhraseEnMots } from '../bazar/phrase'
 import { ID_VIDEO, poseDansLeNoir, type PlaceSurface, type Surface } from '../bazar/surfaces'
 import { appliquerVue, vueEntree } from '../cadrages'
 import { COULEURS } from '../constantes'
-import { BONNES_PAGES, MOTS, POP_UP_COOKIES } from '../contenu'
+import { MOTS } from '../contenu'
 import type { Moteur } from '../moteur'
 import { poseEcran, type PlaceEcran } from '../poses'
 import { DISTANCE_LOUPE_DEDANS, DISTANCE_RACCORD, finDuTri, type FinDuTri, type ImageEnPlace } from '../raccords'
@@ -48,7 +48,6 @@ function placeDExamen({ largeur, hauteur, portrait }: Cadre): { x: number; y: nu
 export class SceneTrier implements SceneFilm {
   readonly nom = 'trier'
   readonly duree = DUREE_TRI
-  readonly textes: readonly string[] = [MOTS.trier, POP_UP_COOKIES, ...BONNES_PAGES.map(({ phrase }) => phrase)]
   readonly #etat: EtatTri
   readonly #chercher = new TexteEcran()
   readonly #trier = new TexteEcran()

@@ -52,7 +52,6 @@ export class SceneTriva implements SceneFilm {
   readonly duree = 8.5
   /** Moment, dans la scène, où tout est écrit et rien ne bouge. */
   readonly repos = 3
-  readonly textes: readonly string[] = [PHRASES_DU_FILM.deverrouiller, PHRASES_DU_FILM.nom, PHRASES_DU_FILM.revelation]
   readonly #etat = { arrive: 0, voile: 0, nom: 0, phrase: 0, adieu: 0, pose: 0, icone: 0 }
   readonly #nom = new TexteEcran()
   readonly #phrase = new TexteEcran()

@@ -1,0 +1,17 @@
+/*
+ * Réglage « Augmenter le contraste » du système. Sans lui, les écrans gardent les couleurs exactes de l'app,
+ * dont certaines sont discrètes ; avec lui, chaque texte atteint au moins 4,5 pour 1 (atelier/outils/contrastes.mjs).
+ */
+@media (prefers-contrast: more) {
+  .suite {
+    --s-gris: #4a4a4f;
+  }
+
+  .suite :is(.x-section, .e-section, .x-champ, .e-champ, .x-mode > span, .x-legende, .e-legende) {
+    color: #c7c7cc;
+  }
+
+  .suite :is(.x-ecran em, .x-badge, .x-citation, .x-bleu, .x-onglet[aria-current], .x-puce[aria-pressed='true'], .e-badge, .e-carte em, .e-citation) {
+    color: #64b5ff;
+  }
+}

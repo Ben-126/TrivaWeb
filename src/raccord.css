@@ -25,12 +25,3 @@
     margin-top: 0;
   }
 }
-
-/* Pas de défilement du film : la suite commence en haut de la page. */
-@media (prefers-reduced-motion: reduce) {
-  .apres-film {
-    --x-avance: 0lvh;
-    margin-top: -100lvh;
-    transition: none;
-  }
-}

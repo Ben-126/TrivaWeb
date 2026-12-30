@@ -43,32 +43,46 @@ function couleurDeBande(y: number): Couleur {
 const cloche = (longueur: number, centre: number, rayon: number): Float32Array =>
   Float32Array.from({ length: longueur }, (_, i) => Math.exp(-(((i + 0.5) / longueur - centre) ** 2) / (rayon * rayon)));
 
+/** La même cloche, seulement tous les PAS points. */
+const clocheAuxReperes = (longueur: number, reperes: number, centre: number, rayon: number): Float32Array =>
+  Float32Array.from({ length: reperes }, (_, i) => Math.exp(-(((i * PAS + 0.5) / longueur - centre) ** 2) / (rayon * rayon)));
+
 /** Un grain d'un demi-niveau, toujours le même : sans lui, des bandes se verraient dans un dégradé aussi lent. */
 function grain(x: number, y: number): number {
   const n = 52.9829189 * ((0.06711056 * x + 0.00583715 * y) % 1);
   return n - Math.floor(n);
 }
 
+/** Les masses sont si larges qu'un point sur quatre suffit : entre deux, la couleur va tout droit. L'écart reste sous un niveau. */
+const PAS = 4;
+
 function calculer(largeur: number, hauteur: number): ImageData {
   const image = new ImageData(largeur, hauteur);
-  const { data } = image;  let rang = 0;
-  const masses = MASSES.map((m) => ({ ...m, enX: cloche(largeur, m.x, m.l), enY: cloche(hauteur, m.y, m.h) }));
+  const { data } = image;
+  const reperes = Math.ceil(largeur / PAS) + 1;
+  const ligne = new Float32Array(reperes * 3);
+  let rang = 0;
+  const masses = MASSES.map((m) => ({ ...m, enX: clocheAuxReperes(largeur, reperes, m.x, m.l), enY: cloche(hauteur, m.y, m.h) }));
   for (let y = 0; y < hauteur; y++) {
     const base = couleurDeBande((y + 0.5) / hauteur);
     const forces = masses.map((m) => m.enY[y] * m.force);
-    for (let x = 0; x < largeur; x++) {
+    for (let repere = 0; repere < reperes; repere++) {
       let [r, v, b] = base;
       for (let i = 0; i < masses.length; i++) {
         const { couleur, enX } = masses[i];
-        const part = forces[i] * enX[x];
+        const part = forces[i] * enX[repere];
         r += (couleur[0] - r) * part;
         v += (couleur[1] - v) * part;
         b += (couleur[2] - b) * part;
       }
+      ligne[repere * 3] = r;
+      ligne[repere * 3 + 1] = v;
+      ligne[repere * 3 + 2] = b;
+    }
+    for (let x = 0; x < largeur; x++) {
+      const [gauche, reste] = [Math.floor(x / PAS) * 3, (x % PAS) / PAS];
       const seuil = grain(x, y);
-      data[rang++] = Math.floor(r + seuil);
-      data[rang++] = Math.floor(v + seuil);
-      data[rang++] = Math.floor(b + seuil);
+      for (let i = gauche; i < gauche + 3; i++) data[rang++] = Math.floor(ligne[i] + (ligne[i + 3] - ligne[i]) * reste + seuil);
       data[rang++] = 255;
     }
   }

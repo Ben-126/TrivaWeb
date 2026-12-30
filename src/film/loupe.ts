@@ -5,10 +5,11 @@ import { COULEURS, ORDRE } from './constantes'
 import { creerBleu } from './matiere-cle'
 import { graverTranche } from './matiere-verre'
 import { chargerModele, trouverPiece } from './modeles'
+import { MODELES } from './telechargements'
 import type { Pose } from './poses'
 import { VerreDeLecture, type PriseDeLecture } from './verre-lecture'
 
-const CHEMIN = '/modeles/cle.glb'
+const CHEMIN = MODELES.cle
 const EPAISSEUR_VERRE = 0.03 // en mètres, comme le modèle
 const ECLAT_VERRE = 0.4
 const INDICE_VERRE = 1.5 // il déforme à peine

@@ -24,8 +24,9 @@ export const VIDEOS_NASA = {
   rebond: { url: '/medias/nasa-rebond.mp4', fixe: '/medias/nasa-rebond.webp', largeur: 1280, hauteur: 720, duree: 5 },
 } as const satisfies Record<string, Passage>;
 
-export async function chargerImage(media: Media): Promise<HTMLImageElement> {
+export async function chargerImage(media: Media, priorite: 'auto' | 'low' = 'auto'): Promise<HTMLImageElement> {
   const image = new Image(media.largeur, media.hauteur);
+  image.fetchPriority = priorite;
   image.style.height = 'auto';
   image.src = media.url;
   try {

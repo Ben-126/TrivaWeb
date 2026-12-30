@@ -27,6 +27,8 @@ export class Moteur {
   constructor(toile: HTMLCanvasElement) {
     this.#toile = toile
     this.rendu = new WebGLRenderer({ canvas: toile, antialias: true, stencil: true, powerPreference: 'high-performance' })
+    // Écouté après Three.js, qui doit d'abord se remettre en marche : sinon la lumière est perdue et la loupe devient noire.
+    toile.addEventListener('webglcontextrestored', this.#rallumer)
     this.rendu.localClippingEnabled = true // la porte sort du sol
     this.scene.background = this.#fond
     this.scene.environmentIntensity = LUMIERE_AMBIANTE
@@ -71,7 +73,14 @@ export class Moteur {
     this.rendu.render(this.scene, this.camera)
   }
 
+  /** La carte graphique revient après une coupure : Three.js renvoie tout sauf la lumière, qui y avait été calculée. */
+  readonly #rallumer = (): void => {
+    this.scene.environment = eclairerStudio(this.rendu)
+    this.#prepare = false
+  }
+
   detruire(): void {
+    this.#toile.removeEventListener('webglcontextrestored', this.#rallumer)
     this.scene.environment?.dispose()
     this.rendu.dispose()
   }

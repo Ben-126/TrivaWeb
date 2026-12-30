@@ -20,7 +20,6 @@ const CHUTE = 4 // elle vient d'abord droit vers nous
 export class SceneCle implements SceneFilm {
   readonly nom = 'cle'
   readonly duree = 4.8
-  readonly textes: readonly string[] = [PHRASES_DU_FILM.cle]
   readonly #etat = { phrase: 0, adieu: 0, avance: 0, non: 0, oui: 0, sursaut: 0, tac: 0, penche: 0 }
   readonly #phrase = new TexteEcran()
   readonly #moteur: Moteur

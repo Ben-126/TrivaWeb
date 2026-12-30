@@ -5,9 +5,10 @@ import {
 import { COULEURS, ORDRE, PORTE } from './constantes'
 import { creerMetal, creerSatin, faiblirDedans, MatiereTrait, SATIN } from './matiere-porte'
 import { chargerModele, trouverPiece } from './modeles'
+import { MODELES } from './telechargements'
 import { creerTrait, tracerCadre } from './porte-formes'
 
-const CHEMIN_SERRURE = '/modeles/serrure.glb'
+const CHEMIN_SERRURE = MODELES.serrure
 /** Trou du battant où se loge la plaque de la serrure, un peu plus petit qu'elle (voir modeles/serrure.sculta). */
 const LOGEMENT = { largeur: 4.8, bas: -4.25, haut: 2.55 } as const
 

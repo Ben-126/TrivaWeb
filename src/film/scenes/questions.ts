@@ -45,7 +45,6 @@ const LECTURE = { penche: 0.2, large: { debut: -0.62, fin: -0.2, monte: 0 }, hau
 export class SceneQuestions implements SceneFilm {
   readonly nom = 'questions'
   readonly duree = 3.6
-  readonly textes = [QUESTION, ...FLOTTANTES.map(({ texte }) => texte)]
   readonly #groupe = new Group()
   readonly #flottantes = FLOTTANTES.map((modele) => ({ modele, texte: new TexteEcran() }))
   readonly #etat = { eloignement: 0, grandit: 0, arrivee: 0, penchee: 0, lecture: 0 }

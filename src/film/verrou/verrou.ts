@@ -42,7 +42,7 @@ export class Verrou implements EtatVerrou {
 
   constructor(options: OptionsVerrou) {
     this.#options = options
-    this.#ecoute = new Ecoute(this.#geste, options.toile, () => this.#arreterElan())
+    this.#ecoute = new Ecoute(this.#geste, options.toile, () => this.arreterElan())
     this.#mesurerPiste()
   }
 
@@ -76,14 +76,14 @@ export class Verrou implements EtatVerrou {
 
   /** Ouvre sans animation, pour aller plus loin directement. */
   ouvrirDUnCoup(): void {
-    this.#arreterElan()
+    this.arreterElan()
     this.#lance = false
     this.#geste.ouvrirDUnCoup()
     this.#allonger()
   }
 
   detruire(): void {
-    this.#arreterElan()
+    this.arreterElan()
     this.#ecoute.ecouter(false)
   }
 
@@ -107,7 +107,8 @@ export class Verrou implements EtatVerrou {
     })
   }
 
-  #arreterElan(): void {
+  /** Rend la main : le film n’avance plus tout seul. */
+  arreterElan(): void {
     this.#elan?.kill()
     this.#elan = null
   }
