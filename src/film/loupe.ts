@@ -1,15 +1,15 @@
 import {
-  Color, Group, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Vector3, type BufferGeometry, type Material, type Object3D,
+  Color, Group, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Vector2, Vector3, type BufferGeometry, type Material, type Object3D,
 } from 'three'
 import { COULEURS, ORDRE } from './constantes'
+import { creerBleu } from './matiere-cle'
+import { graverTranche } from './matiere-verre'
 import { chargerModele, trouverPiece } from './modeles'
 import type { Pose } from './poses'
 
 const CHEMIN = '/modeles/cle.glb'
-const ECLAT = 0.4
-const RUGOSITE = 0.4
 const EPAISSEUR_VERRE = 0.03 // en mètres, comme le modèle
-const ECLAT_VERRE = 0.6
+const ECLAT_VERRE = 0.4
 /** Indice et décalage du verre : au repos il déforme à peine ; pour examiner, il grossit et reste plus net. */
 const VERRE = { indiceRepos: 1.5, indiceExamen: 1.12, decalageRepos: EPAISSEUR_VERRE / 3, decalageExamen: 0.085 } as const
 const OPACITE_VERRE_SIMPLE = 0.12
@@ -38,7 +38,10 @@ export class Loupe {
   readonly #verre: Mesh<BufferGeometry, Material>
   readonly #vraiVerre: MeshPhysicalMaterial
   readonly #verreSimple = new MeshPhysicalMaterial({ transparent: true, opacity: OPACITE_VERRE_SIMPLE, roughness: 0.03 })
-  readonly #bleu = new MeshPhysicalMaterial({ roughness: RUGOSITE, specularIntensity: ECLAT })
+  /** Longueur des deux dents, lue par la matière bleue pour adoucir leurs jonctions. */
+  readonly #longueurs = { value: new Vector2() }
+  readonly #corps = creerBleu({ versCle: { value: new Matrix4() }, dents: this.#longueurs })
+  readonly #bleus: MeshPhysicalMaterial[] = [this.#corps]
   // « transparent » (opacité 1) : dessiné après le verre, sinon il se voit en double à travers.
   readonly #reflet = new MeshBasicMaterial({ transparent: true })
   #pousse = 0
@@ -51,7 +54,15 @@ export class Loupe {
     this.#vraiVerre.thickness = EPAISSEUR_VERRE
     this.#vraiVerre.roughness = 0 // parfaitement poli : les mots vus à travers restent nets
     this.#vraiVerre.specularIntensity = ECLAT_VERRE
-    for (const nom of ['anneau', 'manche', 'dent_1', 'dent_2']) trouverPiece(modele, nom).material = this.#bleu
+    this.#vraiVerre.depthWrite = false // l'anneau se dessine ensuite par-dessus, net, sans être coupé par le verre
+    graverTranche(this.#vraiVerre, true)
+    graverTranche(this.#verreSimple, false)
+    for (const nom of ['anneau', 'manche']) trouverPiece(modele, nom).material = this.#corps
+    // Le reflet du dos ne doit pas se voir à travers le verre : chacun ne paraît que de son côté.
+    this.#reflet.onBeforeCompile = (programme) => {
+      programme.vertexShader = programme.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+if ((inverse(modelMatrix) * vec4(cameraPosition, 1.0)).z < 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`)
+    }
     for (const nom of ['reflet_verre', 'reflet_manche']) {
       const reflet = trouverPiece(modele, nom)
       reflet.material = this.#reflet
@@ -63,6 +74,12 @@ export class Loupe {
     const dents = [trouverPiece(modele, 'dent_1'), trouverPiece(modele, 'dent_2')]
     enraciner(dents[0], RACINES_DENTS.dent_1)
     enraciner(dents[1], RACINES_DENTS.dent_2)
+    for (const dent of dents) {
+      dent.matrixAutoUpdate = false
+      const bleu = creerBleu({ versCle: { value: dent.matrix }, dents: this.#longueurs })
+      dent.material = bleu
+      this.#bleus.push(bleu)
+    }
     this.#dents = dents
     modele.traverse((piece) => {
       piece.renderOrder = ORDRE.loupe
@@ -93,12 +110,14 @@ export class Loupe {
       const longueur = MathUtils.clamp((pousse - i * DECALAGE_DENTS) / (1 - DECALAGE_DENTS), 0, 1)
       dent.visible = longueur > DENT_CACHEE
       dent.scale.x = Math.max(longueur, DENT_CACHEE)
+      dent.updateMatrix()
+      this.#longueurs.value.setComponent(i, longueur)
     })
   }
 
   /** 0 : couleurs du logo clair. 1 : couleurs du logo sombre. */
   reglerNuit(part: number): void {
-    this.#bleu.color.set(COULEURS.bleuClair).lerp(new Color(COULEURS.bleuSombre), part)
+    for (const { color } of this.#bleus) color.set(COULEURS.bleuClair).lerp(new Color(COULEURS.bleuSombre), part)
     this.#reflet.color.set(COULEURS.refletClair).lerp(new Color(COULEURS.refletSombre), part)
   }
 

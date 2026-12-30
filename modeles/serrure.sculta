@@ -1,13 +1,17 @@
 # Serrure de la porte : un vrai trou, où la clé entre. Unité : 1 mm = 1 mm de l'iPhone (voir src/film/constantes.ts).
 # Origine sur l'axe de la clé, à la surface du battant ; la face avant regarde vers -y (+z une fois dans le site).
-# Le site donne ses propres couleurs aux pièces : la plaque suit celle du battant.
+# Le site donne ses propres matières aux pièces : la plaque suit celle du battant, l'entrée est en métal satiné.
 units("mm")
 profondeur = 3.2 # le bout de la clé s'enfonce de 2,4 mm
-bord = 0.07 # épaisseur de la paroi claire du trou
-# Un rond de rayon r, puis une fente qui s'élargit vers le bas, assez haute pour les dents.
-def contour(r, cou, pied, bas) = [(0 - pied, 0 - bas), (pied, 0 - bas)] + [(r * sin(asin(cou / r) + (2 * pi - 2 * asin(cou / r)) * i / 48), 0 - r * cos(asin(cou / r) + (2 * pi - 2 * asin(cou / r)) * i / 48)) for i in range(0, 49)]
-_trou = extrude2d(contour(1.0, 0.52, 1.0, 2.7), -1, profondeur + 1, plane="xz")
-_autour = contour(1.0 + bord, 0.52 + bord, 1.0 + bord, 2.7 + bord)
-plaque = box(5, profondeur, 7, at=(0, profondeur / 2, -0.85)) | cut(extrude2d(_autour, -1, profondeur + 1, plane="xz")) | mat("noir", color=(0.0, 0.0, 0.0), roughness=0.6) | flat()
-paroi = extrude2d(_autour, 0, profondeur, plane="xz") | cut(_trou) | mat("paroi", color=(0.9, 0.9, 0.92), roughness=0.6) | smooth(40)
-fond = box(4, 0.2, 6, at=(0, profondeur + 0.1, -0.85)) | mat("lumiere", color=(1.0, 1.0, 1.0), roughness=0.6) | flat()
+large = 0.42 # largeur du métal autour du trou
+saillie = 0.26 # il dépasse à peine du battant
+biseau = 0.12
+# Un rond de rayon r, puis une fente qui s'élargit vers le bas, assez haute pour les dents ; e : agrandi d'autant.
+def tracer(r, cou, pied, bas) = [(0 - pied, 0 - bas, 0.16), (pied, 0 - bas, 0.16)] + [(r * sin(asin(cou / r) + (2 * pi - 2 * asin(cou / r)) * i / 48), 0 - r * cos(asin(cou / r) + (2 * pi - 2 * asin(cou / r)) * i / 48), 0) for i in range(0, 49)]
+def contour(e) = fillet2d(tracer(1.0 + e, 0.52 + e, 1.0 + e * 1.15, 2.7 + e), segs=6)
+def debout(m) = m | rot(90, 0, 0)
+_plein = loft([(0 - profondeur, contour(large)), (saillie - biseau, contour(large)), (saillie, contour(large - biseau))])
+_trou = loft([(0 - profondeur - 1, contour(0)), (saillie - biseau, contour(0)), (saillie + 0.02, contour(biseau * 1.15))])
+entree = debout(_plein | cut(_trou)) | mat("metal", color=(0.82, 0.82, 0.84), metallic=1.0, roughness=0.3) | smooth(30)
+plaque = box(5, profondeur, 7, at=(0, profondeur / 2, -0.85)) | cut(extrude2d(contour(large - 0.05), -1, profondeur + 1, plane="xz")) | mat("noir", color=(0.0, 0.0, 0.0), roughness=0.6) | flat()
+fond = box(4, 0.2, 6, at=(0, profondeur + 0.1, -0.85)) | mat("fond", color=(0.0, 0.0, 0.0), roughness=0.6) | flat()

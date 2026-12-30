@@ -2,7 +2,6 @@
 export const COULEURS = {
   fond: '#ffffff',
   sol: '#f2f2f4',
-  ombreSol: '#e6e6e9',
   noir: '#000000',
   tranche: '#1c1c1e',
   trait: '#ffffff',
@@ -17,6 +16,6 @@ export const COULEURS = {
 export const PORTE = { largeur: 71.9, hauteur: 150, epaisseur: 8.75 } as const
 
 /** Ordre de dessin : la question passe devant la porte, la loupe devant la question. */
-export const ORDRE = { sol: 0, ombre: 1, cadre: 2, ouverture: 3, dedans: 4, trait: 5, question: 10, loupe: 20 } as const
+export const ORDRE = { sol: 0, cadre: 2, ouverture: 3, dedans: 4, trait: 5, question: 10, loupe: 20 } as const
 
 export const POLICE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'

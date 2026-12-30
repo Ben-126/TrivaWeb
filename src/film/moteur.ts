@@ -1,11 +1,11 @@
-import { Color, Group, PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer } from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Color, Group, PerspectiveCamera, Scene, WebGLRenderer, type Object3D } from 'three'
 import { COULEURS } from './constantes'
 import { axeEnPixels, tailleDuPixel } from './poses'
 import type { Qualite } from './qualite'
+import { eclairerStudio } from './studio'
 import type { Cadre } from './types'
 
-const LUMIERE_AMBIANTE = 0.6 // règle le bleu satiné au plus près de #007AFF
+const LUMIERE_AMBIANTE = 0.88 // règle le bleu satiné au plus près de #007AFF
 const PRES = 0.5
 const LOIN = 6000
 const DISTANCE_ECRAN = 10
@@ -22,6 +22,7 @@ export class Moteur {
   #cadre: Cadre = { largeur: 1, hauteur: 1, aspect: 1, portrait: false }
   #densiteMax = 1
   #couleurFond = ''
+  #prepare = false
 
   constructor(toile: HTMLCanvasElement) {
     this.#toile = toile
@@ -29,9 +30,7 @@ export class Moteur {
     this.rendu.localClippingEnabled = true // la porte sort du sol
     this.scene.background = this.#fond
     this.scene.environmentIntensity = LUMIERE_AMBIANTE
-    const lumiere = new PMREMGenerator(this.rendu)
-    this.scene.environment = lumiere.fromScene(new RoomEnvironment()).texture
-    lumiere.dispose()
+    this.scene.environment = eclairerStudio(this.rendu)
     this.camera.add(this.ecran)
     this.scene.add(this.camera)
   }
@@ -68,12 +67,29 @@ export class Moteur {
     const pixel = tailleDuPixel(this.camera, this.#cadre.hauteur, DISTANCE_ECRAN)
     this.ecran.position.set(-axeEnPixels(this.camera, this.#cadre.hauteur) * pixel, 0, -DISTANCE_ECRAN)
     this.ecran.scale.setScalar(pixel)
+    if (!this.#prepare) this.#preparer()
     this.rendu.render(this.scene, this.camera)
   }
 
   detruire(): void {
     this.scene.environment?.dispose()
     this.rendu.dispose()
+  }
+
+  /** Dessine une fois tous les objets, même cachés : leurs matières se préparent avant le film, pas au milieu. L'image suivante la recouvre aussitôt. */
+  #preparer(): void {
+    this.#prepare = true
+    const avant: { objet: Object3D; visible: boolean; frustumCulled: boolean }[] = []
+    this.scene.traverse((objet) => {
+      avant.push({ objet, visible: objet.visible, frustumCulled: objet.frustumCulled })
+      objet.visible = true
+      objet.frustumCulled = false
+    })
+    try {
+      this.rendu.render(this.scene, this.camera)
+    } finally {
+      for (const { objet, visible, frustumCulled } of avant) Object.assign(objet, { visible, frustumCulled })
+    }
   }
 
   #ajusterDensite(): void {
