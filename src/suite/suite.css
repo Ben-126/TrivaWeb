@@ -273,6 +273,16 @@
   height: auto;
 }
 
+/* Le Mac est ouvert : la partie redevient une page normale. */
+.s-voyage.v-fini {
+  height: auto;
+  overflow-anchor: none; /* voyage.ts compense lui-même */
+}
+
+.v-fini .v-collant {
+  position: static;
+}
+
 .v-calme .v-collant {
   position: static;
   min-height: 0;
