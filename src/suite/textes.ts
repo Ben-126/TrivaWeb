@@ -19,7 +19,7 @@ export const MOTEURS = {
     {
       id: 'apple',
       nom: 'Apple Intelligence',
-      texte: "L'IA d'Apple répond sur ton iPhone, ou dans son cloud privé d'Apple pour les questions plus difficiles.",
+      texte: "L'IA d'Apple répond sur ton iPhone ou, si tu le choisis, dans le cloud privé d'Apple.",
       precision: "Le cloud privé d'Apple arrivera avec la sortie de Triva.",
       trajet: "L'IA est dans l'iPhone. La recherche sort vers le web.",
     },

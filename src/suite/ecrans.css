@@ -492,6 +492,38 @@
   .s-histoire .e-lateral {
     display: none;
   }
+
+  /* Les trois boutons de la fenêtre partent avec la barre latérale : ils passent dans le titre. */
+  .s-histoire .e-titre::before {
+    content: '';
+    flex: none;
+    width: 58px;
+    height: 14px;
+    margin-right: 14px;
+    background:
+      radial-gradient(circle at 7px 7px, #ec6a5e 6.500px, transparent 7px),
+      radial-gradient(circle at 29px 7px, #f4bf4f 6.500px, transparent 7px),
+      radial-gradient(circle at 51px 7px, #61c554 6.500px, transparent 7px);
+  }
+}
+
+/* Trop étroit pour un Mac entier, que le texte étirerait en hauteur : il ne reste que la fenêtre de l'app. */
+@media (max-width: 819px) {
+  .s-histoire .a-capot {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 18px 48px rgb(0 0 0 / 0.28);
+  }
+
+  .s-histoire .a-ecran {
+    border-radius: 16px;
+  }
+
+  .s-histoire .a-socle {
+    display: none;
+  }
 }
 
 @container (max-width: 500px) {
