@@ -15,11 +15,15 @@ const RAYON_ECRAN = 62
 const NOM_DE_L_APP = { marge: 16, hauteur: 26 } as const // autour et sous l'icône
 const ILOT = { x: 138, y: 14, l: 126, h: 37 } as const // comme dans ecransIphone.ts
 const RETRAIT_INDICATION = 12 // points noirs autour de l'indication, pour qu'elle bouge sans laisser de trace
-const ICONE_EFFACEE = 0.45 // part de l'ouverture au bout de laquelle l'icône a laissé la place à l'app
+/** Parts de l'ouverture : le bloc prend d'abord la forme de l'écran avec son logo, puis l'app apparaît dedans. */
+const LOGO_PART = { debut: 0.6, fin: 0.8 } as const
+const APP_VIENT = { debut: 0.8, fin: 0.98 } as const
 
 const ECRAN: Rect = { x: 0, y: 0, l: TAILLE_ECRAN.largeur, h: TAILLE_ECRAN.hauteur }
 const enParts = ({ x, y, l, h }: Rect): Rect => ({ x: x / ECRAN.l, y: y / ECRAN.h, l: l / ECRAN.l, h: h / ECRAN.h })
 const melanger = (a: number, b: number, part: number): number => a + (b - a) * part
+const progres = (part: number, { debut, fin }: { readonly debut: number; readonly fin: number }): number =>
+  Math.min(1, Math.max(0, (part - debut) / (fin - debut)))
 const melangerRects = (a: Rect, b: Rect, part: number): Rect => ({
   x: melanger(a.x, b.x, part), y: melanger(a.y, b.y, part), l: melanger(a.l, b.l, part), h: melanger(a.h, b.h, part),
 })
@@ -43,6 +47,8 @@ function blanc(): DataTexture {
 
 function dessinerIcone(): HTMLCanvasElement {
   const { canvas, ctx } = preparerSurface({ largeur: COTE_ICONE, hauteur: COTE_ICONE }, PIXELS_ICONE)
+  ctx.fillStyle = '#fff' // coins pleins : aucun liseré ne se voit sur le bloc blanc
+  ctx.fillRect(0, 0, COTE_ICONE, COTE_ICONE)
   iconeTriva(ctx, { x: 0, y: 0, l: COTE_ICONE, h: COTE_ICONE })
   return canvas
 }
@@ -54,7 +60,7 @@ export class EcransDeFin {
   readonly #accueil = creerEcranAccueil(PIXELS_PAR_POINT, { avecIcone: false })
   readonly #avecIcone = creerEcranAccueil(PIXELS_PAR_POINT)
   readonly #textures: readonly Texture[]
-  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'tuile' | 'case' | 'reponse' | 'icone' | 'app' | 'ilot', Plaque>>
+  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'tuile' | 'case' | 'bloc' | 'icone' | 'reponse' | 'app' | 'ilot', Plaque>>
 
   constructor(iphone: Iphone) {
     this.#iphone = iphone
@@ -71,7 +77,7 @@ export class EcransDeFin {
     }
     this.#plaques = {
       verrou: creer(verrou), cache: creer(verrou), indication: creer(verrou),
-      tuile: creer(uni), case: creer(avecIcone), reponse: creer(reponse), icone: creer(icone), app: creer(complete), ilot: creer(verrou),
+      tuile: creer(uni), case: creer(avecIcone), bloc: creer(uni), icone: creer(icone), reponse: creer(reponse), app: creer(complete), ilot: creer(verrou),
     }
     iphone.montrer(this.#verrouille.canvas)
   }
@@ -117,17 +123,18 @@ export class EcransDeFin {
     this.#plaques.case.poser({ place: zone, fenetre: enParts(zone), force: icone })
   }
 
-  /** L'app grandit depuis son icône jusqu'à remplir l'écran, puis le reste de l'app apparaît autour de la réponse. */
+  /** Comme sur un iPhone : l'icône s'étire d'un seul bloc jusqu'à remplir l'écran, l'app apparaît dedans, puis le reste de l'app apparaît autour de la réponse. */
   poserApp(ouverture: number, reste: number): void {
-    const { reponse, icone, app } = this.#plaques
+    const { bloc, reponse, icone, app } = this.#plaques
     const place = melangerRects(this.#accueil.zones.icone, ECRAN, ouverture)
     const rayon = melanger(RAYON_ICONE, RAYON_ECRAN, ouverture)
     const force = ouverture > 0 ? 1 : 0
     // L'image garde ses proportions : la fenêtre en découvre de plus en plus vers le bas.
     const visible = Math.min(1, (place.h / place.l) * (ECRAN.l / ECRAN.h))
-    reponse.poser({ place, rayon, force, fenetre: { x: 0, y: 0, l: 1, h: visible } })
-    const carre = { ...place, h: place.l }
-    icone.poser({ place: carre, rayon: Math.min(rayon, place.l / 2), force: force * Math.max(0, 1 - ouverture / ICONE_EFFACEE) })
+    const carre = { ...place, y: place.y + (place.h - place.l) / 2, h: place.l } // le logo reste au milieu du bloc
+    bloc.poser({ place, rayon, force })
+    icone.poser({ place: carre, rayon: place.h > place.l + 2 * rayon ? 0 : rayon, force: force * (1 - progres(ouverture, LOGO_PART)) })
+    reponse.poser({ place, rayon, force: force * progres(ouverture, APP_VIENT), fenetre: { x: 0, y: 0, l: 1, h: visible } })
     app.poser({ place: ECRAN, force: reste })
   }
 }
