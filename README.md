@@ -1,17 +1,89 @@
-# TrivaWeb
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/logo-sombre.png" />
+    <img src=".github/logo-clair.png" alt="Triva" width="344" />
+  </picture>
+</p>
 
-Le site de présentation de [Triva](https://github.com/Ben-126/Triva).
+<h3 align="center">Une question. Une loupe. Une porte immense.</h3>
 
-> **En cours de construction : le site n'est pas fini.** La version en ligne, https://trivaweb.vercel.app, est mise à jour au fil du travail. Elle peut être incomplète, et tout peut encore changer.
+<p align="center">
+  Le site de <a href="https://github.com/Ben-126/Triva">Triva</a>, raconté comme un film qui avance quand on défile.
+</p>
 
-## Lancer le site
+<p align="center">
+  <a href="https://trivaweb.vercel.app"><b>Voir le site</b></a> ·
+  <a href="https://github.com/Ben-126/Triva"><b>Voir le code de l'app</b></a>
+</p>
+
+> [!WARNING]
+> **En cours de construction : le site n'est pas fini.** La version en ligne est mise à jour au fil du travail. Elle peut être incomplète, et tout peut encore changer.
+
+## Le film
+
+Tout part d'une question que tout le monde s'est déjà posée : **« Pourquoi le ciel est bleu ? »**
+
+Derrière elle se dresse une porte haute comme un immeuble. Derrière la porte, il y a le web : ses sites, ses pubs, ses pop-ups et ses 847 cookies à accepter. Une petite loupe bleue va devoir y mettre de l'ordre.
+
+**Chercher. Trier. Répondre.** La suite se découvre en défilant.
+
+## Triva, c'est quoi ?
+
+Une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, trie, répond, et montre ses sources.
+
+- **Pas de compte, pas de pub**, pas de serveur au milieu.
+- **Des sources sous les yeux** : des citations numérotées mènent aux pages consultées.
+- **Trois moteurs au choix** : Apple Intelligence, un modèle local, ou ta propre clé.
+- **Même sans Internet**, elle répond, et prévient alors que c'est sans source.
+
+L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En attendant, [son code est public](https://github.com/Ben-126/Triva).
+
+## Où en est le site
+
+- [x] Scénario, storyboard et textes
+- [x] Base technique et modèle 3D de la loupe
+- [ ] Test technique : la loupe en verre et la porte
+- [ ] Le film en entier, pour régler le rythme
+- [ ] Les scènes finales
+- [ ] L'app à toucher, et la suite de la page
+- [ ] Finitions : téléphone, animations réduites, vitesse de chargement
+- [ ] Sortie
+
+## Fabriqué avec
+
+| Outil | Pour quoi faire |
+|---|---|
+| [Three.js](https://threejs.org) | la 3D, dont le verre de la loupe |
+| [GSAP et ScrollTrigger](https://gsap.com) | le film qui suit le défilement |
+| [Sculta](https://github.com/wrong-nebula/sculta) | le modèle 3D de la loupe, écrit en code |
+| [Vite](https://vite.dev) et TypeScript | le développement et la version publiée |
+| [Vercel](https://vercel.com) | l'hébergement |
+
+## Lancer le site chez toi
 
 Il faut Node.js 26.
 
 ```sh
+git clone https://github.com/Ben-126/TrivaWeb.git
+cd TrivaWeb
 npm install
 npm run dev
 ```
 
-- `npm run build` : prépare la version à publier, dans `dist/`.
-- `npm run modeles` : régénère les modèles 3D de `public/modeles/` depuis `modeles/`. Facultatif, demande [Sculta](https://github.com/wrong-nebula/sculta).
+| Commande | Effet |
+|---|---|
+| `npm run dev` | lance le site sur ton ordinateur |
+| `npm run build` | prépare la version à publier, dans `dist/` |
+| `npm run modeles` | régénère les modèles 3D depuis `modeles/` (facultatif, demande Sculta) |
+
+## Les dossiers
+
+```
+src/       le code du site
+modeles/   la loupe en 3D, version modifiable
+public/    les fichiers servis tels quels : icônes, modèles 3D prêts à l'emploi
+```
+
+---
+
+<p align="center">Fait par Ben.</p>
