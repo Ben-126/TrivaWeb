@@ -35,10 +35,11 @@ const ENVOL = { monte: 0.7, rapetisse: 1.6 } as const
 /** L'indication respire : un petit mouvement vers le haut, puis une pause. */
 const INDICATION = { points: 9, periode: 2.2, mouvement: 1.3, depart: 0.8 } as const
 
-function couperPhrase(phrase: string): readonly string[] {
-  const virgule = phrase.indexOf(', ')
-  if (virgule < 0) throw new Error(`Phrase de la révélation inattendue : ${phrase}`)
-  return [phrase.slice(0, virgule + 1), phrase.slice(virgule + 2)]
+/** Une ligne par virgule sur un écran en hauteur ; deux lignes ailleurs. */
+function couperPhrase(phrase: string, portrait: boolean): readonly string[] {
+  const [debut, ...suite] = phrase.split(/(?<=,) /)
+  if (suite.length === 0) throw new Error(`Phrase de la révélation inattendue : ${phrase}`)
+  return portrait ? [debut, ...suite] : [debut, suite.join(' ')]
 }
 
 /** Scène 9 : l'iPhone s'ouvre, la clé revient, redevient le logo : c'était Triva. Puis elle se pose en icône. */
@@ -93,7 +94,7 @@ export class SceneTriva implements SceneFilm {
     this.#places = placerRevelation(cadre, this.#nom.largeur / TAILLE_ETALON)
     this.#nom.composer({ ...nom, taille: this.#places.nom.taille })
     this.#phrase.composer({
-      lignes: couperPhrase(PHRASES_DU_FILM.revelation), taille: this.#places.phrase.taille,
+      lignes: couperPhrase(PHRASES_DU_FILM.revelation, cadre.portrait), taille: this.#places.phrase.taille,
       graisse: GRAISSE_PHRASE, approche: APPROCHE_PHRASE, interligne: 1.3,
     })
     this.#voile.scale.set(cadre.largeur * 1.1, cadre.hauteur * 1.1, 1)

@@ -34,7 +34,7 @@ export function placerRevelation({ largeur, hauteur, portrait }: Cadre, partNom:
   return {
     loupe: { ...place(LOGO.anneau), echelle: LOGO.echelle * unite },
     nom: { taille: LOGO.texte.taille * unite, x: place(LOGO.texte).x + (partNom * LOGO.texte.taille * unite) / 2, y: place(LOGO.texte).y },
-    phrase: { taille, x: 0, y: y - (LOGO.bas - LOGO.milieu) * unite - taille * 2.6 },
+    phrase: { taille, x: 0, y: y - (LOGO.bas - LOGO.milieu) * unite - taille * (portrait ? 3.25 : 2.6) }, // trois lignes en hauteur, deux sinon
   }
 }
 

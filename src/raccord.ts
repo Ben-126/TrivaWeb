@@ -8,7 +8,7 @@ const ECRAN_BAS = '(max-height: 559px)'
 const SEUIL = 0.1 // en dessous, on revient au film : l'image reste fixe le temps du fondu
 const LOIN = 1.72 // au-delà, on n'attend plus que le film ait rattrapé le défilement
 const VITESSE_FONDU = 2.5 // le film a disparu quand la suite est montée des deux cinquièmes
-const REPOS = 400 // millisecondes : le fondu est fini, le film caché peut s'arrêter
+const REPOS = 400 // millisecondes : le fondu est fini, le film peut s'arrêter et disparaître
 
 /** Passe du film à la suite, et retour, sans que l'iPhone bouge. */
 export class Raccord {
@@ -63,7 +63,13 @@ export class Raccord {
     if (couvert === this.#couvert) return
     this.#couvert = couvert
     clearTimeout(this.#attente)
-    if (couvert) this.#attente = setTimeout(() => this.#film.suspendre(true), REPOS)
-    else this.#film.suspendre(false)
+    if (couvert) this.#attente = setTimeout(() => this.#cacher(true), REPOS)
+    else this.#cacher(false)
+  }
+
+  /** Caché pour de bon : au bas de la page, le rebond d'un iPhone découvre ce qui est derrière la suite. */
+  #cacher(cache: boolean): void {
+    this.#film.suspendre(cache)
+    this.#page.toile.style.visibility = cache ? 'hidden' : ''
   }
 }
