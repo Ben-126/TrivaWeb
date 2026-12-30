@@ -137,7 +137,12 @@
   transition-delay: 1.15s;
 }
 
-/* Le cloud privé d'Apple : le fil et son bout ne sont là qu'avec Apple Intelligence. */
+/* Le cloud privé d'Apple : un chemin au choix, en pointillé, qui n'est là qu'avec Apple Intelligence. */
+.m-scene .m-fil-cloud {
+  stroke-dasharray: 0 8;
+  stroke-dashoffset: 0;
+}
+
 .m-scene .m-fil-cloud,
 .m-scene .m-fil-cloud + .m-bout {
   opacity: 0;
@@ -146,7 +151,7 @@
 
 .m-vue[data-moteur='apple'] .m-fil-cloud {
   opacity: 1;
-  transition: opacity 0.4s 0.25s, stroke-dashoffset 0.9s 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.4s 0.8s;
 }
 
 .m-vue[data-moteur='apple'] .m-fil-cloud + .m-bout {

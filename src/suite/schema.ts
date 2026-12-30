@@ -60,6 +60,7 @@ export class Schema implements Partie {
   #boucle = 0
 
   constructor() {
+    this.#cloud.trait.removeAttribute('pathLength') // en pointillé, comme un chemin au choix : ses points se comptent en pixels
     const traces = creerSvg('svg', { classe: 'm-traces' }, this.#cloud.trait, this.#cloud.bouts[1],
       ...NOMS.flatMap((nom) => [this.#fils[nom].trait, ...this.#fils[nom].bouts]))
     this.element = creer('div', { classe: 'm-scene', attributs: { role: 'img' } },

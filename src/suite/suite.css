@@ -105,6 +105,15 @@
   min-height: 44px;
 }
 
+.s-fin a {
+  gap: 7px;
+}
+
+.s-fin a .s-icone {
+  width: 18px;
+  height: 18px;
+}
+
 .s-fin li:not(:has(a)),
 .s-fin a {
   min-width: 44px;

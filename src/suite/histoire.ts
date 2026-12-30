@@ -45,9 +45,13 @@ class Frappe {
   readonly #saisie: Saisie
   readonly #lignes: readonly HTMLElement[]
   readonly #vue: IntersectionObserver
+  /** La question passe au-dessus de l'écran : on défile vite, la réponse n'attend plus. */
+  readonly #depasse = new IntersectionObserver((entrees) => {
+    if ((entrees.at(-1)?.boundingClientRect.bottom ?? 1) <= 0) this.#montrerTout()
+  })
   #minuteur: ReturnType<typeof setTimeout> | undefined
 
-  constructor(fenetre: HTMLElement, saisie: Saisie, lignes: readonly HTMLElement[]) {
+  constructor(fenetre: HTMLElement, bulle: HTMLElement, saisie: Saisie, lignes: readonly HTMLElement[]) {
     this.#fenetre = fenetre
     this.#saisie = saisie
     this.#lignes = lignes
@@ -56,22 +60,23 @@ class Frappe {
       const entree = entrees.at(-1)
       if (!entree?.isIntersecting) return
       this.#vue.disconnect()
-      if (entree.boundingClientRect.bottom <= 0) {
-        this.#montrerTout()
-        return
-      }
       this.#minuteur = setTimeout(() => this.#taper(1), ATTENTE)
+      this.#depasse.observe(bulle)
     }, { rootMargin: saisie.marge })
     this.#vue.observe(saisie.element)
   }
 
   arreter(): void {
     this.#vue.disconnect()
+    this.#depasse.disconnect()
     clearTimeout(this.#minuteur)
   }
 
-  /** La saisie est déjà passée au-dessus de l'écran : personne ne verrait la frappe. */
+  /** Personne ne verrait la frappe : tout s'affiche d'un coup. */
   #montrerTout(): void {
+    this.arreter()
+    this.#saisie.finir()
+    this.#saisie.element.classList.remove('h-tape')
     this.#fenetre.classList.add('h-net')
     this.#fenetre.classList.remove('h-attend')
   }
@@ -101,7 +106,7 @@ export function creerHistoire(): Partie {
   const champ = fenetre.querySelector<HTMLElement>('.e-champ')
   if (!champ) throw new Error("Barre de saisie absente de l'écran du Mac.")
   const saisie = matchMedia(ETROIT).matches ? saisieDansLaBulle(bulle) : saisieDansLeChamp(champ)
-  const frappe = animationsReduites() ? null : new Frappe(fenetre, saisie, [...lignes, signature])
+  const frappe = animationsReduites() ? null : new Frappe(fenetre, bulle, saisie, [...lignes, signature])
   const element = creer('section', { classe: 's-partie s-histoire', attributs: { 'aria-labelledby': 'titre-histoire' } },
     creerMac(fenetre).element)
   return { element, detruire: () => frappe?.arreter() }
