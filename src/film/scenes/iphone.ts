@@ -44,7 +44,7 @@ export class SceneIphone implements SceneFilm {
   readonly nom = 'iphone'
   readonly duree = 6.6
   readonly textes: readonly string[] = []
-  readonly #etat = { recule: 0, sol: 1, cote: 0, arrondi: 0, metal: 0, boutons: 0, ecran: 0, allume: 0 }
+  readonly #etat = { recule: 0, sol: 1, cote: 0, arrondi: 0, metal: 0, bord: 0, boutons: 0, ecran: 0, allume: 0 }
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
 
@@ -62,6 +62,8 @@ export class SceneIphone implements SceneFilm {
       .to(e, { arrondi: 1, duration: 0.8, ease: 'power2.inOut' }, debut + 2.9)
       .to(e, { ecran: 1, duration: 0.45, ease: 'none' }, debut + 2.9)
       .to(e, { metal: 1, duration: 0.6, ease: 'none' }, debut + 3)
+      // Quand il est assez près pour qu'on le voie : le trait de lumière glisse et devient le bord de l'iPhone.
+      .to(e, { bord: 1, duration: 1.15, ease: 'sine.inOut' }, debut + 4.05)
       .to(e, { boutons: 1, duration: 0.35, ease: 'power2.out' }, debut + 3.5)
       .to(e, { cote: 0, duration: 1.8, ease: 'sine.inOut' }, debut + 3.6)
       .to(e, { allume: 1, duration: 0.4, ease: 'power1.in' }, debut + 5.35)
@@ -82,7 +84,7 @@ export class SceneIphone implements SceneFilm {
     porte.reglerHauteur(1)
     porte.reglerOuverture(0)
     porte.reglerCameraDedans(false)
-    iphone.poser(e)
+    iphone.poser({ ...e, vitre: e.cote * e.metal })
     loupe.objet.visible = false
   }
 

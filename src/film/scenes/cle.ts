@@ -39,7 +39,7 @@ export class SceneCle implements SceneFilm {
       .to(e, { oui: 1, duration: 1, ease: 'sine.inOut' }, debut + 0.6)
       .to(e, { penche: 0.22, duration: 1, ease: 'sine.inOut' }, debut + 2.9)
       .to(e, { avance: 1, duration: 1.35, ease: 'power2.in' }, debut + 3.2)
-      .to(e, { adieu: 1, duration: 0.5, ease: 'none' }, debut + 4.05)
+      .to(e, { adieu: 1, duration: 0.45, ease: 'none' }, debut + 3.35) // la phrase est partie avant que la clé passe devant
   }
 
   cadrer(cadre: Cadre): void {

@@ -1,0 +1,48 @@
+/*
+ * La place exacte des textes de l'iPhone dans le film, au demi-point près : les navigateurs arrondissent chacun
+ * à leur façon la hauteur d'une ligne, le film non. Valeurs mesurées par atelier/outils/decalages-raccord.mjs.
+ */
+.x-ecran {
+  --y-heure: 0.5px;
+  --y-titre: 0.95px;
+  --y-badge: 0.65px;
+  --y-legende: 0px;
+  --y-moteur: 1.55px;
+  --y-bulle: 0.55px;
+  --y-reponse: 0px;
+  --y-citation: -0.35px;
+  --y-avis: -0.45px;
+  --y-section: -0.45px;
+  --y-source: 0px;
+  --y-domaine: 0.4px;
+}
+
+/* Safari et tous les navigateurs de l'iPhone. */
+@supports (font: -apple-system-body) {
+  .x-ecran {
+    --y-heure: -1.1px;
+    --y-titre: -0.9px;
+    --y-badge: -0.45px;
+    --y-legende: -0.5px;
+    --y-moteur: -0.5px;
+    --y-bulle: -0.55px;
+    --y-reponse: -0.75px;
+    --y-citation: -0.5px;
+    --y-avis: -0.25px;
+    --y-section: -0.4px;
+    --y-source: -0.7px;
+    --y-domaine: -0.35px;
+  }
+}
+
+.x-badge span { translate: 0 var(--y-badge); }
+.x-moteur > .x-legende { translate: 0 var(--y-legende); }
+.x-moteur-bouton span { translate: 0 var(--y-moteur); }
+.x-bulle span { translate: 0 var(--y-bulle); }
+.x-reponse { translate: 0 var(--y-reponse); }
+.x-citation span { translate: 0 var(--y-citation); }
+.x-carte > .x-legende { translate: 0 var(--y-avis); }
+.x-liste-sources > .x-section { translate: 0 var(--y-section); }
+.x-source em, .x-source b { translate: 0 var(--y-source); }
+.x-source .x-legende { translate: 0 var(--y-domaine); }
+.x-source .x-legende em { translate: none; }

@@ -14,11 +14,21 @@ function trace(ctx: Contexte, chemin: string, plein = false): void {
   else ctx.stroke(dessin);
 }
 
-export function dessinerLecteur(ctx: Contexte, { largeur, hauteur }: Taille, { position, duree }: { readonly position: number; readonly duree: number }): void {
-  const [x, y] = [largeur / 2, hauteur / 2 - 6];
-  disque(ctx, x, y, RAYON_BOUTON, 'rgba(0, 0, 0, 0.68)');
-  ctx.fillStyle = BLANC;
-  trace(ctx, `M${x - 8} ${y - 12}L${x + 13} ${y}L${x - 8} ${y + 12}Z`, true);
+export interface Lecture {
+  /** Secondes. */
+  readonly position: number;
+  readonly duree: number;
+  /** Plus de gros bouton au milieu, et « pause » en bas. */
+  readonly enLecture?: boolean;
+}
+
+export function dessinerLecteur(ctx: Contexte, { largeur, hauteur }: Taille, { position, duree, enLecture = false }: Lecture): void {
+  if (!enLecture) {
+    const [x, y] = [largeur / 2, hauteur / 2 - 6];
+    disque(ctx, x, y, RAYON_BOUTON, 'rgba(0, 0, 0, 0.68)');
+    ctx.fillStyle = BLANC;
+    trace(ctx, `M${x - 8} ${y - 12}L${x + 13} ${y}L${x - 8} ${y + 12}Z`, true);
+  }
 
   rectangle(ctx, { x: 0, y: hauteur - HAUTEUR_BARRE, l: largeur, h: HAUTEUR_BARRE }, 'rgba(0, 0, 0, 0.68)');
   const piste = { x: MARGE, y: hauteur - HAUTEUR_BARRE + 8, l: largeur - 2 * MARGE, h: 4 };
@@ -32,7 +42,8 @@ export function dessinerLecteur(ctx: Contexte, { largeur, hauteur }: Taille, { p
   ctx.lineWidth = 1.8;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  trace(ctx, `M${MARGE} ${milieu - 6}L${MARGE + 10} ${milieu}L${MARGE} ${milieu + 6}Z`, true);
+  if (enLecture) trace(ctx, `M${MARGE} ${milieu - 6}h3.5v12h-3.5ZM${MARGE + 6.5} ${milieu - 6}h3.5v12h-3.5Z`, true);
+  else trace(ctx, `M${MARGE} ${milieu - 6}L${MARGE + 10} ${milieu}L${MARGE} ${milieu + 6}Z`, true);
   ecrire(ctx, [], `${minutes(position)} / ${minutes(duree)}`, { fonte: police(12, 500), couleur: BLANC, interligne: 16 }, { x: MARGE + 20, y: milieu - 8, largeurMax: 100 });
   const son = largeur - MARGE - 48;
   trace(ctx, `M${son} ${milieu - 3}h4l5 -4v14l-5 -4h-4Z`, true);

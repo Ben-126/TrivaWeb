@@ -14,9 +14,10 @@ import { icone } from './icones';
 
 export const TAILLE_ECRAN = { largeur: 402, hauteur: 874 } as const;
 /** Zone où défile la conversation dans l'iPhone, entre l'en-tête et la barre de saisie. */
-export const FIL_VISIBLE: Rect = { x: 0, y: 234, l: 402, h: 470 };
+export const FIL_VISIBLE: Rect = { x: 0, y: 246.3, l: 402, h: 470.7 };
 
-const HAUT_DU_FIL = 258;
+const HAUT_DU_FIL = 270.3;
+const HAUTEUR_BULLE = 52.4;
 const FONDU = 24;
 const MARGE_BAS_FIL = 20;
 const CARTE = { x: 20, l: 362, marge: 16 } as const;
@@ -70,7 +71,7 @@ const hauteurSource = (s: Source): number => (s.numero === 1 ? 54 : 38);
 
 function planifier(ctx: Contexte): Plan {
   const largeurQuestion = mesurer(ctx, REPONSE.question, CORPS.fonte) + 32;
-  const bulle = { x: 382 - largeurQuestion, y: HAUT_DU_FIL, l: largeurQuestion, h: 54 };
+  const bulle = { x: 382 - largeurQuestion, y: HAUT_DU_FIL, l: largeurQuestion, h: HAUTEUR_BULLE };
   const yReponse = bulle.y + bulle.h + 16 + CARTE.marge;
   const reponse = mettreEnPageReponse(ctx, TEXTE_X, yReponse, TEXTE_L);
   const yAvertissement = yReponse + reponse.lignes * CORPS.interligne + 12;
@@ -110,7 +111,7 @@ function dessinerSources(ctx: Contexte, journal: TexteDessine[], plan: Plan): vo
 }
 
 function dessinerActions(ctx: Contexte, y: number): void {
-  const gris = 'rgba(235, 235, 245, 0.6)';
+  const gris = '#6d6d6d';
   (['copier', 'partager', 'ecouter'] as const).forEach((nom, i) => {
     icone(ctx, nom, { x: TEXTE_X + 22 + i * 48, y: y + 22 }, 20, gris);
   });
@@ -124,7 +125,7 @@ function dessinerFil(
   options: Required<OptionsEcran>,
 ): Rect {
   verre(ctx, plan.bulle, 20, '#1c2e3d');
-  ecrire(ctx, journal, REPONSE.question, CORPS, { x: plan.bulle.x + 16, y: plan.bulle.y + 16, largeurMax: 322 });
+  ecrire(ctx, journal, REPONSE.question, CORPS, { x: plan.bulle.x + 16, y: plan.bulle.y + (HAUTEUR_BULLE - CORPS.interligne) / 2 + 0.7, largeurMax: 322 });
   const bas = options.mode === 'iphone' ? plan.basCarte : basDe(plan.sources, plan.yActions) + CARTE.marge;
   const haut = plan.yReponse - CARTE.marge;
   const carte = { x: CARTE.x, y: haut, l: CARTE.l, h: bas - haut };

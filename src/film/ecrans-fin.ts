@@ -2,22 +2,23 @@ import { DataTexture, type Texture } from 'three'
 import { ORDRE } from './constantes'
 import { Plaque } from './plaque'
 import { preparerSurface, type Rect } from './surfaces/commun'
-import { creerEcranAccueil, creerEcranVerrouille } from './surfaces/ecransIphone'
+import { creerEcranAccueil, creerEcranVerrouille, ILOT } from './surfaces/ecransIphone'
 import { creerEcranTriva, TAILLE_ECRAN } from './surfaces/ecranTriva'
 import { iconeTriva } from './surfaces/icones'
 import type { Iphone } from './iphone'
 
 const PIXELS_PAR_POINT = 2 // l'iPhone n'est jamais montré plus grand que cela
 const PIXELS_ICONE = 8 // l'icône grandit jusqu'à la largeur de l'écran
-const COTE_ICONE = 62
-const RAYON_ICONE = 14
+export const COTE_ICONE = 62
+export const RAYON_ICONE = 14
 const RAYON_ECRAN = 62
 const NOM_DE_L_APP = { marge: 16, hauteur: 26 } as const // autour et sous l'icône
-const ILOT = { x: 138, y: 14, l: 126, h: 37 } as const // comme dans ecransIphone.ts
+const COINS_DU_VERROU = 12 // il est arrondi dès le premier douzième du geste
 const RETRAIT_INDICATION = 12 // points noirs autour de l'indication, pour qu'elle bouge sans laisser de trace
-/** Parts de l'ouverture : le bloc prend d'abord la forme de l'écran avec son logo, puis l'app apparaît dedans. */
-const LOGO_PART = { debut: 0.6, fin: 0.8 } as const
-const APP_VIENT = { debut: 0.8, fin: 0.98 } as const
+/** Parts de l'ouverture : l'icône grandit et s'éteint, puis l'app s'allume dedans pendant qu'elle finit de grandir. */
+const ICONE_S_ETEINT = { debut: 0.12, fin: 0.44 } as const
+const APP_VIENT = { debut: 0.44, fin: 0.72 } as const
+const CASE_VIDE = { debut: 0.02, fin: 0.12 } as const
 
 const ECRAN: Rect = { x: 0, y: 0, l: TAILLE_ECRAN.largeur, h: TAILLE_ECRAN.hauteur }
 const enParts = ({ x, y, l, h }: Rect): Rect => ({ x: x / ECRAN.l, y: y / ECRAN.h, l: l / ECRAN.l, h: h / ECRAN.h })
@@ -29,7 +30,7 @@ const melangerRects = (a: Rect, b: Rect, part: number): Rect => ({
 })
 
 /** Le logo dans l'icône de l'app : centre de l'anneau et taille, d'après triva-appicon-clair.svg (boîte de 160). */
-const LOGO = { centre: 80 + 0.62 * (66 - 83.5), echelle: 0.62, boite: 160 } as const
+export const LOGO = { centre: 80 + 0.62 * (66 - 83.5), echelle: 0.62, boite: 160 } as const
 
 export interface LogoDansIcone {
   /** Centre de l'anneau, en points de l'écran. */
@@ -39,7 +40,8 @@ export interface LogoDansIcone {
   readonly echelle: number
 }
 
-function blanc(): DataTexture {
+/** Une image d'un seul pixel blanc. */
+export function blanc(): DataTexture {
   const texture = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)
   texture.needsUpdate = true
   return texture
@@ -60,7 +62,7 @@ export class EcransDeFin {
   readonly #accueil = creerEcranAccueil(PIXELS_PAR_POINT, { avecIcone: false })
   readonly #avecIcone = creerEcranAccueil(PIXELS_PAR_POINT)
   readonly #textures: readonly Texture[]
-  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'tuile' | 'case' | 'bloc' | 'icone' | 'app' | 'ilot', Plaque>>
+  readonly #plaques: Readonly<Record<'verrou' | 'cache' | 'indication' | 'case' | 'bloc' | 'icone' | 'app' | 'ilot', Plaque>>
 
   constructor(iphone: Iphone) {
     this.#iphone = iphone
@@ -77,7 +79,7 @@ export class EcransDeFin {
     }
     this.#plaques = {
       verrou: creer(verrou), cache: creer(verrou), indication: creer(verrou),
-      tuile: creer(uni), case: creer(avecIcone), bloc: creer(uni), icone: creer(icone), app: creer(app), ilot: creer(verrou),
+      case: creer(avecIcone), bloc: creer(uni), icone: creer(icone), app: creer(app), ilot: creer(verrou),
     }
     iphone.montrer(this.#verrouille.canvas)
   }
@@ -107,24 +109,22 @@ export class EcransDeFin {
     const zone = this.#verrouille.zones.indication
     const large = { x: zone.x, y: zone.y - RETRAIT_INDICATION, l: zone.l, h: zone.h + RETRAIT_INDICATION }
     const vide = { x: zone.x, y: zone.y - RETRAIT_INDICATION * 3, l: zone.l, h: RETRAIT_INDICATION } // un morceau tout noir
-    verrou.poser({ place: monter(ECRAN), force })
+    verrou.poser({ place: monter(ECRAN), force, rayon: RAYON_ECRAN * Math.min(1, leve * COINS_DU_VERROU) }) // en se levant, il a les coins de l'écran
     cache.poser({ place: monter(large), fenetre: enParts(vide), force: indication > 0 ? force : 0 })
     texte.poser({ place: monter(zone, indication), fenetre: enParts(zone), force: indication > 0 ? force : 0 })
   }
 
-  /** La place de Triva sur l'accueil. tuile : le carré blanc grandit. icone : l'icône et son nom remplacent le logo en 3D. */
-  poserIcone(tuile: number, icone: number): void {
+  /** La place de Triva sur l'accueil : l'icône et son nom prennent la suite du logo en 3D. */
+  poserIcone(icone: number): void {
     const place = this.#accueil.zones.icone
-    const retrait = ((1 - tuile) * place.l) / 2
-    const cote = place.l - 2 * retrait
-    this.#plaques.tuile.poser({ place: { x: place.x + retrait, y: place.y + retrait, l: cote, h: cote }, rayon: RAYON_ICONE * tuile, force: tuile > 0 ? 1 : 0 })
     const { marge, hauteur } = NOM_DE_L_APP
     const zone = { x: place.x - marge, y: place.y, l: place.l + 2 * marge, h: place.h + hauteur }
     this.#plaques.case.poser({ place: zone, fenetre: enParts(zone), force: icone })
   }
 
-  /** Comme sur un iPhone : l'icône s'étire d'un seul bloc jusqu'à remplir l'écran, puis l'app apparaît dedans, avec toute son interface. */
+  /** Comme sur un iPhone : l'icône s'étire d'un seul bloc jusqu'à remplir l'écran, et l'app apparaît dedans, avec toute son interface. */
   poserApp(ouverture: number): void {
+    this.poserIcone(1 - progres(ouverture, CASE_VIDE))
     const { bloc, icone, app } = this.#plaques
     const place = melangerRects(this.#accueil.zones.icone, ECRAN, ouverture)
     const rayon = melanger(RAYON_ICONE, RAYON_ECRAN, ouverture)
@@ -132,8 +132,9 @@ export class EcransDeFin {
     // L'image garde ses proportions : la fenêtre en découvre de plus en plus vers le bas.
     const visible = Math.min(1, (place.h / place.l) * (ECRAN.l / ECRAN.h))
     const carre = { ...place, y: place.y + (place.h - place.l) / 2, h: place.l } // le logo reste au milieu du bloc
-    bloc.poser({ place, rayon, force })
-    icone.poser({ place: carre, rayon: place.h > place.l + 2 * rayon ? 0 : rayon, force: force * (1 - progres(ouverture, LOGO_PART)) })
+    const clarte = 1 - progres(ouverture, ICONE_S_ETEINT)
+    bloc.poser({ place, rayon, force, clarte })
+    icone.poser({ place: carre, rayon: place.h > place.l + 2 * rayon ? 0 : rayon, force: clarte > 0 ? force : 0, clarte })
     app.poser({ place, rayon, force: force * progres(ouverture, APP_VIENT), fenetre: { x: 0, y: 0, l: 1, h: visible } })
   }
 }

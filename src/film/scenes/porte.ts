@@ -14,6 +14,11 @@ import { DISTANCE_LOUPE, QUESTION } from './questions'
 
 export const ECHELLE_CLE = 0.07 // ses dents entrent dans la serrure
 const DISTANCE_DEDANS = 30
+/** Elle lève la tête vers la porte qui monte : vers le haut, et un peu vers elle. */
+const REGARD_PORTE = { haut: -0.55, cote: -0.3 }
+/** Quand les dents sortent, elle tressaille : elle grandit un instant et tourne un peu. */
+const FIERTE = { grossit: 0.09, tourne: 0.2 }
+const DECOLLE = 0.035 // la porte cède d'un doigt, puis son poids suit
 const SEUIL_DEDANS = 1.5 // l'ouverture remplit alors toute l'image : le changement de fond ne se voit pas
 
 /** Oriente la clé vers la porte, dents en bas. Dans le modèle, le manche va vers (1,-1,0) et les dents vers (1,1,0). */
@@ -31,7 +36,7 @@ export class ScenePorte implements SceneFilm {
   readonly textes: readonly string[] = [QUESTION]
   readonly #etat = {
     porte: 0, sol: 0, vol: 0, approche: 0, question: 1, demiTour: 0, dents: 0,
-    presente: 0, insere: 0, tour: 0, ouverture: 0, entree: 0, avance: 0, envol: 0,
+    regard: 0, fierte: 0, presente: 0, insere: 0, tour: 0, ouverture: 0, entree: 0, avance: 0, envol: 0,
   }
   readonly #versSerrure = orientationSerrure()
   readonly #moteur: Moteur
@@ -52,15 +57,19 @@ export class ScenePorte implements SceneFilm {
     timeline
       .to(e, { sol: 1, duration: 0.6, ease: 'none' }, debut)
       .to(e, { porte: 1, duration: 1.7, ease: 'power2.inOut' }, debut + 0.15)
+      .to(e, { regard: 1, duration: 0.7, ease: 'power2.inOut' }, debut + 0.35)
+      .to(e, { regard: 0, duration: 0.8, ease: 'power2.inOut' }, debut + 1.35)
       .to(e, { vol: 1, duration: 3.4, ease: 'sine.inOut' }, debut + 1.1)
       .to(e, { question: 0, duration: 0.5, ease: 'none' }, debut + 3.2)
       .to(e, { approche: 1, duration: 2, ease: 'power2.inOut' }, debut + 2.5)
       .to(e, { demiTour: 1, duration: 0.8, ease: 'power2.inOut' }, debut + 4.25)
       .to(e, { dents: 1, duration: 0.55, ease: 'power2.out' }, debut + 4.7)
+      .to(e, { fierte: 1, duration: 0.5, ease: 'power1.out' }, debut + 4.88)
       .to(e, { presente: 1, duration: 0.7, ease: 'power2.inOut' }, debut + 5.4)
       .to(e, { insere: 1, duration: 0.4, ease: 'power2.in' }, debut + 6.1)
       .to(e, { tour: 1, duration: 0.5, ease: 'power2.inOut' }, debut + 6.55)
-      .to(e, { ouverture: 1, duration: 1.7, ease: 'power2.inOut' }, debut + 7.25)
+      .to(e, { ouverture: DECOLLE, duration: 0.25, ease: 'power3.out' }, debut + 7)
+      .to(e, { ouverture: 1, duration: 1.75, ease: 'power2.inOut' }, debut + 7.25)
       .to(e, { entree: 1, duration: 1.1, ease: 'power2.inOut' }, debut + 7)
       .to(e, { avance: 1, duration: 1.6, ease: 'power2.inOut' }, debut + 8.2)
       .to(e, { envol: 1, duration: 1.2, ease: 'power2.inOut' }, debut + 8.1)
@@ -114,7 +123,11 @@ export class ScenePorte implements SceneFilm {
     pose = melangerPoses(pose, poseEcran(camera, cadre.hauteur, disposition.loupeDedans, DISTANCE_DEDANS), e.envol)
     loupe.poser(pose)
     // Elle pivote sur elle-même avant de montrer ses dents.
-    loupe.objet.rotateY(e.demiTour * Math.PI * 2)
+    loupe.objet.rotateY(e.demiTour * Math.PI * 2 + REGARD_PORTE.cote * e.regard)
+    loupe.objet.rotateX(REGARD_PORTE.haut * e.regard)
+    const fierte = Math.sin(Math.PI * e.fierte)
+    loupe.objet.rotateZ((cadre.portrait ? -FIERTE.tourne : FIERTE.tourne) * fierte) // au téléphone, vers le bas : les dents restent dans l'image
+    loupe.objet.scale.multiplyScalar(1 + FIERTE.grossit * fierte)
     loupe.reglerDents(e.dents)
     loupe.reglerNuit(e.envol)
     loupe.reglerVie(Math.max(1 - e.presente, e.envol))

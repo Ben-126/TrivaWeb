@@ -47,7 +47,10 @@ export const MEDIAS_TEXTE = {
     domaine: 'trivaweb.vercel.app',
     description: "Schéma\u00a0: la lumière du Soleil traverse l'air. Le rouge passe presque tout droit, le bleu rebondit dans tous les sens et nous arrive de partout.",
   },
-  video: { titre: 'Why Is the Sky Blue?', domaine: 'spaceplace.nasa.gov', adresse: 'https://spaceplace.nasa.gov/blue-sky/en/' },
+  video: {
+    titre: 'Why Is the Sky Blue?', domaine: 'spaceplace.nasa.gov', adresse: 'https://spaceplace.nasa.gov/blue-sky/en/',
+    duree: '2:48', dureeISO: 'PT2M48S', // la vidéo entière
+  },
 } as const
 
 export const BOUTONS = {

@@ -1,3 +1,4 @@
+import { MathUtils } from 'three'
 import type { Acteurs } from '../acteurs'
 import { appliquerVue, melangerVues } from '../cadrages'
 import { COULEURS } from '../constantes'
@@ -8,6 +9,8 @@ import type { Moteur } from '../moteur'
 import type { SceneFilm } from '../types'
 import type { EtatVerrou } from '../verrou/verrou'
 import { vueFinale } from '../vues-fin'
+
+const ACCUEIL_ASSOMBRI = 0.3 // derrière l'app qui s'ouvre
 
 /** Scène 10 : l'app s'ouvre depuis son icône, avec toute son interface et la même réponse à la même place. */
 export class SceneApp implements SceneFilm {
@@ -53,9 +56,8 @@ export class SceneApp implements SceneFilm {
     porte.reglerHauteur(1)
     porte.reglerOuverture(0)
     porte.reglerCameraDedans(false)
-    iphone.poser(IPHONE_COMPLET)
+    iphone.poser({ ...IPHONE_COMPLET, allume: MathUtils.lerp(1, ACCUEIL_ASSOMBRI, e.ouvre) })
     this.#ecrans.poserVerrou(1, 0)
-    this.#ecrans.poserIcone(1, 1)
     this.#ecrans.poserApp(e.ouvre)
     loupe.objet.visible = false
   }

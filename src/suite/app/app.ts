@@ -1,7 +1,11 @@
 import './app.css'
 import './telephone.css'
+import './barres.css'
 import './vues.css'
+import './modes.css'
+import './calage.css'
 import './feuille.css'
+import './appui.css'
 import { animationsReduites, creer, type Partie } from '../dom'
 import { ecouterDefilement, raccourcir } from '../remontee'
 import { arriveeDe, avancementDe, etapeA, lectureDesSources, placerTelephone } from './parcours'
@@ -143,13 +147,17 @@ class App implements Partie {
     const cote = (this.#scene.clientWidth - telephone.offsetWidth) / 2
     const large = cote >= LARGEUR_COTE
     this.element.classList.toggle('x-large', large)
-    const points = telephone.offsetHeight / HAUTEUR_IPHONE // pixels par point d'iPhone
+    // Valeurs exactes : arrondies au pixel, elles décaleraient l'écran par rapport au film.
+    const { height, translate } = getComputedStyle(telephone)
+    const hauteur = Number.parseFloat(height)
+    const haut = Number.parseFloat(translate.split(' ')[1] ?? '0')
+    const points = hauteur / HAUTEUR_IPHONE // pixels par point d'iPhone
     const zone = this.#zone.clientHeight
     const phrases = this.#zone.querySelectorAll<HTMLElement>('.x-phrase')
-    const boutons = [...this.#mots.values()].map(({ bouton }) => bouton.offsetTop)
+    const boutons = [...this.#mots.values()].map(({ bouton }) => bouton.offsetTop).filter((haut) => haut > zone / 2) // ceux du bas
     const { echelle, decalage } = large || this.#bas.matches
       ? { echelle: 1, decalage: 0 }
-      : placerTelephone({ haut: telephone.offsetTop, hauteur: telephone.offsetHeight }, {
+      : placerTelephone({ haut, hauteur }, {
           hauteur: zone,
           dessus: Math.max(...[...phrases].map((e) => e.offsetTop + e.offsetHeight)) + AIR,
           dessous: zone - Math.min(...boutons) + AIR,
@@ -194,7 +202,9 @@ class App implements Partie {
     this.#heure = heure
     const { top } = this.element.getBoundingClientRect()
     const avance = this.#avance.offsetHeight
-    this.#arriver(arriveeDe(-top, avance), 1 - Math.exp(-secondes / LISSAGE_ARRIVEE))
+    // Derrière le film, l'iPhone ne bouge pas encore : il part de la même place que lui (raccord.ts).
+    const cachee = this.element.closest('.apres-film:not(.devant)') !== null
+    this.#arriver(cachee ? 0 : arriveeDe(-top, avance), 1 - Math.exp(-secondes / LISSAGE_ARRIVEE))
     const arrive = this.element.classList.contains('x-arrive')
     if (!arrive || this.#retire === 1) {
       this.#montrerApres(arrive, secondes)

@@ -3,13 +3,16 @@ import { APP } from '../textes'
 import { Feuille } from './feuille'
 import { creerTemoins, creerTrace } from './icones'
 import { BOUTONS, DECOUVRIR, MODES, NOM_ECRAN, type Ecran, type Mode } from './textes'
-import { creerTouche, vueConversation, vueDecouvrir, vueHors, vueModes, type Gestes, type Vue, type VueConversation, type VueModes } from './vues'
+import { creerTouche } from './touche'
+import { vueConversation, vueDecouvrir, vueHors, vueModes, type Gestes, type Vue, type VueConversation, type VueModes } from './vues'
 
 const HEURE = '09:41'
 const FONDU = 350 // millisecondes, comme dans telephone.css
+const ECHANGE = { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' } as const
+const RELECTURE = 160 // millisecondes : on voit la coche passer avant que le choix se referme
 const MARGE_FIL = 24 // points au-dessus des images, comme en haut de la conversation
 /** Milieu de chaque onglet, en points, relevé sur l'app. */
-const MILIEUX = [68, 134, 204, 272, 331] as const
+const MILIEUX = [69.6, 136.3, 208.3, 276.8, 336.4] as const
 
 /** L'iPhone de la partie A : le même que dans le film, mais en HTML, pour être touché et lu. */
 export class Telephone {
@@ -24,6 +27,7 @@ export class Telephone {
   readonly #saisie: HTMLElement
   readonly #boutonMode: HTMLButtonElement
   readonly #onglets: readonly HTMLButtonElement[]
+  #fermeture: ReturnType<typeof setTimeout> | undefined
 
   /** choisir : le visiteur a touché de quoi changer d'écran. */
   constructor(choisir: (ecran: Ecran) => void) {
@@ -31,13 +35,16 @@ export class Telephone {
       montrerImages: () => choisir('images'),
       ouvrirSource: (numero) => this.#feuille.montrerSource(numero),
       agrandirSchema: () => this.#feuille.montrerSchema(),
-      choisirMode: (mode) => this.#regler(mode),
+      choisirMode: (mode) => {
+        this.#regler(mode)
+        this.#fermeture = setTimeout(() => this.#presenterChoix(false), RELECTURE)
+      },
     }
     this.#conversation = vueConversation(gestes)
     this.#modes = vueModes(gestes)
     const { element: conversation } = this.#conversation
     this.#vues = { sources: conversation, images: conversation, modes: this.#modes.element, hors: this.#hors.element, decouvrir: vueDecouvrir() }
-    this.#boutonMode = creerTouche('x-rond-saisie', () => choisir('modes'))
+    this.#boutonMode = creerTouche('x-rond-saisie', () => this.#toucherMode(choisir))
     this.#saisie = creer('div', { classe: 'x-saisie' },
       creer('span', { classe: 'x-rond-saisie x-decor' }, creer('span', {}, creerIcone('trombone', '#fff'))), this.#boutonMode,
       creer('span', { classe: 'x-champ', texte: APP.invite }),
@@ -53,11 +60,18 @@ export class Telephone {
       vues, haut, this.#saisie, onglets, this.#feuille.element)
     this.element = creer('div', { classe: 'x-telephone' }, this.#ecran)
     this.#regler('approfondie')
+    this.#presenterChoix(false)
+    this.#ecran.addEventListener('click', ({ target }) => {
+      // À côté du choix : il se referme, comme dans l'app.
+      if (target instanceof Element && !target.closest('.x-choix, .x-rond-saisie')) this.#presenterChoix(false)
+    })
+    this.#ecran.addEventListener('keydown', ({ key }) => { if (key === 'Escape') this.#presenterChoix(false) })
   }
 
   montrer(ecran: Ecran): void {
     this.#feuille.fermer()
     this.#ecran.dataset.ecran = ecran
+    this.#presenterChoix(ecran === 'modes')
     // Sur les autres écrans, la conversation s'efface telle qu'elle était.
     if (this.#vues[ecran] === this.#conversation.element) this.#conversation.element.dataset.suite = ecran === 'images' ? 'medias' : 'boutons'
     for (const vue of new Set(Object.values(this.#vues))) {
@@ -118,9 +132,30 @@ export class Telephone {
     return (nombre * this.#ecran.clientWidth) / 402
   }
 
+  /** Au clavier, on entre dans le choix ; en le quittant, on revient sur son bouton. */
+  #toucherMode(choisir: (ecran: Ecran) => void): void {
+    if (this.#ecran.dataset.ecran === 'modes') this.#presenterChoix(!this.#ecran.hasAttribute('data-choix'))
+    else choisir('modes')
+    if (this.#ecran.hasAttribute('data-choix') && this.#boutonMode.matches(':focus-visible')) {
+      this.#modes.choix.querySelector<HTMLElement>('[aria-pressed=true]')?.focus({ preventScroll: true })
+    }
+  }
+
+  #presenterChoix(ouvert: boolean): void {
+    clearTimeout(this.#fermeture)
+    const { choix } = this.#modes
+    if (!ouvert && choix.contains(document.activeElement)) this.#boutonMode.focus({ preventScroll: true })
+    this.#ecran.toggleAttribute('data-choix', ouvert)
+    choix.inert = !ouvert
+    this.#boutonMode.setAttribute('aria-expanded', String(ouvert))
+  }
+
   #regler(mode: Mode): void {
     this.#modes.cocher(mode)
-    this.#boutonMode.replaceChildren(creer('span', {}, creerTrace(mode)))
+    // Le mode du film a l'icône du film, au trait près.
+    const icone = mode === 'approfondie' ? creerIcone('loupeTexte', '#fff') : creerTrace(mode)
+    this.#boutonMode.replaceChildren(creer('span', {}, icone))
+    if (this.element?.isConnected && !animationsReduites()) icone.animate({ opacity: [0, 1], scale: [0.7, 1] }, ECHANGE)
     const nom = MODES.find(({ id }) => id === mode)?.nom ?? ''
     this.#boutonMode.setAttribute('aria-label', `${BOUTONS.mode}\u00a0: ${nom}`)
   }
@@ -129,7 +164,7 @@ export class Telephone {
     return APP.onglets.map(({ nom, icone }, i) => {
       const plein = icone === 'etoile' || icone === 'engrenage'
       const onglet = creerTouche('x-onglet', () => choisir(i === 0 ? 'sources' : 'decouvrir'),
-        creerIcone(icone, '#fff', 'x-eteint', plein), creerIcone(icone, '#0a84ff', 'x-allume'), nom)
+        creerIcone(icone, '#f9f9f9', 'x-eteint', plein), creerIcone(icone, '#0a84ff', 'x-allume'), nom)
       onglet.style.setProperty('--milieu', String(MILIEUX[i]))
       // Seuls Recherche et Découvrir ont un écran préparé.
       onglet.disabled = i > 1

@@ -6,12 +6,12 @@ import { creerBleu } from './matiere-cle'
 import { graverTranche } from './matiere-verre'
 import { chargerModele, trouverPiece } from './modeles'
 import type { Pose } from './poses'
+import { VerreDeLecture, type PriseDeLecture } from './verre-lecture'
 
 const CHEMIN = '/modeles/cle.glb'
 const EPAISSEUR_VERRE = 0.03 // en mètres, comme le modèle
 const ECLAT_VERRE = 0.4
-/** Indice et décalage du verre : au repos il déforme à peine ; pour examiner, il grossit et reste plus net. */
-const VERRE = { indiceRepos: 1.5, indiceExamen: 1.12, decalageRepos: EPAISSEUR_VERRE / 3, decalageExamen: 0.085 } as const
+const INDICE_VERRE = 1.5 // il déforme à peine
 const OPACITE_VERRE_SIMPLE = 0.12
 const ANGLE_DENTS = Math.PI / 4
 /** Point du manche d'où sort chaque dent, en mètres (voir modeles/cle.sculta). */
@@ -37,6 +37,7 @@ export class Loupe {
   readonly #dents: readonly Mesh[]
   readonly #verre: Mesh<BufferGeometry, Material>
   readonly #vraiVerre: MeshPhysicalMaterial
+  readonly #lecture: VerreDeLecture
   readonly #verreSimple = new MeshPhysicalMaterial({ transparent: true, opacity: OPACITE_VERRE_SIMPLE, roughness: 0.03 })
   /** Longueur des deux dents, lue par la matière bleue pour adoucir leurs jonctions. */
   readonly #longueurs = { value: new Vector2() }
@@ -52,11 +53,12 @@ export class Loupe {
     if (!(this.#verre.material instanceof MeshPhysicalMaterial)) throw new Error('Verre inattendu dans le modèle')
     this.#vraiVerre = this.#verre.material
     this.#vraiVerre.thickness = EPAISSEUR_VERRE
+    this.#vraiVerre.ior = INDICE_VERRE
     this.#vraiVerre.roughness = 0 // parfaitement poli : les mots vus à travers restent nets
     this.#vraiVerre.specularIntensity = ECLAT_VERRE
     this.#vraiVerre.depthWrite = false // l'anneau se dessine ensuite par-dessus, net, sans être coupé par le verre
-    graverTranche(this.#vraiVerre, true)
-    graverTranche(this.#verreSimple, false)
+    graverTranche(this.#vraiVerre, 'entier')
+    graverTranche(this.#verreSimple, 'simple')
     for (const nom of ['anneau', 'manche']) trouverPiece(modele, nom).material = this.#corps
     // Le reflet du dos ne doit pas se voir à travers le verre : chacun ne paraît que de son côté.
     this.#reflet.onBeforeCompile = (programme) => {
@@ -85,6 +87,9 @@ if ((inverse(modelMatrix) * vec4(cameraPosition, 1.0)).z < 0.0) gl_Position = ve
       piece.renderOrder = ORDRE.loupe
       piece.frustumCulled = false
     })
+    this.#verre.updateMatrix()
+    this.#lecture = new VerreDeLecture(this.#verre, this.#vraiVerre, EPAISSEUR_VERRE)
+    this.#verre.parent?.add(this.#lecture.maille)
     this.#vivant.add(modele)
     this.objet.add(this.#vivant)
     this.reglerDents(0)
@@ -130,11 +135,21 @@ if ((inverse(modelMatrix) * vec4(cameraPosition, 1.0)).z < 0.0) gl_Position = ve
     this.#verre.material = vrai ? this.#vraiVerre : this.#verreSimple
   }
 
-  /** 0 : le verre de tous les jours. 1 : il grossit nettement ce qu'elle examine. Remis à 0 avant chaque image. */
-  reglerGrossissement(part: number): void {
-    const indice = MathUtils.lerp(VERRE.indiceRepos, VERRE.indiceExamen, part)
-    this.#vraiVerre.ior = indice
-    this.#vraiVerre.thickness = MathUtils.lerp(VERRE.decalageRepos, VERRE.decalageExamen, part) / (1 - 1 / indice)
+  /** À appeler une fois, avant le film. */
+  preparerLecture({ rendu }: PriseDeLecture): void {
+    this.#lecture.preparer(rendu)
+  }
+
+  /**
+   * 0 : le verre de tous les jours. 1 : il grossit nettement ce qu'elle examine. Remis à 0 avant chaque image.
+   * « prise » : photographie elle-même le petit carré derrière elle, plus net et bien moins cher que l'image entière ;
+   * à appeler une fois tout le reste en place. Sans elle, c'est Three qui relit toute l'image.
+   */
+  reglerGrossissement(part: number, prise?: PriseDeLecture): void {
+    const examine = prise !== undefined && this.#verre.material === this.#vraiVerre
+    this.#lecture.maille.visible = examine
+    this.#verre.visible = !examine
+    if (examine) this.#lecture.photographier(this.objet, prise, part)
   }
 
   /** Force des reflets de la pièce sur le verre. Remise à 1 avant chaque image. */

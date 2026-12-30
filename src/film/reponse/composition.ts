@@ -2,7 +2,7 @@ import { BONNES_PAGES } from '../contenu'
 import { finDuTri, GRAISSE_PHRASE, TAILLE_PHRASE } from '../raccords'
 import { couper, mesurer, police, type Contexte, type Graisse } from '../surfaces/commun'
 import { creerEcranTriva } from '../surfaces/ecranTriva'
-import { CITATION, CORPS, mettreEnPageReponse } from '../surfaces/ecranTrivaTexte'
+import { CITATION, CORPS, DESCENTE_CITATION, mettreEnPageReponse } from '../surfaces/ecranTrivaTexte'
 import type { Cadre } from '../types'
 import { MM_PAR_POINT, OUVERTURE, pixelDePres, pointDeLEcran } from '../vues-porte'
 
@@ -122,7 +122,7 @@ export function placerDansLEcran(ctx: Contexte): { jetons: Jeton[]; places: Plac
       texte, phrase, debut, sorte: estCitation ? 'citation' : texte === '.' ? 'point' : 'mot',
     })),
     places: fragments.map((f) => ({
-      ...pointDeLEcran(origine.x + f.x, origine.y + (f.ligne + 0.5) * CORPS.interligne),
+      ...pointDeLEcran(origine.x + f.x, origine.y + (f.ligne + 0.5) * CORPS.interligne + (f.citation ? DESCENTE_CITATION : 0)),
       taille: (f.citation ? citation : corps) * MM_PAR_POINT,
       ligne: f.ligne,
     })),

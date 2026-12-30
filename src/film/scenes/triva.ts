@@ -5,9 +5,10 @@ import type { Acteurs } from '../acteurs'
 import { appliquerVue, type PriseDeVue } from '../cadrages'
 import { COULEURS, ORDRE } from '../constantes'
 import { PHRASES_DU_FILM } from '../contenu'
-import type { EcransDeFin } from '../ecrans-fin'
+import { blanc, LOGO, RAYON_ICONE, COTE_ICONE, type EcransDeFin } from '../ecrans-fin'
 import { IPHONE_COMPLET, placeIphone } from '../iphone'
 import type { Moteur } from '../moteur'
+import { Plaque } from '../plaque'
 import { poseEcran, type PlaceEcran } from '../poses'
 import { DISTANCE_LOUPE_DEDANS } from '../raccords'
 import { TAILLE_ECRAN } from '../surfaces/ecranTriva'
@@ -20,6 +21,7 @@ import { SORTIE } from './cle'
 
 const DEBUT = 0.45 // unités : le film s'arrête un peu après le début de la scène
 const ORDRE_VOILE = ORDRE.question - 2 // devant l'iPhone, derrière les mots et la clé
+const ORDRE_TUILE = ORDRE.question - 1 // devant le voile, derrière la clé
 const RECUL = 0.12 // l'iPhone s'éloigne un peu en s'effaçant
 const PENOMBRE = 0.35 // l'accueil, derrière l'écran verrouillé
 const TAILLE_ETALON = 100
@@ -31,7 +33,9 @@ const DEMI_TOUR = 1.15 // radians : elle revient de profil et se tourne vers nou
 const PENCHE = 0.55
 const COURBE = 2.4 // elle monte surtout au début, puis glisse à sa place
 /** Vers l'icône : elle s'élève d'abord, puis redescend en taille au dernier moment. Une seule courbe. */
-const ENVOL = { monte: 0.7, rapetisse: 1.6 } as const
+const ENVOL = { avance: 0.75, monte: 0.7, rapetisse: 1.6 } as const
+/** Le fond de l'icône se forme autour de la clé quand elle passe au-dessus de l'iPhone (parts du trajet). */
+const TUILE = { debut: 0.42, fin: 0.86 } as const
 /** L'indication respire : un petit mouvement vers le haut, puis une pause. */
 const INDICATION = { points: 9, periode: 2.2, mouvement: 1.3, depart: 0.8 } as const
 
@@ -49,7 +53,7 @@ export class SceneTriva implements SceneFilm {
   /** Moment, dans la scène, où tout est écrit et rien ne bouge. */
   readonly repos = 3
   readonly textes: readonly string[] = [PHRASES_DU_FILM.deverrouiller, PHRASES_DU_FILM.nom, PHRASES_DU_FILM.revelation]
-  readonly #etat = { arrive: 0, voile: 0, nom: 0, phrase: 0, adieu: 0, pose: 0, tuile: 0, icone: 0 }
+  readonly #etat = { arrive: 0, voile: 0, nom: 0, phrase: 0, adieu: 0, pose: 0, icone: 0 }
   readonly #nom = new TexteEcran()
   readonly #phrase = new TexteEcran()
   // Rangé avec les objets opaques, comme les textes : tout passe dans l'ordre, et se voit dans le verre.
@@ -57,6 +61,8 @@ export class SceneTriva implements SceneFilm {
     color: COULEURS.fond, depthTest: false, depthWrite: false, blending: CustomBlending,
     blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
   }))
+  /** Le fond blanc de l'icône : la clé l'emporte avec elle depuis la page blanche. */
+  readonly #tuile = new Plaque(blanc(), ORDRE_TUILE)
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
   readonly #ecrans: EcransDeFin
@@ -70,7 +76,7 @@ export class SceneTriva implements SceneFilm {
     this.#verrou = verrou
     this.#voile.renderOrder = ORDRE_VOILE
     this.#voile.frustumCulled = false
-    moteur.ecran.add(this.#voile, this.#nom.objet, this.#phrase.objet)
+    moteur.ecran.add(this.#voile, this.#tuile.objet, this.#nom.objet, this.#phrase.objet)
   }
 
   animer(timeline: gsap.core.Timeline, debut: number): void {
@@ -84,7 +90,6 @@ export class SceneTriva implements SceneFilm {
       .to(e, { adieu: 1, duration: 0.45, ease: 'none' }, debut + 5.6)
       .to(e, { voile: 0, duration: 1.1, ease: 'sine.inOut' }, debut + 6)
       .to(e, { pose: 1, duration: 1.75, ease: 'sine.inOut' }, debut + 6.05)
-      .to(e, { tuile: 1, duration: 0.6, ease: 'power2.out' }, debut + 7.05)
       .to(e, { icone: 1, duration: 0.25, ease: 'none' }, debut + 7.85)
   }
 
@@ -114,7 +119,7 @@ export class SceneTriva implements SceneFilm {
     porte.reglerCameraDedans(false)
     iphone.poser({ ...IPHONE_COMPLET, allume: MathUtils.lerp(PENOMBRE, 1, verrou.part) })
     this.#ecrans.poserVerrou(verrou.part, this.#respirer(verrou.attente))
-    this.#ecrans.poserIcone(e.tuile, e.icone)
+    this.#ecrans.poserIcone(e.icone)
     this.#voile.visible = e.voile > 0
     this.#voile.material.opacity = e.voile
     this.#ecrire()
@@ -124,6 +129,7 @@ export class SceneTriva implements SceneFilm {
   afficher(visible: boolean): void {
     for (const objet of [this.#voile, this.#nom.objet, this.#phrase.objet]) objet.visible = visible
     if (visible) return
+    this.#tuile.cacher()
     this.#ecrans.ranger(this.#verrou().ouvert)
     this.#acteurs.loupe.objet.visible = true
   }
@@ -156,6 +162,16 @@ export class SceneTriva implements SceneFilm {
     return { x: ecran.x + x * pixels - cadre.largeur / 2, y: cadre.hauteur / 2 - ecran.y - y * pixels, echelle: echelle * pixels }
   }
 
+  /** L'icône entière autour du logo, à son échelle : elle arrive en même temps que lui, juste à sa place. */
+  #poserTuile({ x, y, echelle }: PlaceEcran, force: number): void {
+    const unite = echelle / LOGO.echelle
+    const cote = LOGO.boite * unite
+    const decalage = (LOGO.boite / 2 - LOGO.centre) * unite
+    this.#tuile.poserALImage({
+      place: { x: x + decalage, y: y - decalage, l: cote, h: cote }, rayon: (cote * RAYON_ICONE) / COTE_ICONE, force,
+    })
+  }
+
   #poserLoupe(cadre: Cadre): void {
     if (!this.#places) return
     const { camera } = this.#moteur
@@ -173,11 +189,12 @@ export class SceneTriva implements SceneFilm {
       echelle: logo.echelle * proche,
     }
     const place = {
-      x: MathUtils.lerp(entree.x, dansLIcone.x, pose),
+      x: MathUtils.lerp(entree.x, dansLIcone.x, pose ** ENVOL.avance),
       y: MathUtils.lerp(entree.y, dansLIcone.y, pose ** ENVOL.monte),
       echelle: entree.echelle * (dansLIcone.echelle / entree.echelle) ** (pose ** ENVOL.rapetisse),
     }
     loupe.poser(poseEcran(camera, cadre.hauteur, place, distance))
+    this.#poserTuile(place, icone < 1 ? MathUtils.smoothstep(pose, TUILE.debut, TUILE.fin) : 0)
     loupe.objet.rotateZ(PENCHE * loin)
     loupe.objet.rotateY(-DEMI_TOUR * loin)
     loupe.reglerDents(1)

@@ -25,7 +25,7 @@ const PREMIER_RANG_LARGE: readonly Choix[] = [
   ['site-3-0', 0.76, -0.68, 1.05, 0.07], ['site-4-0', -0.27, 0.95, 1.2, -0.05], ['site-8-0', 0.34, -0.98, 1.15, -0.09],
   ['video', -0.16, -0.8, 1.15, 0.06], ['schema', 0.05, 0.82, 1.35, -0.07], ['popup-1', 0.5, -0.36, 1.2, 0.05],
   ['site-6-1', 1.04, -0.28, 1.1, 0.1], ['site-5-0', -1.06, 0.2, 1.1, -0.08], ['popup-3', -0.47, -0.32, 1.15, -0.1],
-  ['pub-2', 1.0, 0.34, 1.05, 0.05],
+  ['pub-2', 1.0, 0.34, 1.05, 0.05], ['popup-4', -0.12, 0.46, 1.25, 0.05],
 ]
 const PREMIER_RANG_HAUT: readonly Choix[] = [
   ['site-0-0', -0.46, 0.72, 1, 0.08], ['site-1-2', 0.72, 0.9, 1.1, -0.07], ['pub-1', 0.5, 0.36, 1, 0.1],
@@ -33,7 +33,7 @@ const PREMIER_RANG_HAUT: readonly Choix[] = [
   ['site-3-0', 0.66, -0.76, 1.05, 0.08], ['site-4-0', 0.12, 1.02, 1.15, 0.05], ['site-8-0', -0.9, -0.52, 1.15, 0.07],
   ['video', 0.2, -1, 1.05, -0.08], ['schema', 0.1, 0.56, 1.3, -0.05], ['popup-1', -0.52, -0.35, 1.05, 0.08],
   ['site-6-1', 1.36, -0.08, 1.15, -0.04], ['site-5-0', -1.4, 0.04, 1.2, 0.05], ['popup-3', 0.1, -0.56, 1.2, 0.06],
-  ['pub-2', 0.98, 0.56, 1.1, 0.08],
+  ['pub-2', 0.98, 0.56, 1.1, 0.08], ['popup-4', -0.1, 0.3, 1.15, -0.05],
 ]
 
 const ANGLE_D_OR = Math.PI * (3 - Math.sqrt(5))
@@ -41,7 +41,7 @@ const ANGLE_D_OR = Math.PI * (3 - Math.sqrt(5))
 const BANDE_DU_MOT = { demi: 0.12, centre: 0.035 }
 const SUR_LE_COTE = 1.2 // ces pages-là ne montrent qu'un bord, à côté du mot
 const MARGE_AVANCEE = 1.12 // les pages grandissent encore un peu quand on avance
-const FOND = { pres: 1.35, loin: 3.1, rayonPres: 0.98, rayonLoin: 0.66 }
+const FOND = { pres: 1.3, loin: 2.5, rayonPres: 0.98, rayonLoin: 0.64 }
 
 /** Un nombre entre -1 et 1, toujours le même pour le même rang. */
 export function varier(rang: number, graine: number): number {
@@ -104,7 +104,7 @@ const AVANCEE = 0.13
 const RECUL = 0.45
 const LUMIERE = { fond: 0.17, loin: 0.5, recul: 0.3 }
 const FLOTTEMENT = 5
-const TAILLE = { large: 0.00104, haut: 0.00152, hautMax: 0.00085 } // pixels par point, en part de la hauteur ou de la largeur
+const TAILLE = { large: 0.00112, haut: 0.00152, hautMax: 0.00085 } // pixels par point, en part de la hauteur ou de la largeur
 const TOURNE_VERS_LE_CENTRE = { x: 0.2, y: 0.3 }
 
 /** Taille des pages de profondeur 1, en pixels CSS par point. */

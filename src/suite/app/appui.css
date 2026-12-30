@@ -1,0 +1,55 @@
+/* Ce que l'écran répond au doigt : immédiat à l'appui, doux quand on lâche. */
+.x-ecran {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Le verre s'éclaire et vient un peu vers le doigt. */
+.x-pilule.x-touche::before,
+.x-rond-saisie > span {
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.35s;
+}
+
+.x-pilule.x-touche:active::before,
+.x-rond-saisie.x-touche:active > span {
+  background-color: #3a3a3a;
+  scale: 1.05;
+  transition-duration: 0.08s;
+}
+
+/* Le reste s'estompe, comme un bouton sans fond. */
+.x-source,
+.x-video,
+.x-tuile,
+.x-mode,
+.x-citation {
+  transition: opacity 0.3s;
+}
+
+:is(.x-source, .x-video, .x-tuile, .x-mode, .x-citation):active {
+  opacity: 0.5;
+  transition-duration: 0s;
+}
+
+.x-onglet:not(:disabled):active .s-icone {
+  scale: 0.92;
+}
+
+.x-mot {
+  scale: 1;
+}
+
+.x-mot:active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-ecran :active,
+  .x-ecran :active > span,
+  .x-ecran :active::before,
+  .x-ecran :active .s-icone,
+  .x-mot:active {
+    scale: 1;
+  }
+}

@@ -13,6 +13,7 @@ import { chargerImage, MEDIAS, type Media } from '../surfaces/medias'
 import { composerBazar, creerPage, tailleDe, type Descripteur } from '../surfaces/pages'
 import { chargerPhotos } from '../surfaces/photos'
 import type { Cadre } from '../types'
+import { VideoDuBazar, videoPermise } from './video'
 
 /** Où et comment se tient une surface, vue depuis la fin de l'entrée : pixels CSS depuis le centre, y vers le haut. */
 export interface PlaceSurface {
@@ -148,6 +149,16 @@ async function illustrer(rendu: WebGLRenderer, pages: readonly PageAIllustrer[])
   }
 }
 
+/** La vidéo se charge en dernier, après les photos, et remplace son image fixe sans que rien d'autre change. */
+function animerVideo({ objet, taille }: Surface): void {
+  const { map } = objet.material
+  if (!map || !videoPermise()) return
+  const dessin = (map.image as HTMLCanvasElement).getContext('2d')
+  if (!dessin) return
+  const video = new VideoDuBazar(map, dessin, taille)
+  objet.onBeforeRender = () => { video.montrer() }
+}
+
 /** Toutes les surfaces du bazar, partagées par « Chercher. » et « Trier. ». */
 export class Bazar {
   readonly objet = new Group()
@@ -195,7 +206,9 @@ export class Bazar {
     }
     const rang = new Map(foule.map(({ id }, i) => [id, i]))
     attentes.sort((a, b) => (rang.get(a.surface.id) ?? 0) - (rang.get(b.surface.id) ?? 0))
-    return new Bazar(foule, cookies, vedettes.size, illustrer(rendu, attentes))
+    const illustre = illustrer(rendu, attentes)
+    void illustre.then(() => { animerVideo(medias[1]) })
+    return new Bazar(foule, cookies, vedettes.size, illustre)
   }
 
   /** Pages montrées : les premières de la foule. */

@@ -1,8 +1,9 @@
 import { AdditiveBlending, MathUtils } from 'three'
 import type { Acteurs } from '../acteurs'
 import { disposerFoule, melangerPlaces, placeDansLaFoule, varier, type PlaceDansLaFoule } from '../bazar/foule'
+import { eteindre, tomber } from '../bazar/chute'
 import { bondir, gesticuler } from '../bazar/gestes'
-import { BONNES, creerEtat, DUREE_TRI, ecrirePartition, rangDePassage, suitUneImage, type EtatPage, type EtatTri } from '../bazar/partition'
+import { BONNES, creerEtat, DUREE_TRI, ecrirePartition, coteDeChute, rangDePassage, type EtatPage, type EtatTri } from '../bazar/partition'
 import { PhraseEnMots } from '../bazar/phrase'
 import { ID_VIDEO, poseDansLeNoir, type PlaceSurface, type Surface } from '../bazar/surfaces'
 import { appliquerVue, vueEntree } from '../cadrages'
@@ -16,10 +17,14 @@ import type { Cadre, SceneFilm } from '../types'
 import { loupeSousLeMot, placeDeChercher } from './chercher'
 
 const DIAMETRE_LOUPE = 108
-const DISTANCE = { examen: 44, devantImage: 43.9, chute: 40.5, cookies: 38 } // la loupe est à 30, les phrases en place à 48
+const DISTANCE = { examen: 44, imageEnVol: 40, cookies: 38 } // ce qui tombe reste au-delà de 40,5 ; la loupe est à 30, les phrases en place à 48
 const ECART_DE_RANG = 0.1
-const CHANGE_DE_COTE = 0.8 // part de l'arrivée
-const AVANCE_EN_TOMBANT = 3 // une page qui tombe passe devant les autres
+/** Une image qu'on range reste devant les pages, puis passe derrière ; au téléphone, elle s'efface juste à ce moment-là. */
+const CROISEMENT = { debut: 0.68, passe: 0.82, fin: 0.96 }
+/** Coup de clé : élan de la loupe, en part de son diamètre, puis tremblement de l'image, en millimètres. */
+const COUP = { x: 0.34, y: 0.42 }
+const CHOC = { force: 0.55, allers: 2.5 }
+const FENETRE_TOUCHEE = { rz: -0.07, monte: 0.018 }
 const PAGE_ENTIERE = { largeur: 360, hauteur: 480 }
 const GROSSISSEMENT_MAX = 1.15 // les petites surfaces ne remplissent pas toute la place
 const FACE = { rx: 0, ry: 0, rz: 0, lumiere: 1, opacite: 1 }
@@ -27,6 +32,7 @@ const FACE = { rx: 0, ry: 0, rz: 0, lumiere: 1, opacite: 1 }
 const RETOURS = [
   { x: 22, y: 62, rz: -0.05, sens: 0.3 }, { x: 34, y: 26, rz: 0.04, sens: 1.5 }, { x: -12, y: 10, rz: -0.08, sens: -0.4 },
 ] as const
+const PRESSE = 1.6 // les fenêtres partent plus vite de côté que les pages
 const VIE_EN_EXAMEN = 0.45
 /** Sur une image large, les phrases en place pâlissent pendant qu'une autre les survole : les mots ne se mélangent pas. */
 const RETRAIT = 0.88
@@ -60,6 +66,7 @@ export class SceneTrier implements SceneFilm {
     this.#trier.objet.material.blending = AdditiveBlending
     moteur.ecran.add(this.#chercher.objet, this.#trier.objet)
     moteur.scene.add(...this.#phrases.map(({ objet }) => objet))
+    acteurs.loupe.preparerLecture(moteur)
   }
 
   animer(timeline: gsap.core.Timeline, debut: number): void {
@@ -80,6 +87,8 @@ export class SceneTrier implements SceneFilm {
     const { camera, cadre } = this.#moteur
     const { question, porte, sol } = this.#acteurs
     appliquerVue(camera, vueEntree(cadre, 1))
+    const { choc } = this.#etat.scene
+    camera.position.y += Math.sin(choc * Math.PI * 2 * CHOC.allers) * (1 - choc) ** 2 * CHOC.force
     this.#moteur.reglerFond(COULEURS.noir)
     question.placer(0, 0, 1, 0)
     sol.regler(0, 1)
@@ -129,10 +138,9 @@ export class SceneTrier implements SceneFilm {
       echelle: examen.echelle * Math.min(PAGE_ENTIERE.largeur / largeur, PAGE_ENTIERE.hauteur / hauteur, GROSSISSEMENT_MAX),
     }
     const arrive = melangerPlaces(foule, devant, page.venir)
-    const venue = cadre.portrait && suitUneImage(surface.id) ? passerDevant(arrive, page.venir) : arrive
-    if (page.range > 0) return melangerPlaces(venue, placeRangee(surface, fin), page.range)
-    if (page.efface > 0) return { ...venue, opacite: 1 - page.efface }
-    return page.chute > 0 ? tomber(venue, page.chute, surface, cadre, varier(rang, 6)) : venue
+    if (page.range > 0) return ranger(arrive, placeRangee(surface, fin), page.range, cadre.portrait)
+    if (page.efface > 0) return eteindre(arrive, page.efface)
+    return tomber(arrive, page.chute, surface, cadre, coteDeChute(surface.id) ?? varier(rang, 6))
   }
 
   #poserPhrase(index: number, page: PlaceSurface, cadre: Cadre, fin: FinDuTri): void {
@@ -157,8 +165,7 @@ export class SceneTrier implements SceneFilm {
       const place: PlaceSurface = {
         ...FACE, x: examen.x + x * examen.echelle, y: examen.y + y * examen.echelle, distance: DISTANCE.cookies + 0.5, echelle: echelle * surgit, rz,
       }
-      const tombee = tomber(place, ecarte ** 1.6, cookies[i], cadre, sens)
-      cookies[i].placer(cadre, { ...tombee, x: tombee.x + sens * ecarte * cadre.largeur * 0.25, distance: place.distance })
+      cookies[i].placer(cadre, { ...tomber(place, ecarte, cookies[i], cadre, sens * PRESSE), distance: place.distance })
     })
     this.#poserDerniereFenetre(cadre, temps)
   }
@@ -167,16 +174,17 @@ export class SceneTrier implements SceneFilm {
   #poserDerniereFenetre(cadre: Cadre, temps: number): void {
     const fenetre = this.#acteurs.bazar.cookies[3]
     const { surgit } = this.#etat.cookies[3]
-    const { envol } = this.#etat.scene
+    const { envol, choc } = this.#etat.scene
     if (surgit <= 0 || envol >= 1) { fenetre.cacher(); return }
     const { x, y, echelle } = placeDerniereFenetre(cadre, fenetre)
-    const respire = 1 + Math.sin(temps * 5) * 0.012
+    const respire = 1 + Math.sin(temps * 5) * 0.012 * (1 - Math.min(choc * 8, 1))
+    const touchee = Math.min(choc * 8, 1) // au contact, elle encaisse avant de partir
     fenetre.placer(cadre, {
       ...FACE, distance: DISTANCE.cookies,
       x: x + envol * (cadre.largeur * 0.5 + fenetre.taille.largeur * echelle),
-      y: y + envol * (cadre.hauteur * 0.5 + fenetre.taille.largeur * echelle),
+      y: y + touchee * FENETRE_TOUCHEE.monte * cadre.hauteur + envol * (cadre.hauteur * 0.5 + fenetre.taille.largeur * echelle),
       echelle: echelle * surgit * respire * (1 - 0.35 * envol),
-      rz: -envol * 5.5, rx: envol * 1.2,
+      rz: touchee * FENETRE_TOUCHEE.rz - envol * 5.5, rx: envol * 1.2,
     })
   }
 
@@ -188,6 +196,8 @@ export class SceneTrier implements SceneFilm {
     const surLaPage = { x: examen.x + l.x * examen.echelle, y: examen.y + l.y * examen.echelle, echelle: (l.taille * examen.echelle) / DIAMETRE_LOUPE }
     let place = melangerEcran(loupeSousLeMot(cadre), surLaPage, l.venir)
     place = melangerEcran(place, placeDeFrappe(cadre, bazar.cookies[3]), l.frappe)
+    const elan = l.coup * DIAMETRE_LOUPE * place.echelle
+    place = { ...place, x: place.x + elan * COUP.x, y: place.y + elan * COUP.y }
     place = bondir(melangerEcran(place, fin.loupe, l.repos), l)
     const pose = poseEcran(camera, cadre.hauteur, place, DISTANCE_LOUPE_DEDANS)
     loupe.poser(pose)
@@ -196,20 +206,19 @@ export class SceneTrier implements SceneFilm {
     loupe.objet.rotateY(Math.atan2(-x, DISTANCE_LOUPE_DEDANS) * l.grossit)
     loupe.objet.rotateX(Math.atan2(y, DISTANCE_LOUPE_DEDANS) * l.grossit)
     gesticuler(loupe, l)
-    loupe.reglerGrossissement(l.grossit)
     loupe.reglerDents(1)
     loupe.reglerNuit(1)
     loupe.reglerVie(1 - (1 - VIE_EN_EXAMEN) * l.grossit)
+    loupe.reglerGrossissement(l.grossit, this.#moteur) // en dernier : elle photographie tout ce qui est déjà en place
   }
 }
 
-/**
- * Au téléphone, l'image qu'on range est encore au milieu quand la page suivante arrive de derrière.
- * La page s'efface, change de côté pendant qu'elle est invisible, et revient devant l'image.
- */
-function passerDevant(place: PlaceSurface, venir: number): PlaceSurface {
-  if (venir < CHANGE_DE_COTE) return { ...place, opacite: 1 - venir / CHANGE_DE_COTE }
-  return { ...place, distance: DISTANCE.devantImage, opacite: (venir - CHANGE_DE_COTE) / (1 - CHANGE_DE_COTE) }
+/** Une image mise de côté reste devant, bien visible, pendant tout son trajet ; elle ne rejoint le fond qu'une fois à sa place. */
+function ranger(depart: PlaceSurface, arrivee: PlaceSurface, part: number, seCroisent: boolean): PlaceSurface {
+  const { debut, passe, fin } = CROISEMENT
+  const devant = part < passe
+  const opacite = devant ? 1 - MathUtils.smoothstep(part, debut, passe) : MathUtils.smoothstep(part, passe, fin)
+  return { ...melangerPlaces(depart, arrivee, part), distance: devant ? DISTANCE.imageEnVol : arrivee.distance, opacite: seCroisent ? opacite : 1 }
 }
 
 function placeRangee({ id }: Surface, { schema, video }: FinDuTri): PlaceSurface {
@@ -217,17 +226,6 @@ function placeRangee({ id }: Surface, { schema, video }: FinDuTri): PlaceSurface
   return { ...FACE, x, y, distance: DISTANCE_RACCORD, echelle: largeur / LARGEUR_IMAGE }
 }
 const LARGEUR_IMAGE = 320 // points, voir bazar/surfaces.ts
-
-/** Tombe jusqu'à sortir entièrement par le bas, en tournant un peu. */
-function tomber(place: PlaceSurface, part: number, { taille }: Surface, cadre: Cadre, sens: number): PlaceSurface {
-  if (part <= 0) return place
-  const diagonale = Math.hypot(taille.largeur, taille.hauteur) * place.echelle
-  const bas = -(cadre.hauteur / 2 + diagonale * 0.6)
-  return {
-    ...place, y: MathUtils.lerp(place.y, bas, part), rz: place.rz + sens * part * 1.1, rx: place.rx + part * 0.5,
-    distance: Math.min(place.distance, Math.max(place.distance - AVANCE_EN_TOMBANT, DISTANCE.chute)),
-  }
-}
 
 function melangerEcran(depart: PlaceEcran, arrivee: PlaceEcran, part: number): PlaceEcran {
   return {
@@ -240,13 +238,13 @@ function placeDerniereFenetre({ largeur, hauteur, portrait }: Cadre, { taille }:
   return { x: 0, y: hauteur * 0.02, echelle: (largeur * (portrait ? 0.92 : 0.5)) / taille.largeur }
 }
 
-/** En bas à gauche de la fenêtre : la clé part d'en bas et l'envoie vers le haut, à droite. */
+/** Au coin bas gauche de la fenêtre, entière dans l'image : la clé part d'en bas et l'envoie vers le haut, à droite. */
 function placeDeFrappe(cadre: Cadre, fenetre: Surface): PlaceEcran {
   const { x, y, echelle } = placeDerniereFenetre(cadre, fenetre)
   const diametre = Math.min(cadre.largeur * 0.3, cadre.hauteur * 0.24)
-  return {
-    x: x - (fenetre.taille.largeur / 2) * echelle * (cadre.portrait ? 0.45 : 0.72),
-    y: y - (fenetre.taille.hauteur / 2) * echelle - diametre * 0.42,
-    echelle: diametre / DIAMETRE_LOUPE,
-  }
+  const gauche = x - (fenetre.taille.largeur / 2) * echelle
+  const bas = y - (fenetre.taille.hauteur / 2) * echelle
+  return cadre.portrait
+    ? { x: gauche * 0.45, y: bas - diametre * 0.42, echelle: diametre / DIAMETRE_LOUPE }
+    : { x: gauche - diametre * 0.3, y: bas + diametre * 0.12, echelle: diametre / DIAMETRE_LOUPE }
 }

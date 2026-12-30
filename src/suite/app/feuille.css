@@ -1,75 +1,142 @@
-/* La fiche d'une source, le schéma en grand */
+/* Ce qui se pose par-dessus l'app. Toutes les transitions se reprennent en route : on peut refermer pendant l'ouverture. */
 .x-feuille {
   /* Absente du film : ses petits textes restent à 11 pixels réels au moins. */
+  --t17: max(1.2 * var(--mini), 17 * var(--p));
   --t13: max(var(--mini), 13 * var(--p));
-  --t12: max(var(--mini), 12 * var(--p));
+  --monte: cubic-bezier(0.32, 0.72, 0, 1); /* la courbe des feuilles d'iOS */
   position: absolute;
   z-index: 2;
   inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: rgb(0 0 0 / 0.5);
   visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.3s, visibility 0s 0.35s;
+  transition: background-color 0.35s, visibility 0s 0.4s;
 }
 
 .x-ouverte {
   visibility: visible;
-  opacity: 1;
-  transition: opacity 0.3s;
+  transition: background-color 0.35s;
 }
 
+.x-ouverte:has(.x-fiche) {
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+.x-domaine {
+  color: rgb(235 235 245 / 0.6);
+  font-size: var(--t13);
+}
+
+/* La fiche d'une source : détachée des bords, ses coins suivent ceux de l'écran (62 - 8). */
 .x-fiche {
   display: flex;
   flex-direction: column;
-  gap: calc(8 * var(--p));
-  min-height: 34%;
   box-sizing: border-box;
-  padding: 0 calc(24 * var(--p)) calc(40 * var(--p));
-  border-radius: calc(36 * var(--p)) calc(36 * var(--p)) 0 0;
+  min-height: calc(300 * var(--p));
+  margin: calc(8 * var(--p));
+  padding: 0 calc(24 * var(--p)) calc(32 * var(--p));
+  border-radius: calc(54 * var(--p));
   background: #1c1c1e;
-  transform: translateY(100%);
-  transition: transform 0.4s cubic-bezier(0.3, 0, 0.1, 1);
+  box-shadow: var(--lisere);
+  transform: translateY(calc(100% + 8 * var(--p)));
+  transition: transform 0.4s var(--monte);
+  touch-action: none; /* on la tire du doigt (tirer.ts) */
 }
 
-.x-ouverte .x-fiche {
+.x-fiche b {
+  font-size: var(--t17);
+}
+
+.x-fiche .x-section {
+  font-size: max(var(--mini), 11 * var(--p));
+  margin-bottom: calc(8 * var(--p));
+}
+
+.x-fiche .x-domaine {
+  margin: calc(4 * var(--p)) 0 calc(8 * var(--p));
+}
+
+.x-ouverte .x-fiche,
+.x-ouverte .x-plein {
   transform: none;
 }
 
 .x-poignee.x-touche {
-  align-self: center;
+  --h: calc(44 * var(--p));
+  display: flex;
   flex: none;
+  align-self: center;
+  justify-content: center;
   width: 60%;
-  height: var(--cible);
-  margin: 0;
+  margin: 0 0 calc(-2 * var(--plus-h)); /* la cible déborde sur le texte, qui ne se touche pas */
+  touch-action: none;
 }
 
 .x-poignee i {
-  display: block;
   width: calc(36 * var(--p));
   height: calc(5 * var(--p));
-  margin: 0 auto;
+  margin-top: calc(6 * var(--p));
   border-radius: calc(3 * var(--p));
-  background: #8e8e93;
+  background: #6c6c70;
 }
 
+/* Le schéma, en plein écran */
 .x-plein {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  box-sizing: border-box;
   height: 100%;
+  padding: calc(118 * var(--p)) calc(20 * var(--p)) calc(40 * var(--p));
   background: #000;
+  transform: translateY(100%);
+  transition: transform 0.45s var(--monte);
 }
 
-.x-plein .x-pilule {
+.x-fermer.x-touche {
+  --h: calc(44 * var(--p));
   position: absolute;
-  top: calc(66 * var(--p));
-  right: calc(20 * var(--p));
+  z-index: 1;
+  top: calc(62 * var(--p));
+  left: calc(16 * var(--p));
+  padding: 0 calc(16 * var(--p));
+  font-size: var(--t17);
 }
 
-.x-plein .x-legende {
-  margin: calc(12 * var(--p)) calc(20 * var(--p)) 0;
+.x-fermer.x-touche::before {
+  border-radius: 999px;
+}
+
+.x-media {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+}
+
+.x-media img {
+  border-radius: calc(20 * var(--p));
+}
+
+/* La barre d'état reste devant un plein écran, comme sur iOS. */
+.x-haut {
+  transition: z-index 0s 0.4s;
+}
+
+.x-ecran:has(.x-ouverte .x-plein) .x-haut {
+  z-index: 3;
+  transition: none;
+}
+
+.x-ecran:has(.x-ouverte .x-plein) :is(.x-titre, .x-compose) {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-fiche,
+  .x-plein {
+    transition: none;
+  }
 }

@@ -3,9 +3,10 @@ import { MEDIAS } from '../../film/surfaces/medias'
 import { creer } from '../dom'
 import { APP } from '../textes'
 import { BOUTONS, MEDIAS_TEXTE } from './textes'
-import { creerTouche } from './vues'
+import { rendreTirable } from './tirer'
+import { creerTouche } from './touche'
 
-/** Ce qui se pose par-dessus l'app : la fiche d'une source, ou le schéma en grand. */
+/** Ce qui se pose par-dessus l'app : la fiche d'une source (qu'on tire vers le bas), le schéma en plein écran. */
 export class Feuille {
   readonly element = creer('div', { classe: 'x-feuille', attributs: { role: 'dialog' } })
   readonly #dessous: readonly HTMLElement[]
@@ -29,17 +30,18 @@ export class Feuille {
     const nom = BOUTONS.source(numero)
     const fiche = creer('div', { classe: 'x-fiche' }, this.#fermeture('x-poignee', creer('i')),
       creer('p', { classe: 'x-section', texte: nom }), creer('b', { texte: source.titre }),
-      creer('p', { classe: 'x-legende', texte: source.domaine }))
+      creer('p', { classe: 'x-domaine', texte: source.domaine }))
     if (numero === 1) fiche.append(creer('p', { classe: 'x-legende' }, APP.licence.avant, creer('em', { texte: APP.licence.lien })))
+    rendreTirable(fiche, () => this.fermer())
     this.#ouvrir(nom, fiche)
   }
 
   montrerSchema(): void {
     const { url, largeur, hauteur } = MEDIAS.schema
     const { description, domaine } = MEDIAS_TEXTE.schema
-    this.#ouvrir(MEDIAS_TEXTE.images, creer('div', { classe: 'x-plein' }, this.#fermeture('x-pilule', BOUTONS.fermer),
-      creer('img', { attributs: { src: url, width: String(largeur), height: String(hauteur), alt: description } }),
-      creer('p', { classe: 'x-legende', texte: domaine })))
+    const image = creer('img', { attributs: { src: url, width: String(largeur), height: String(hauteur), alt: description } })
+    this.#ouvrir(MEDIAS_TEXTE.images, creer('div', { classe: 'x-plein' }, this.#fermeture('x-pilule x-fermer', BOUTONS.fermer),
+      creer('div', { classe: 'x-media' }, image), creer('p', { classe: 'x-domaine', texte: domaine })))
   }
 
   fermer(): void {
@@ -62,6 +64,7 @@ export class Feuille {
     this.element.setAttribute('aria-label', nom)
     this.element.replaceChildren(contenu)
     this.element.inert = false
+    contenu.getBoundingClientRect() // sa place de départ, sinon elle apparaît sans monter
     this.element.classList.add('x-ouverte')
     contenu.querySelector('button')?.focus({ preventScroll: true })
     for (const e of this.#dessous) e.inert = true

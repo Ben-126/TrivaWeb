@@ -58,12 +58,13 @@ export class SceneFermer implements SceneFilm {
   animer(timeline: gsap.core.Timeline, debut: number): void {
     const e = this.#etat
     timeline
-      .to(e, { ferme: 1, duration: 1.4, ease: 'power2.out' }, debut)
+      // Lourde : elle s'ébranle lentement, prend de l'élan, et se pose sans claquer.
+      .to(e, { ferme: 1, duration: 1.75, ease: 'power2.inOut' }, debut)
       // La caméra et la clé arrivent ensemble devant la serrure.
       .to(e, { approche: 1, duration: 1.35, ease: 'power2.inOut' }, debut + 0.6)
       .to(e, { presente: 1, duration: 1.45, ease: 'sine.inOut' }, debut + 0.5)
       .to(e, { insere: 1, duration: 0.5, ease: 'sine.inOut' }, debut + 1.9)
-      .to(e, { tour: 1, duration: 0.8, ease: 'sine.inOut' }, debut + 2.4)
+      .to(e, { tour: 1, duration: 0.8, ease: 'power2.inOut' }, debut + 2.4)
       .to(e, { sort: 1, duration: 0.5, ease: 'sine.inOut' }, debut + 3.2)
       .to(e, { envol: 1, duration: 1.2, ease: 'sine.inOut' }, debut + 3.55)
       .to(e, { recule: 1, duration: 1.15, ease: 'power2.inOut' }, debut + 3.6)

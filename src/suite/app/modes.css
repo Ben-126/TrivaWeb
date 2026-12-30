@@ -1,0 +1,148 @@
+/* L'accueil de l'app et le choix du mode, relevés sur visuels/captures/modes.png. */
+.x-accueil {
+  align-items: flex-start;
+  gap: calc(8 * var(--p));
+}
+
+.x-ecran .x-grand {
+  margin-bottom: calc(16 * var(--p));
+  font-size: calc(22 * var(--p));
+  font-weight: 600;
+  line-height: calc(28 * var(--p));
+}
+
+.x-accueil .x-section {
+  margin-bottom: calc(4 * var(--p));
+}
+
+.x-accueil .x-pilule {
+  min-height: calc(32 * var(--p));
+  font-size: calc(15 * var(--p));
+}
+
+/* Il sort de son bouton : l'échelle part de la flèche. */
+.x-choix {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(-5.7 * var(--p));
+  left: calc(28 * var(--p));
+  box-sizing: border-box;
+  width: calc(319.5 * var(--p));
+  padding: calc(8 * var(--p));
+  border-radius: calc(34 * var(--p));
+  background: #202020;
+  box-shadow: var(--lisere);
+  transform: scale(0.3);
+  transform-origin: calc(68 * var(--p)) calc(100% + 13 * var(--p));
+  visibility: hidden;
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), opacity 0.16s 0.04s, visibility 0s 0.22s;
+}
+
+[data-choix] .x-choix {
+  transform: none;
+  visibility: visible;
+  opacity: 1;
+  transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.16s;
+}
+
+.x-choix::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 0.5 * var(--p));
+  left: calc(54 * var(--p));
+  width: 28px;
+  height: 14px;
+  background: inherit;
+  clip-path: path('M0 0C6 0 8.500 5 11.500 10.500Q14 15 16.500 10.500C19.500 5 22 0 28 0Z');
+}
+
+.x-mode.x-touche {
+  display: flex;
+  gap: calc(12 * var(--p));
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: calc(12 * var(--p));
+}
+
+.x-mode + .x-mode {
+  margin-top: calc(4 * var(--p));
+}
+
+.x-mode .x-bleu {
+  flex: none;
+  width: calc(20 * var(--p));
+  margin: 0 calc(2 * var(--p));
+}
+
+.x-mode > span {
+  flex: 1;
+  color: #6d6d6d;
+  font-size: var(--t13);
+  line-height: calc(18 * var(--p));
+}
+
+.x-mode b {
+  display: block;
+  margin-bottom: calc(0.5 * var(--p));
+  color: #fff;
+  font-size: calc(17 * var(--p));
+  font-weight: 500;
+  line-height: calc(22 * var(--p));
+}
+
+.x-bleu {
+  color: #0a84ff;
+}
+
+.x-ecran .x-coche {
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.12s, scale 0.12s;
+}
+
+[aria-pressed='true'] > .x-coche {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Une conversation vide n'a rien à recommencer ; derrière un choix ouvert, l'accent s'éteint. */
+.x-compose .s-icone,
+.x-onglet .s-icone,
+.x-micro > span,
+.x-vue-modes .x-badge {
+  transition: opacity 0.3s, filter 0.3s, background-color 0.3s;
+}
+
+[data-ecran='modes'] .x-compose .s-icone {
+  opacity: 0.35;
+}
+
+[data-choix] .x-micro > span {
+  background: #6b6b6b;
+}
+
+[data-choix] .x-badge {
+  background: #202020;
+}
+
+[data-choix] .x-onglet[aria-current] {
+  color: #6b6b6b;
+}
+
+[data-choix] .x-onglet[aria-current] .s-icone {
+  filter: grayscale(1) brightness(0.95);
+}
+
+[data-choix] .x-onglet:not([aria-current]) {
+  color: #c9c9c9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-choix,
+  [data-choix] .x-choix {
+    transform: none;
+    transition: opacity 0.16s, visibility 0s;
+  }
+}

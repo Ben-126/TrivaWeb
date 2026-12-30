@@ -1,9 +1,10 @@
+import { AdditiveBlending } from 'three'
 import type { Acteurs } from '../acteurs'
 import { appliquerVue, disposer, vueEntree } from '../cadrages'
 import { COULEURS } from '../constantes'
 import { MOTS, POP_UPS, PUBS, SITES } from '../contenu'
 import { bondir, gesticuler } from '../bazar/gestes'
-import { disposerFoule, placeDansLaFoule, type PlaceDansLaFoule } from '../bazar/foule'
+import { disposerFoule, placeDansLaFoule, PREMIER_RANG, type PlaceDansLaFoule } from '../bazar/foule'
 import type { Moteur } from '../moteur'
 import { poseEcran, type PlaceEcran } from '../poses'
 import { DISTANCE_LOUPE_DEDANS } from '../raccords'
@@ -12,9 +13,13 @@ import type { Cadre, SceneFilm } from '../types'
 
 const DIAMETRE_LOUPE = 108
 const DEBUT_JAILLIT = 0.1
-const VAGUE = 1.25 // durée pendant laquelle les pages partent, l'une après l'autre
+const VAGUE = { devant: 1.2, fond: 3 } // durée pendant laquelle les pages partent, l'une après l'autre : le fond se remplit longtemps
 const DUREE_JAILLIT = 0.95
 const ECLOSION = 0.35
+/** Celles-là arrivent exprès plus tard, chacune de son côté : la loupe se tourne vers elles (voir « animer »). */
+const ERUPTIONS: ReadonlyMap<string, number> = new Map([
+  ['popup-4', 1.7], ['popup-3', 2.25], ['pub-0', 2.05], ['popup-2', 3.1], ['pub-2', 2.95], ['popup-1', 4.05], ['site-3-0', 3.85],
+])
 
 /** « Chercher. » à l'écran ; « Trier. » prend sa place à la scène suivante. */
 export function placeDeChercher({ largeur, hauteur, portrait }: Cadre): { taille: number; x: number; y: number } {
@@ -49,6 +54,8 @@ export class SceneChercher implements SceneFilm {
     this.#acteurs = acteurs
     this.#ouverture = ouverture
     this.#jaillit = acteurs.bazar.foule.map(() => ({ part: 0 }))
+    // Toujours blanc plein, même quand une page lointaine passe derrière lui.
+    this.#mot.objet.material.blending = AdditiveBlending
     moteur.ecran.add(this.#mot.objet)
   }
 
@@ -59,7 +66,8 @@ export class SceneChercher implements SceneFilm {
       const fenetre = id.startsWith('popup')
       // Pas de grille ni d'ordre visible : 11 et 42 sont premiers entre eux, chaque page a son tour.
       const tour = ((rang * 11) % foule.length) / foule.length
-      const depart = debut + DEBUT_JAILLIT + (fenetre ? VAGUE + 0.25 + tour * 0.6 : tour * VAGUE)
+      const vague = tour * (PREMIER_RANG.has(id) ? VAGUE.devant : VAGUE.fond)
+      const depart = debut + (ERUPTIONS.get(id) ?? DEBUT_JAILLIT + vague)
       timeline.to(this.#jaillit[rang], { part: 1, duration: fenetre ? ECLOSION : DUREE_JAILLIT, ease: fenetre ? 'back.out(1.8)' : 'power3.out' }, depart)
     })
     timeline
@@ -67,9 +75,9 @@ export class SceneChercher implements SceneFilm {
       .to(e, { sursaut: 1, duration: 0.7, ease: 'power2.out' }, debut + 0.2)
       .to(e, { range: 1, duration: 0.7, ease: 'power2.inOut' }, debut + 0.65)
       .to(e, { mot: 1, duration: 0.45, ease: 'power3.out' }, debut + 0.85)
-      // Les fenêtres surgissent : elle sursaute encore.
+      // Une première fenêtre s'ouvre juste au-dessus du mot : elle sursaute encore.
       .to(e, { sursaut: 2, duration: 0.5, ease: 'power1.out' }, debut + 1.75)
-      // Elle regarde partout sans quitter sa place : à gauche, à droite, en bas, puis de nouveau vers nous.
+      // Ça surgit à gauche, à droite, en bas : elle se tourne à chaque fois, sans quitter sa place, puis revient vers nous.
       .to(e, { regardX: -0.7, regardY: 0.35, penche: 0.3, duration: 0.6, ease: 'power2.inOut' }, debut + 2.4)
       .to(e, { regardX: 0.75, regardY: 0.35, penche: -0.3, duration: 0.75, ease: 'power2.inOut' }, debut + 3.2)
       .to(e, { regardX: 0.45, regardY: -0.45, penche: 0.15, duration: 0.5, ease: 'power2.inOut' }, debut + 4.15)
@@ -139,5 +147,6 @@ export class SceneChercher implements SceneFilm {
     loupe.reglerDents(1)
     loupe.reglerNuit(1)
     loupe.reglerVie(1)
+    loupe.reglerGrossissement(0, this.#moteur) // en dernier : les pages sont en place
   }
 }

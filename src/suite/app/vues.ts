@@ -5,6 +5,7 @@ import { creer, creerIcone } from '../dom'
 import { APP } from '../textes'
 import { creerTrace, creerVignette } from './icones'
 import { ACCUEIL, BOUTONS, DECOUVRIR, HORS, MEDIAS_TEXTE, MODES, type Article, type Mode } from './textes'
+import { creerTouche } from './touche'
 
 /** Ce que l'écran demande quand on le touche. */
 export interface Gestes {
@@ -14,24 +15,18 @@ export interface Gestes {
   choisirMode(mode: Mode): void
 }
 
-const GRIS_ACTIONS = 'rgba(235, 235, 245, 0.6)'
-
-export function creerTouche(classe: string, action: () => void, ...contenu: readonly (Node | string)[]): HTMLButtonElement {
-  const touche = creer('button', { classe: `x-touche ${classe}`, attributs: { type: 'button' } }, ...contenu)
-  touche.addEventListener('click', action)
-  return touche
-}
+const GRIS_ACTIONS = '#6d6d6d'
 
 const section = (texte: string): HTMLElement => creer('div', { classe: 'x-section', texte })
 const legende = (texte: string): HTMLElement => creer('p', { classe: 'x-legende', texte })
-const bulle = (): HTMLElement => creer('p', { classe: 'x-bulle', texte: REPONSE.question })
+const bulle = (): HTMLElement => creer('p', { classe: 'x-bulle' }, creer('span', { texte: REPONSE.question }))
 
 /** Le haut de « Recherche » : quel moteur répond, et s'il est coupé du web. */
 function moteur(etat?: string): HTMLElement {
   const lignes = [
     creer('p', { classe: 'x-badge' }, creerIcone('cadenas', ACCENT), creer('span', { texte: APP.badge })),
     creer('p', { classe: 'x-legende', texte: APP.legende }),
-    creer('span', { classe: 'x-pilule x-moteur-bouton', texte: APP.changer }),
+    creer('span', { classe: 'x-pilule x-moteur-bouton' }, creer('span', { texte: APP.changer })),
   ]
   if (etat) lignes.push(creer('p', { classe: 'x-etat-reseau' }, creerTrace('sansWifi'), etat))
   return creer('div', { classe: 'x-moteur' }, ...lignes)
@@ -50,7 +45,7 @@ function phrases(gestes: Gestes): (Node | string)[] {
     citation.setAttribute('aria-label', `[${numero}] ${BOUTONS.source(numero)}`)
     // Le dernier mot, la citation et le point ne se séparent jamais.
     const coupe = avant.lastIndexOf(' ') + 1
-    return [avant.slice(0, coupe), creer('span', { classe: 'x-insecable' }, `${avant.slice(coupe)}\u202f`, citation, '.'), ' ']
+    return [avant.slice(0, coupe), creer('span', { classe: 'x-insecable' }, `${avant.slice(coupe)}\u00a0`, citation, '.'), ' ']
   })
 }
 
@@ -69,8 +64,10 @@ function medias(gestes: Gestes): HTMLElement {
   const image = (media: { url: string; largeur: number; hauteur: number }, alt: string): HTMLImageElement =>
     creer('img', { attributs: { src: media.url, width: String(media.largeur), height: String(media.hauteur), alt, loading: 'lazy', decoding: 'async' } })
   const tuile = creerTouche('x-tuile', () => gestes.agrandirSchema(), image(MEDIAS.schema, schema.description))
-  const film = creer('a', { classe: 'x-video', attributs: { href: video.adresse, target: '_blank', rel: 'noopener noreferrer' } },
-    creer('span', { classe: 'x-video-image' }, image(MEDIAS.video, ''), creerTrace('lecture')),
+  // Elle ne se lance pas ici : l'image dit que c'est une vidéo, la toucher ouvre sa page.
+  const film = creer('a', { classe: 'x-touche x-video', attributs: { href: video.adresse, target: '_blank', rel: 'noopener noreferrer' } },
+    creer('span', { classe: 'x-video-image' }, image(MEDIAS.video, ''),
+      creer('span', { classe: 'x-duree' }, creerTrace('lecture'), creer('time', { texte: video.duree, attributs: { datetime: video.dureeISO } }))),
     creer('span', {}, creer('b', { texte: video.titre, attributs: { lang: 'en' } }), creer('span', { classe: 'x-legende', texte: video.domaine })))
   return creer('div', { classe: 'x-medias' },
     section(MEDIAS_TEXTE.images), tuile, creer('p', { classe: 'x-legende', texte: schema.domaine }),
@@ -112,24 +109,26 @@ export function vueHors(): Vue {
 
 export interface VueModes {
   readonly element: HTMLElement
+  /** Le choix du mode, posé au-dessus de son bouton. */
+  readonly choix: HTMLElement
   cocher(mode: Mode): void
 }
 
 /** L'accueil de l'app, avec le choix du mode ouvert au-dessus de son bouton. */
 export function vueModes(gestes: Gestes): VueModes {
-  const choix = MODES.map(({ id, nom, texte }) => ({
+  const lignes = MODES.map(({ id, nom, texte }) => ({
     id,
     touche: creerTouche('x-mode', () => gestes.choisirMode(id), creerTrace(id, 'x-bleu'),
       creer('span', {}, creer('b', { texte: nom }), creer('span', { texte })), creerTrace('coche', 'x-bleu x-coche')),
   }))
   const accueil = creer('div', { classe: 'x-fil x-accueil' }, creer('p', { classe: 'x-grand', texte: ACCUEIL.titre }),
     section(ACCUEIL.section), ...ACCUEIL.exemples.map((texte) => creer('span', { classe: 'x-pilule', texte })))
-  const element = creer('div', { classe: 'x-vue' }, moteur(), accueil,
-    creer('div', { classe: 'x-choix', attributs: { role: 'group', 'aria-label': BOUTONS.mode } }, ...choix.map(({ touche }) => touche)))
+  const choix = creer('div', { classe: 'x-choix', attributs: { role: 'group', 'aria-label': BOUTONS.mode } }, ...lignes.map(({ touche }) => touche))
   return {
-    element,
+    element: creer('div', { classe: 'x-vue x-vue-modes' }, moteur(), accueil, choix),
+    choix,
     cocher(mode: Mode): void {
-      for (const { id, touche } of choix) touche.setAttribute('aria-pressed', String(id === mode))
+      for (const { id, touche } of lignes) touche.setAttribute('aria-pressed', String(id === mode))
     },
   }
 }

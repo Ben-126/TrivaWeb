@@ -48,12 +48,12 @@ export function vuePres(cadre: Cadre): PriseDeVue {
 /* Au téléphone, pendant la lecture : le trait blanc de la porte reste juste hors de l'image. */
 const LARGEUR_LECTURE = 68
 const HAUTEUR_LECTURE_MAX = 146
-const CENTRE_LECTURE_MIN = 70 // assez bas pour voir le pied de la carte sur un écran court
+const CENTRE_LECTURE_MIN = 68.2 // assez bas pour voir le pied de la carte sur un écran court
 const PIED_HORS_IMAGE = 2.5 // au-dessus du trait du bas
 
 /* Image peu allongée (tablette, petit iPhone) : tout tient de la question à la troisième source, même si le trait se voit. */
 const HAUTEUR_TRAPUE_MIN = 97 // laisse la question sous « Passer »
-const BAS_TRAPU = 14 // la carte finit à 17 mm
+const BAS_TRAPU = 12.2 // la carte finit à 15 mm
 
 /** Hauteur vue et hauteur visée, en millimètres. */
 function cadrerLecture({ aspect }: Cadre): { hauteurVue: number; centre: number } {
@@ -67,7 +67,7 @@ function cadrerLecture({ aspect }: Cadre): { hauteurVue: number; centre: number 
 
 /** La réponse et ses sources remplissent l'image : c'est là que les fils se tendent. */
 export function vueCarte(cadre: Cadre): PriseDeVue {
-  if (!cadre.portrait) return deFace(9, 61, 97, 44)
+  if (!cadre.portrait) return deFace(9, 59.2, 97, 44)
   const { hauteurVue, centre } = cadrerLecture(cadre)
   return deFace(0, centre, hauteurVue, 44)
 }
@@ -103,7 +103,7 @@ export interface PlacesLoupe {
 }
 
 /** Au téléphone, la loupe lit dans le vide à droite des sources, entière dans l'image. */
-const LOUPE_LECTURE = { x: 0.272, y: 30, diametre: 0.19, sousLeCentre: 0.235 } as const // y en millimètres sur la porte, le reste en part de la largeur
+const LOUPE_LECTURE = { x: 0.272, y: 28.2, diametre: 0.19, sousLeCentre: 0.235 } as const // y en millimètres sur la porte, le reste en part de la largeur
 
 function placerLoupeLecture(cadre: Cadre): { x: number; y: number; diametre: number } {
   const { hauteurVue, centre } = cadrerLecture(cadre)

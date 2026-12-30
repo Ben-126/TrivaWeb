@@ -18,7 +18,6 @@ const ECART = 0.05
 export interface EtatReponse extends EtatMots {
   /** Lumière de l'écran autour des mots : question, carte et sources. */
   readonly ecran: number
-  readonly fils: readonly number[]
 }
 
 function pixelsParPoint(cadre: Cadre, vue: PriseDeVue): number {
@@ -43,7 +42,7 @@ export class Reponse {
     this.fils.objet.position.z = ECART
     this.fils.objet.traverse((fil) => { fil.renderOrder = ORDRE_REPONSE.fils })
     this.mots.objet.position.z = 2 * ECART
-    this.mots.objet.renderOrder = ORDRE_REPONSE.mots
+    this.mots.ranger(ORDRE_REPONSE.mots)
     for (const matiere of [this.#fond.material, this.fils.matiere, this.mots.objet.material]) porte.garderDedans(matiere)
     this.objet.add(this.#fond, this.fils.objet, this.mots.objet)
     this.objet.visible = false

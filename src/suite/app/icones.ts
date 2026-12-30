@@ -19,7 +19,7 @@ export function creerTrace(nom: keyof typeof TRACES, classe = ''): SVGSVGElement
     } }))
 }
 
-const TEMOINS = { largeur: 80, hauteur: 24, droite: 76, milieu: 12, finReseau: 50 } as const
+const TEMOINS = { largeur: 92, hauteur: 24, droite: 88, milieu: 12, finReseau: 62 } as const
 const PIXELS = 3
 const AVION = 'M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z'
 

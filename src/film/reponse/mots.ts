@@ -8,24 +8,16 @@ import type { Cadre } from '../types'
 import {
   fonteDArrivee, fonteDeDepart, largeurRelative, placerDansLEcran, placerEnGrand, placerPhrasesBleues, type Fonte, type Jeton, type PlaceJeton, type Sorte,
 } from './composition'
+import { lisser, SANS_TRAJET, suivre, tracerTrajet, type Etape, type Trajet } from './trajets'
 
 const HAUTEUR_CASE = 1.36 // en hauteurs de lettre
 const JEU = 0.14 // vide autour de chaque mot, pour que les voisins ne bavent pas
 const COTE_ATLAS = 4096 // pixels au plus
 const SOMMETS = 4
 const PALEUR = '#3a3a3c' // les mots pas encore écrits
+/** Pendant qu'un fil relie une phrase à sa source, les deux autres phrases reculent. */
+const RETRAIT = { couleur: '#5a5a5e', force: 0.85 } as const
 const CARACTERES_EN_COURS = 9 // l'écriture avance comme une vague courte
-/**
- * Deux mots ne se croisent jamais : ceux qui restent sur leur ligne glissent, les autres s'effacent
- * sur place et se réécrivent à leur nouvelle place, l'un après l'autre.
- */
-const FIN_DE_GLISSE = 0.8 // ceux qui glissent sont arrivés avant que les autres reviennent
-const SAUT = {
-  quelques: { part: { vague: 0, dure: 0.12 }, revient: { debut: 0.82, vague: 0.04, dure: 0.14 } },
-  /** Le nouveau texte s'écrit en haut pendant que la fin de l'ancien s'efface en bas : jamais d'image vide. */
-  tous: { part: { vague: 0.25, dure: 0.08 }, revient: { debut: 0.21, vague: 0.57, dure: 0.2 } },
-} as const
-const PART_QUI_GLISSE = 0.5 // si trop de mots changent de ligne, tous sautent
 const ANISOTROPIE = 8
 
 const SOMMET = /* glsl */ `
@@ -54,33 +46,11 @@ export interface EtatMots {
   readonly range: number
   /** Présence de chaque [n]. */
   readonly citations: readonly number[]
+  /** Longueur de chaque fil, de 0 à 1. */
+  readonly fils: readonly number[]
 }
 
 interface Atlas { readonly texture: CanvasTexture; readonly uv: Float32Array; readonly largeurs: readonly number[] }
-
-interface Trajet { readonly depart: readonly PlaceJeton[]; readonly arrivee: readonly PlaceJeton[]; readonly glisse: readonly boolean[]; readonly retour: keyof typeof SAUT }
-
-const SANS_TRAJET: Trajet = { depart: [], arrivee: [], glisse: [], retour: 'tous' }
-
-function tracer(depart: readonly PlaceJeton[], arrivee: readonly PlaceJeton[]): Trajet {
-  const reste = depart.map(({ ligne }, i) => ligne === arrivee[i].ligne)
-  const assez = reste.filter(Boolean).length >= reste.length * PART_QUI_GLISSE
-  return { depart, arrivee, glisse: reste.map((r) => r && assez), retour: assez ? 'quelques' : 'tous' }
-}
-
-function suivre({ depart, arrivee, glisse, retour }: Trajet, i: number, part: number): { place: PlaceJeton; opacite: number } {
-  if (glisse[i]) return { place: melanger(depart[i], arrivee[i], lisser(Math.min(part / FIN_DE_GLISSE, 1))), opacite: 1 }
-  const saut = SAUT[retour]
-  const rang = i / glisse.length
-  const parti = (part - rang * saut.part.vague) / saut.part.dure
-  if (parti < 1) return { place: depart[i], opacite: 1 - Math.max(parti, 0) }
-  const { debut, vague, dure } = saut.revient
-  return { place: arrivee[i], opacite: MathUtils.clamp((part - debut - rang * vague) / dure, 0, 1) }
-}
-
-function lisser(part: number): number {
-  return MathUtils.smootherstep(part, 0, 1)
-}
 
 /** Chaque mot dessiné une fois, blanc sur noir, avec des lettres de « corps » pixels. */
 function dessinerAtlas(ctx: Contexte, jetons: readonly Jeton[], fonteDe: (sorte: Sorte) => Fonte, corps: number): Atlas {
@@ -125,8 +95,13 @@ function dessinerAtlas(ctx: Contexte, jetons: readonly Jeton[], fonteDe: (sorte:
 export class MotsReponse {
   readonly objet: Mesh<BufferGeometry, ShaderMaterial>
   readonly #ctx = preparerSurface({ largeur: 1, hauteur: 1 }, 1).ctx
+  /** Les mots qui changent de ligne : le temps de partir, ils sont à deux endroits. */
+  readonly #fantomes: Mesh<BufferGeometry, ShaderMaterial>
   readonly #jetons: readonly Jeton[]
+  /** Sans la place des [n] : le texte se resserre, puis s'écarte quand un numéro arrive. */
   readonly #dansLEcran: readonly PlaceJeton[]
+  /** Largeur que chaque [n] prendra à gauche de chaque mot. */
+  readonly #ecarts: readonly (readonly number[])[]
   readonly #caracteres: number
   #versLeGrand: Trajet = SANS_TRAJET
   #versLEcran: Trajet = SANS_TRAJET
@@ -135,14 +110,9 @@ export class MotsReponse {
   constructor() {
     const { jetons, places } = placerDansLEcran(this.#ctx)
     this.#jetons = jetons
-    this.#dansLEcran = places
+    this.#ecarts = mesurerEcarts(this.#ctx, jetons, places)
+    this.#dansLEcran = places.map((place, i) => ({ ...place, x: place.x - this.#ecarts[i].reduce((somme, l) => somme + l, 0) }))
     this.#caracteres = jetons.reduce((fin, { debut, texte }) => Math.max(fin, debut + texte.length), 0)
-    const geometrie = new BufferGeometry()
-    geometrie.setIndex(jetons.flatMap((_, i) => [0, 2, 1, 1, 2, 3].map((coin) => i * SOMMETS + coin)))
-    for (const [nom, composantes] of [['position', 3], ['teinte', 4]] as const) {
-      const attribut = new BufferAttribute(new Float32Array(jetons.length * SOMMETS * composantes), composantes)
-      geometrie.setAttribute(nom, attribut.setUsage(DynamicDrawUsage))
-    }
     // « Opaque » pour Three.js, donc visible dans le verre de la loupe, comme les pages du bazar.
     const matiere = new ShaderMaterial({
       vertexShader: SOMMET, fragmentShader: FRAGMENT, depthWrite: false,
@@ -150,8 +120,10 @@ export class MotsReponse {
       blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
       blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, // l'image reste opaque : la page ne se voit jamais au travers
     })
-    this.objet = new Mesh(geometrie, matiere)
-    this.objet.frustumCulled = false
+    this.objet = new Mesh(creerCases(jetons.length), matiere)
+    this.#fantomes = new Mesh(creerCases(jetons.length), matiere)
+    for (const mots of [this.objet, this.#fantomes]) mots.frustumCulled = false
+    this.objet.add(this.#fantomes)
   }
 
   /** corpsDepart, corpsArrivee : hauteur des lettres à dessiner, en pixels de l'écran. */
@@ -161,9 +133,9 @@ export class MotsReponse {
     if (bleues.length !== this.#jetons.length || enGrand.length !== this.#jetons.length) {
       throw new Error('Les phrases du tri et la réponse n\'ont pas les mêmes mots')
     }
-    this.#versLeGrand = tracer(bleues, enGrand)
-    this.#versLEcran = tracer(enGrand, this.#dansLEcran)
-    const { geometry, material } = this.objet
+    this.#versLeGrand = tracerTrajet(bleues, enGrand)
+    this.#versLEcran = tracerTrajet(enGrand, this.#dansLEcran)
+    const { material } = this.objet
     const depart = dessinerAtlas(this.#ctx, this.#jetons, fonteDeDepart, corps.depart)
     const arrivee = dessinerAtlas(this.#ctx, this.#jetons, fonteDArrivee, corps.arrivee)
     this.#largeurs = { depart: depart.largeurs, arrivee: arrivee.largeurs }
@@ -171,52 +143,88 @@ export class MotsReponse {
       material.uniforms[nom].value?.dispose()
       material.uniforms[nom].value = atlas.texture
     }
-    geometry.setAttribute('uvDepart', new BufferAttribute(depart.uv, 2))
-    geometry.setAttribute('uvArrivee', new BufferAttribute(arrivee.uv, 2))
+    for (const { geometry } of [this.objet, this.#fantomes]) {
+      geometry.setAttribute('uvDepart', new BufferAttribute(depart.uv, 2))
+      geometry.setAttribute('uvArrivee', new BufferAttribute(arrivee.uv, 2))
+    }
   }
 
   /** Hauteur des grandes lettres, en millimètres : sert à choisir la finesse des textures. */
   tailleEnGrand(cadre: Cadre): number { return placerEnGrand(this.#ctx, cadre)[0].taille }
 
-  poser(etat: EtatMots): void {
-    const { position, teinte } = this.objet.geometry.attributes
-    this.objet.material.uniforms.melange.value = etat.range
-    this.#jetons.forEach((jeton, i) => {
-      const { place, opacite } = this.#placer(i, etat)
-      const couleur = this.#teinter(jeton, etat)
-      const largeur = MathUtils.lerp(this.#largeurs.depart[i], this.#largeurs.arrivee[i], etat.range)
-      const [gauche, droite] = [place.x - JEU * place.taille, place.x + (largeur + JEU) * place.taille]
-      const demi = (HAUTEUR_CASE / 2) * place.taille
-      for (let coin = 0; coin < SOMMETS; coin++) {
-        position.setXYZ(i * SOMMETS + coin, coin % 2 ? droite : gauche, place.y + (coin < 2 ? demi : -demi), 0)
-        teinte.setXYZW(i * SOMMETS + coin, couleur.r, couleur.g, couleur.b, opacite)
-      }
-    })
-    position.needsUpdate = true
-    teinte.needsUpdate = true
+  /** L'ordre de dessin suit celui des mots. */
+  ranger(ordre: number): void {
+    for (const mots of [this.objet, this.#fantomes]) mots.renderOrder = ordre
   }
 
-  #placer(i: number, { grandit, range, citations }: EtatMots): { place: PlaceJeton; opacite: number } {
-    const { place, opacite } = range > 0 ? suivre(this.#versLEcran, i, range) : suivre(this.#versLeGrand, i, grandit)
+  poser(etat: EtatMots): void {
+    this.objet.material.uniforms.melange.value = etat.range
+    let partent = false
+    this.#jetons.forEach((jeton, i) => {
+      const { place, opacite, fantome } = this.#placer(i, etat)
+      const couleur = this.#teinter(jeton, etat)
+      const largeur = MathUtils.lerp(this.#largeurs.depart[i], this.#largeurs.arrivee[i], etat.range)
+      remplirCase(this.objet.geometry, i, place, largeur, couleur, opacite)
+      remplirCase(this.#fantomes.geometry, i, fantome?.place ?? place, largeur, couleur, fantome?.opacite ?? 0)
+      partent ||= fantome !== null
+    })
+    this.#fantomes.visible = partent
+    for (const { geometry: { attributes } } of [this.objet, this.#fantomes]) {
+      attributes.position.needsUpdate = true
+      attributes.teinte.needsUpdate = true
+    }
+  }
+
+  #placer(i: number, { grandit, range, citations }: EtatMots): Etape {
+    const etape = range > 0 ? suivre(this.#versLEcran, i, range) : suivre(this.#versLeGrand, i, grandit)
+    const ecart = this.#ecarts[i].reduce((somme, largeur, n) => somme + largeur * citations[n], 0)
+    const place = { ...etape.place, x: etape.place.x + ecart }
     const { sorte, phrase } = this.#jetons[i]
-    if (sorte !== 'citation') return { place, opacite }
+    if (sorte !== 'citation') return { ...etape, place }
     // [n] grossit depuis son milieu, là où le fil s'est rétracté.
     const presence = citations[phrase]
     const taille = place.taille * (0.5 + 0.5 * presence)
-    return { place: { ...place, x: place.x + ((place.taille - taille) * this.#largeurs.arrivee[i]) / 2, taille }, opacite: presence }
+    return { place: { ...place, x: place.x + ((place.taille - taille) * this.#largeurs.arrivee[i]) / 2, taille }, opacite: presence, fantome: null }
   }
 
-  #teinter({ sorte, debut }: Jeton, { grandit, ecrit }: EtatMots): Color {
+  #teinter({ sorte, debut, phrase }: Jeton, { grandit, ecrit, fils }: EtatMots): Color {
     const bleu = new Color(COULEURS.bleuSombre)
     if (sorte === 'citation') return bleu
     const avance = ecrit * (this.#caracteres + CARACTERES_EN_COURS)
     const blanc = MathUtils.clamp((avance - debut) / CARACTERES_EN_COURS, 0, 1)
+    const ailleurs = Math.max(...fils.map((longueur, i) => (i === phrase ? 0 : longueur))) * (1 - fils[phrase])
     return bleu.lerp(new Color(PALEUR), lisser(grandit)).lerp(new Color(COULEURS.trait), blanc)
+      .lerp(new Color(RETRAIT.couleur), ailleurs * RETRAIT.force)
   }
 }
 
-function melanger(a: PlaceJeton, b: PlaceJeton, part: number): PlaceJeton {
-  if (part <= 0) return a
-  if (part >= 1) return b
-  return { ligne: b.ligne, x: MathUtils.lerp(a.x, b.x, part), y: MathUtils.lerp(a.y, b.y, part), taille: a.taille * (b.taille / a.taille) ** part }
+/** Pour chaque mot, la place que prend chaque [n] placé avant lui sur sa ligne, espace comprise. */
+function mesurerEcarts(ctx: Contexte, jetons: readonly Jeton[], places: readonly PlaceJeton[]): number[][] {
+  const ecarts = jetons.map(() => [0, 0, 0])
+  jetons.forEach(({ sorte, phrase }, i) => {
+    if (sorte !== 'citation') return
+    const mot = places[i - 1]
+    const finDuMot = mot.x + largeurRelative(ctx, jetons[i - 1].texte, fonteDArrivee('mot')) * mot.taille
+    for (let j = i + 1; j < jetons.length && places[j].ligne === places[i].ligne; j++) ecarts[j][phrase] = places[i + 1].x - finDuMot
+  })
+  return ecarts
+}
+
+function creerCases(nombre: number): BufferGeometry {
+  const geometrie = new BufferGeometry()
+  geometrie.setIndex(Array.from({ length: nombre }, (_, i) => [0, 2, 1, 1, 2, 3].map((coin) => i * SOMMETS + coin)).flat())
+  for (const [nom, composantes] of [['position', 3], ['teinte', 4]] as const) {
+    const attribut = new BufferAttribute(new Float32Array(nombre * SOMMETS * composantes), composantes)
+    geometrie.setAttribute(nom, attribut.setUsage(DynamicDrawUsage))
+  }
+  return geometrie
+}
+
+function remplirCase({ attributes: { position, teinte } }: BufferGeometry, i: number, place: PlaceJeton, largeur: number, couleur: Color, opacite: number): void {
+  const [gauche, droite] = [place.x - JEU * place.taille, place.x + (largeur + JEU) * place.taille]
+  const demi = (HAUTEUR_CASE / 2) * place.taille
+  for (let coin = 0; coin < SOMMETS; coin++) {
+    position.setXYZ(i * SOMMETS + coin, coin % 2 ? droite : gauche, place.y + (coin < 2 ? demi : -demi), 0)
+    teinte.setXYZW(i * SOMMETS + coin, couleur.r, couleur.g, couleur.b, opacite)
+  }
 }

@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Path, type Vector2 } from 'three'
+import { BufferAttribute, BufferGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, Path, type Vector2 } from 'three'
 import { COULEURS } from '../constantes'
 import type { ZonesEcran } from '../surfaces/ecranTriva'
 import { MM_PAR_POINT, pointDeLEcran } from '../vues-porte'
@@ -6,6 +6,7 @@ import { MM_PAR_POINT, pointDeLEcran } from '../vues-porte'
 const LARGEUR = 2.2 * MM_PAR_POINT
 const SEGMENTS = 480
 const INDICES = 6
+const SEGMENTS_ROND = 20
 const RAYON = 5 // points
 const SOUS_LA_LIGNE = 20.5 // points sous le haut de la ligne : comme un trait de stylo sous la phrase
 const MILIEU_NUMERO = 9
@@ -43,9 +44,16 @@ export class FilsReponse {
   readonly objet = new Group()
   readonly matiere = new MeshBasicMaterial({ color: COULEURS.bleuSombre, depthWrite: false })
   readonly #fils: readonly Mesh[]
+  readonly #points: readonly (readonly Vector2[])[]
 
   constructor(zones: ZonesEcran) {
-    this.#fils = COULOIRS.map((_, i) => new Mesh(creerRuban(tracer(zones, i).getSpacedPoints(SEGMENTS)), this.matiere))
+    this.#points = COULOIRS.map((_, i) => tracer(zones, i).getSpacedPoints(SEGMENTS))
+    const rond = new CircleGeometry(LARGEUR / 2, SEGMENTS_ROND)
+    this.#fils = this.#points.map((points) => {
+      const [naissance, pointe] = [new Mesh(rond, this.matiere), new Mesh(rond, this.matiere)] // les deux bouts du fil sont ronds
+      naissance.position.set(points[0].x, points[0].y, 0)
+      return new Mesh(creerRuban(points), this.matiere).add(naissance, pointe)
+    })
     this.objet.add(...this.#fils)
   }
 
@@ -55,6 +63,8 @@ export class FilsReponse {
       const segments = Math.round(longueurs[i] * SEGMENTS)
       fil.visible = segments > 0
       fil.geometry.setDrawRange(0, segments * INDICES)
+      const { x, y } = this.#points[i][segments]
+      fil.children[1].position.set(x, y, 0)
     })
   }
 }

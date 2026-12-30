@@ -1,4 +1,4 @@
-import { ShaderChunk, type MeshPhysicalMaterial } from 'three'
+import { ShaderChunk, type IUniform, type MeshPhysicalMaterial } from 'three'
 
 const RAYON = 0.041 // mètres : voir modeles/cle.sculta
 /** Tranche du verre : son biseau, en part du rayon (début net, puis plus dense jusqu'à l'anneau) ; lumière qu'il retient ; teinte. */
@@ -21,25 +21,44 @@ for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++)
   somme += textureLod(transmissionSamplerMap, vec2(lieux[x].x, lieux[y].y) / transmissionSamplerSize, 0.0) * poids[x].x * poids[y].y;
 return clamp(somme, 0.0, 1.0);`
 
-function lireNet(fragment: string): string {
+/** Pendant l'examen : agrandit droit autour du centre, un peu moins vers le bord, comme une vraie loupe de lecture. */
+const LOUPE_DE_LECTURE = `float bord = dot(vDisque, vDisque);
+vec2 droit = centre + (gl_FragCoord.xy / toile - centre) * mix(0.6, 0.78, bord * bord);
+fragCoord = (mix(fragCoord, droit, grossit) - carre.xy) / carre.zw;
+`
+const REGLAGES_DE_LECTURE = `uniform vec4 carre;
+uniform vec2 centre;
+uniform vec2 toile;
+uniform float grossit;
+`
+const SIGNATURE = 'vec4 getTransmissionSample( const in vec2 fragCoord,'
+
+function lireNet(fragment: string, lecture: boolean): string {
   const morceau = ShaderChunk.transmission_pars_fragment
-  if (!morceau.includes(LECTURE_DOUCE)) throw new Error('Three a changé sa lecture du verre : revoir matiere-verre.ts')
-  return fragment.replace('#include <transmission_pars_fragment>', morceau.replace(LECTURE_DOUCE, LECTURE_NETTE))
+  if (!morceau.includes(LECTURE_DOUCE) || !morceau.includes(SIGNATURE)) throw new Error('Three a changé sa lecture du verre : revoir matiere-verre.ts')
+  const net = lecture
+    ? REGLAGES_DE_LECTURE + morceau.replace(SIGNATURE, 'vec4 getTransmissionSample( in vec2 fragCoord,').replace(LECTURE_DOUCE, LOUPE_DE_LECTURE + LECTURE_NETTE)
+    : morceau.replace(LECTURE_DOUCE, LECTURE_NETTE)
+  return fragment.replace('#include <transmission_pars_fragment>', net)
 }
+
+/** « entier » : déforme l'image entière. « lecture » : l'examen de près (verre-lecture.ts). « simple » : verre léger des appareils modestes. */
+export type GenreDeVerre = 'entier' | 'lecture' | 'simple'
 
 /**
  * Un vrai verre se devine à son bord : en s'inclinant, il laisse passer moins de lumière.
- * Même calcul pour le verre qui déforme et pour le verre léger des appareils modestes.
+ * Même calcul pour les trois verres.
  */
-export function graverTranche(verre: MeshPhysicalMaterial, deforme: boolean): void {
+export function graverTranche(verre: MeshPhysicalMaterial, genre: GenreDeVerre, reglages: Record<string, IUniform> = {}): void {
   verre.onBeforeCompile = (programme) => {
+    Object.assign(programme.uniforms, reglages)
     programme.vertexShader = programme.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vDisque;')
       .replace('#include <project_vertex>', `#include <project_vertex>\nvDisque = position.xy / ${RAYON};`)
     programme.fragmentShader = programme.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vDisque;')
     const tranche = `float tranche = smoothstep(${TRANCHE.debut}, ${TRANCHE.fin}, length(vDisque)) * ${TRANCHE.force} + smoothstep(${TRANCHE.fin}, 1.0, length(vDisque)) * 0.4;`
-    programme.fragmentShader = deforme
-      ? lireNet(programme.fragmentShader).replace('#include <transmission_fragment>', `#include <transmission_fragment>
+    programme.fragmentShader = genre !== 'simple'
+      ? lireNet(programme.fragmentShader, genre === 'lecture').replace('#include <transmission_fragment>', `#include <transmission_fragment>
 ${tranche}
 totalDiffuse *= mix(vec3(1.0), ${TRANCHE.teinte}, tranche * 2.0);`)
       : programme.fragmentShader.replace('#include <opaque_fragment>', `${tranche}
@@ -47,5 +66,5 @@ outgoingLight = mix(outgoingLight, ${TRANCHE.teinte} * 0.7, tranche * 2.0);
 diffuseColor.a = max(diffuseColor.a, tranche);
 #include <opaque_fragment>`)
   }
-  verre.customProgramCacheKey = () => `verre-${deforme}`
+  verre.customProgramCacheKey = () => `verre-${genre}`
 }

@@ -4,7 +4,8 @@ import { ecrire, mesurer, police, type Contexte, type Rect, type TexteDessine } 
 
 export const CORPS = { fonte: police(17), couleur: '#ffffff', interligne: 22 } as const;
 export const CITATION = { fonte: police(13, 500), couleur: '#0a84ff', interligne: 22 } as const;
-const ESPACE_FINE = '\u202f';
+/** La citation descend un peu sous la ligne, comme dans l'app. */
+export const DESCENTE_CITATION = 0.8;
 
 interface Fragment {
   readonly texte: string;
@@ -43,8 +44,8 @@ function mots(): Morceau[][] {
 }
 
 const styleDe = (m: Morceau) => (m.citation ? CITATION : CORPS);
-/** L'espace fine qui précède [n] est à la taille du corps, comme sur la capture. */
-const largeurEspaceFine = (ctx: Contexte): number => mesurer(ctx, ESPACE_FINE, CORPS.fonte);
+/** L'espace insécable qui précède [n] a la largeur d'une espace ordinaire du corps : relevé sur la capture. */
+const espaceAvantCitation = (ctx: Contexte): number => mesurer(ctx, ' ', CORPS.fonte);
 
 function disposer(ctx: Contexte, largeurMax: number): { fragments: Fragment[]; caracteres: number } {
   const espace = mesurer(ctx, ' ', CORPS.fonte);
@@ -53,7 +54,7 @@ function disposer(ctx: Contexte, largeurMax: number): { fragments: Fragment[]; c
   let ligne = 0;
   let debut = 0;
   for (const mot of mots()) {
-    const largeurs = mot.map((m) => mesurer(ctx, m.texte, styleDe(m).fonte) + (m.citation ? largeurEspaceFine(ctx) : 0));
+    const largeurs = mot.map((m) => mesurer(ctx, m.texte, styleDe(m).fonte) + (m.citation ? espaceAvantCitation(ctx) : 0));
     const largeur = largeurs.reduce((a, b) => a + b, 0);
     if (x > 0 && x + espace + largeur > largeurMax) {
       x = 0;
@@ -62,8 +63,8 @@ function disposer(ctx: Contexte, largeurMax: number): { fragments: Fragment[]; c
       x += espace;
     }
     mot.forEach((m, i) => {
-      // La citation est posée après son espace fine.
-      fragments.push({ ...m, x: m.citation ? x + largeurEspaceFine(ctx) : x, ligne, debut });
+      // La citation est posée après son espace.
+      fragments.push({ ...m, x: m.citation ? x + espaceAvantCitation(ctx) : x, ligne, debut });
       x += largeurs[i] ?? 0;
       debut += m.texte.length;
     });
@@ -106,7 +107,7 @@ export function ecrireReponse(
     if (f.debut >= visibles || (f.citation && !options.citations)) continue;
     const place = {
       x: origine.x + f.x,
-      y: origine.y + f.ligne * CORPS.interligne,
+      y: origine.y + f.ligne * CORPS.interligne + (f.citation ? DESCENTE_CITATION : 0),
       largeurMax: origine.largeurMax - f.x,
     };
     ecrire(ctx, journal, f.texte.slice(0, visibles - f.debut), styleDe(f), place);

@@ -1,9 +1,10 @@
 import {
-  CustomBlending, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  CustomBlending, Group, MathUtils, Mesh, MeshBasicMaterial,
   OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, SrcAlphaFactor, SRGBColorSpace, Vector3, ZeroFactor, type CanvasTexture, type Material, type Object3D,
 } from 'three'
 import type { PriseDeVue } from './cadrages'
 import { ORDRE, PORTE } from './constantes'
+import { Chassis } from './iphone-chassis'
 import { chargerModele, trouverPiece } from './modeles'
 import { creerTexture } from './plaque'
 import type { Porte } from './porte'
@@ -56,6 +57,10 @@ export interface EtatIphone {
   readonly arrondi: number
   /** 0 : bloc noir. 1 : tranche en métal. */
   readonly metal: number
+  /** Le trait de la porte glisse vers le bord et devient l'arête de métal. */
+  readonly bord: number
+  /** Reflet sur la vitre, quand l'iPhone tourne. */
+  readonly vitre: number
   /** Les boutons sortent de la tranche. */
   readonly boutons: number
   /** L'écran éteint recouvre le battant et sa serrure. */
@@ -64,8 +69,8 @@ export interface EtatIphone {
   readonly allume: number
 }
 
-export const PORTE_SIMPLE: EtatIphone = { arrondi: 0, metal: 0, boutons: 0, ecran: 0, allume: 0 }
-export const IPHONE_COMPLET: EtatIphone = { arrondi: 1, metal: 1, boutons: 1, ecran: 1, allume: 1 }
+export const PORTE_SIMPLE: EtatIphone = { arrondi: 0, metal: 0, bord: 0, vitre: 0, boutons: 0, ecran: 0, allume: 0 }
+export const IPHONE_COMPLET: EtatIphone = { arrondi: 1, metal: 1, bord: 1, vitre: 0, boutons: 1, ecran: 1, allume: 1 }
 
 /** Ce que la porte gagne pour devenir un iPhone. Une scène qui s'en sert appelle « poser » à chaque image et « ranger » en partant. */
 export class Iphone {
@@ -73,15 +78,15 @@ export class Iphone {
   /** L'écran, 402 x 874 points, calé dans l'ouverture ; « montrer » change son contenu. */
   readonly ecran: Mesh<PlaneGeometry, MeshBasicMaterial>
   readonly #porte: Porte
+  readonly #chassis = new Chassis()
   readonly #boutons: readonly Mesh[]
   readonly #textures = new WeakMap<HTMLCanvasElement, CanvasTexture>()
 
   private constructor(porte: Porte, modele: Object3D) {
     this.#porte = porte
-    const metal = new MeshStandardMaterial({ color: '#c7c7cc', metalness: 0.9, roughness: 0.35 })
     this.#boutons = BOUTONS.map((nom) => {
       const bouton = trouverPiece(modele, nom)
-      bouton.material = metal
+      bouton.material = this.#chassis.metalDesBoutons
       bouton.renderOrder = ORDRE.cadre
       return bouton
     })
@@ -93,7 +98,7 @@ export class Iphone {
     this.ecran.position.set(0, OUVERTURE.centre, 0)
     this.ecran.renderOrder = ORDRE_ECRAN
     porte.garderDedans(this.ecran.material)
-    this.objet.add(modele, this.ecran)
+    this.objet.add(modele, this.ecran, this.#chassis.objet)
     this.ranger()
   }
 
@@ -129,6 +134,7 @@ export class Iphone {
     this.objet.visible = true
     this.#porte.reglerRayon(etat.arrondi * RAYON_IPHONE)
     this.#porte.reglerTranche(etat.metal)
+    this.#chassis.poser({ rayon: etat.arrondi * RAYON_IPHONE, metal: etat.metal, bord: etat.bord, vitre: etat.vitre })
     this.#boutons.forEach((bouton) => {
       bouton.visible = etat.boutons > 0
       const vers = bouton.name === 'marche' ? -1 : 1 // en mètres, comme le modèle
