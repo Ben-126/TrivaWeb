@@ -10,6 +10,8 @@ const ECLAT = 0.4
 const RUGOSITE = 0.4
 const EPAISSEUR_VERRE = 0.03 // en mètres, comme le modèle
 const ECLAT_VERRE = 0.6
+/** Indice et décalage du verre : au repos il déforme à peine ; pour examiner, il grossit et reste plus net. */
+const VERRE = { indiceRepos: 1.5, indiceExamen: 1.12, decalageRepos: EPAISSEUR_VERRE / 3, decalageExamen: 0.085 } as const
 const OPACITE_VERRE_SIMPLE = 0.12
 const ANGLE_DENTS = Math.PI / 4
 /** Point du manche d'où sort chaque dent, en mètres (voir modeles/cle.sculta). */
@@ -107,6 +109,19 @@ export class Loupe {
 
   reglerVerre(vrai: boolean): void {
     this.#verre.material = vrai ? this.#vraiVerre : this.#verreSimple
+  }
+
+  /** 0 : le verre de tous les jours. 1 : il grossit nettement ce qu'elle examine. Remis à 0 avant chaque image. */
+  reglerGrossissement(part: number): void {
+    const indice = MathUtils.lerp(VERRE.indiceRepos, VERRE.indiceExamen, part)
+    this.#vraiVerre.ior = indice
+    this.#vraiVerre.thickness = MathUtils.lerp(VERRE.decalageRepos, VERRE.decalageExamen, part) / (1 - 1 / indice)
+  }
+
+  /** Force des reflets de la pièce sur le verre. Remise à 1 avant chaque image. */
+  reglerEclat(part: number): void {
+    this.#vraiVerre.specularIntensity = ECLAT_VERRE * part
+    this.#verreSimple.specularIntensity = part
   }
 
   /** Respire et se penche, d'après l'heure seulement : rien ne s'accumule. */

@@ -21,6 +21,8 @@ export interface SceneFilm {
   cadrer(cadre: Cadre): void
   /** Appelé à chaque image pour la scène en cours seulement. « temps » en secondes. */
   actualiser(temps: number): void
+  /** Facultatif : appelé à chaque image de la scène précédente, pour laisser deviner la suite. */
+  annoncer?(temps: number): void
   /** Montre ou cache les objets propres à la scène. */
   afficher(visible: boolean): void
 }

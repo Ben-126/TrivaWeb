@@ -26,6 +26,11 @@ export function tailleDuPixel(camera: PerspectiveCamera, hauteur: number, distan
   return (2 * distance * Math.tan(MathUtils.degToRad(camera.fov) / 2)) / hauteur
 }
 
+/** Écart entre le centre de l'image et l'axe de la caméra, en pixels CSS (voir PriseDeVue.axe). */
+export function axeEnPixels(camera: PerspectiveCamera, hauteur: number): number {
+  return camera.view?.enabled ? -camera.view.offsetX * camera.aspect * hauteur : 0
+}
+
 export interface PlaceEcran {
   /** Pixels CSS depuis le centre de l'image, y vers le haut. */
   readonly x: number
@@ -37,6 +42,6 @@ export interface PlaceEcran {
 /** Pose qui tient à cet endroit de l'écran, face à la caméra. */
 export function poseEcran(camera: PerspectiveCamera, hauteur: number, place: PlaceEcran, distance: number): Pose {
   const pixel = tailleDuPixel(camera, hauteur, distance)
-  const position = new Vector3(place.x * pixel, place.y * pixel, -distance).applyQuaternion(camera.quaternion).add(camera.position)
+  const position = new Vector3((place.x - axeEnPixels(camera, hauteur)) * pixel, place.y * pixel, -distance).applyQuaternion(camera.quaternion).add(camera.position)
   return { position, orientation: camera.quaternion.clone(), echelle: place.echelle * pixel }
 }

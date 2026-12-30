@@ -1,7 +1,7 @@
 import { Color, Group, PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { COULEURS } from './constantes'
-import { tailleDuPixel } from './poses'
+import { axeEnPixels, tailleDuPixel } from './poses'
 import type { Qualite } from './qualite'
 import type { Cadre } from './types'
 
@@ -65,8 +65,9 @@ export class Moteur {
 
   rendre(): void {
     this.camera.updateProjectionMatrix()
-    this.ecran.position.z = -DISTANCE_ECRAN
-    this.ecran.scale.setScalar(tailleDuPixel(this.camera, this.#cadre.hauteur, DISTANCE_ECRAN))
+    const pixel = tailleDuPixel(this.camera, this.#cadre.hauteur, DISTANCE_ECRAN)
+    this.ecran.position.set(-axeEnPixels(this.camera, this.#cadre.hauteur) * pixel, 0, -DISTANCE_ECRAN)
+    this.ecran.scale.setScalar(pixel)
     this.rendu.render(this.scene, this.camera)
   }
 

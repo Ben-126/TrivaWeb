@@ -32,16 +32,18 @@ const FLOTTANTES: readonly Flottante[] = [
 ]
 const FORCE = { loin: 0.24, pres: 0.52 }
 const FLOU_MAX = 3.2
+/** D'où vient la loupe, en part de l'image depuis sa place : de la droite, par le haut (ordinateur) ou par le bas (téléphone). */
+const ARRIVEE = { large: { x: 0.75, y: 1.1 }, haut: { x: 0.75, y: -0.3 } }
 const QUESTION_DEPART = { echelle: 0.36, force: 0.5 }
 
 /** Scène 1 : des questions flottent, l'une grandit toute seule ; à côté, une simple loupe. */
 export class SceneQuestions implements SceneFilm {
   readonly nom = 'questions'
-  readonly duree = 3
+  readonly duree = 3.6
   readonly textes = [QUESTION, ...FLOTTANTES.map(({ texte }) => texte)]
   readonly #groupe = new Group()
   readonly #flottantes = FLOTTANTES.map((modele) => ({ modele, texte: new TexteEcran() }))
-  readonly #etat = { eloignement: 0, grandit: 0, arrivee: 0, lecture: 0 }
+  readonly #etat = { eloignement: 0, grandit: 0, arrivee: 0 }
   #disposition: Disposition | null = null
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
@@ -56,9 +58,8 @@ export class SceneQuestions implements SceneFilm {
   animer(timeline: gsap.core.Timeline, debut: number): void {
     timeline
       .to(this.#etat, { grandit: 1, duration: 1.5, ease: 'power2.inOut' }, debut + 0.3)
-      .to(this.#etat, { eloignement: 1, duration: 1.9, ease: 'power1.in' }, debut + 0.6)
-      .to(this.#etat, { arrivee: 1, duration: 0.9, ease: 'power2.out' }, debut + 0.75)
-      .to(this.#etat, { lecture: 1, duration: 1.1, ease: 'power2.inOut' }, debut + 1.6)
+      .to(this.#etat, { eloignement: 1, duration: 2.3, ease: 'power1.in' }, debut + 0.6)
+      .to(this.#etat, { arrivee: 1, duration: 1.5, ease: 'power2.out' }, debut + 0.7)
   }
 
   cadrer(cadre: Cadre): void {
@@ -89,17 +90,16 @@ export class SceneQuestions implements SceneFilm {
     )
     this.#placerFlottantes(temps, cadre)
 
-    // La loupe arrive par la droite, glisse sur la question comme pour la lire, puis se range à côté.
+    // La loupe arrive une seule fois, d'une courbe qui se couche en se posant, et attend à côté de la question.
     const { loupe: repos } = disposition
-    const passage = Math.sin(Math.PI * Math.min(e.lecture, 1))
     const entree = 1 - e.arrivee
-    const glisse = cadre.portrait ? { x: 0.05 * cadre.largeur, y: place.y - repos.y } : { x: -question.largeur * 0.3, y: 0 }
+    const origine = cadre.portrait ? ARRIVEE.haut : ARRIVEE.large
     loupe.poser(poseEcran(camera, cadre.hauteur, {
-      x: repos.x + entree * cadre.largeur * 0.75 + passage * glisse.x,
-      y: repos.y + entree * cadre.hauteur * 0.12 + passage * glisse.y,
+      x: repos.x + entree * cadre.largeur * origine.x,
+      y: repos.y + entree ** 2 * cadre.hauteur * origine.y,
       echelle: repos.echelle,
     }, DISTANCE_LOUPE))
-    loupe.objet.rotateZ(entree * -0.7 + passage * 0.12)
+    loupe.objet.rotateZ(entree * -0.7)
     loupe.reglerDents(0)
     loupe.reglerNuit(0)
     loupe.reglerVie(1)

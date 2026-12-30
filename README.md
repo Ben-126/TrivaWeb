@@ -42,8 +42,8 @@ L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En 
 
 - [x] Scénario, storyboard et textes
 - [x] Base technique et modèle 3D de la loupe
-- [ ] Test technique : la loupe en verre et la porte
-- [ ] Le film en entier, pour régler le rythme
+- [x] Test technique : la loupe en verre et la porte
+- [x] Le film en entier, en brouillon, au bon rythme
 - [ ] Les scènes finales
 - [ ] L'app à toucher, et la suite de la page
 - [ ] Finitions : téléphone, animations réduites, vitesse de chargement
@@ -55,7 +55,7 @@ L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En 
 |---|---|
 | [Three.js](https://threejs.org) | la 3D, dont le verre de la loupe |
 | [GSAP et ScrollTrigger](https://gsap.com) | le film qui suit le défilement |
-| [Sculta](https://github.com/wrong-nebula/sculta) | le modèle 3D de la loupe, écrit en code |
+| [Sculta](https://github.com/wrong-nebula/sculta) | les modèles 3D de la loupe, de la serrure et de l'iPhone, écrits en code |
 | [Vite](https://vite.dev) et TypeScript | le développement et la version publiée |
 | [Vercel](https://vercel.com) | l'hébergement |
 
@@ -80,7 +80,7 @@ npm run dev
 
 ```
 src/       le code du site
-modeles/   la loupe en 3D, version modifiable
+modeles/   les modèles 3D, version modifiable
 public/    les fichiers servis tels quels : icônes, modèles 3D prêts à l'emploi
 ```
 

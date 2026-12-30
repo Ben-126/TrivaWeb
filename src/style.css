@@ -1,16 +1,113 @@
+:root {
+  --encre: #1c1c1e;
+  --gris: #6e6e73;
+  --bord: 16px;
+}
+
 body {
   margin: 0;
   background: #fff;
-  color: #000;
-  font-family: system-ui, sans-serif;
+  color: var(--encre);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior: none; /* le film s'arrête net sur l'iPhone verrouillé, sans rebond */
+  -webkit-text-size-adjust: 100%;
 }
 
-main {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
+#scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  display: block;
+  transition: opacity 0.25s ease;
 }
 
-h1 {
-  color: #007aff; /* le bleu de Triva */
+#scene.efface {
+  opacity: 0;
+}
+
+#piste {
+  user-select: none;
+  -webkit-user-select: none; /* tirer l'écran à la souris ne sélectionne rien */
+}
+
+/* La cible fait 44 px de haut ; la capsule visible, dessinée derrière le mot, est plus petite. */
+#passer {
+  position: fixed;
+  z-index: 1;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(var(--bord) - 6px + env(safe-area-inset-right));
+  min-width: 44px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 500 13px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#passer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px 6px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 15px;
+  background: rgb(28 28 30 / 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+#passer:hover::before {
+  background: rgb(28 28 30 / 0.9);
+}
+
+#passer:focus-visible {
+  outline: none;
+}
+
+#passer:focus-visible::before {
+  outline: 3px solid #007aff;
+  outline-offset: 2px;
+}
+
+#credit {
+  position: fixed;
+  left: var(--bord);
+  right: var(--bord);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  margin: 0;
+  color: var(--gris);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#panne,
+.message {
+  box-sizing: border-box;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 40vh 24px 24px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.pour-lecteurs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

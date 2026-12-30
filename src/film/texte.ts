@@ -18,6 +18,9 @@ export interface MiseEnPage {
   readonly taille: number
   readonly flou?: number
   readonly graisse?: number
+  /** Espace entre les lettres, en cadratins ; serré par défaut. */
+  readonly approche?: number
+  readonly interligne?: number
 }
 
 export interface Rectangle { readonly x: number; readonly y: number; readonly largeur: number; readonly hauteur: number }
@@ -30,7 +33,7 @@ function creerDessin(toile: HTMLCanvasElement): CanvasRenderingContext2D {
 
 function reglerPolice(dessin: CanvasRenderingContext2D, page: MiseEnPage, densite: number): void {
   dessin.font = `${page.graisse ?? GRAISSE} ${page.taille * densite}px ${POLICE}`
-  if ('letterSpacing' in dessin) dessin.letterSpacing = `${page.taille * densite * APPROCHE}px`
+  if ('letterSpacing' in dessin) dessin.letterSpacing = `${page.taille * densite * (page.approche ?? APPROCHE)}px`
   dessin.textAlign = 'center'
   dessin.textBaseline = 'middle'
 }
@@ -67,7 +70,7 @@ export class TexteEcran {
     const flou = page.flou ?? 0
     const marge = page.taille * MARGE + flou * 2
     this.#largeurTexte = Math.max(...page.lignes.map((ligne) => dessin.measureText(ligne).width)) / densite
-    this.#hauteurTexte = page.taille * INTERLIGNE * page.lignes.length
+    this.#hauteurTexte = page.taille * (page.interligne ?? INTERLIGNE) * page.lignes.length
     toile.width = Math.ceil((this.#largeurTexte + marge * 2) * densite)
     toile.height = Math.ceil((this.#hauteurTexte + marge * 2) * densite)
     this.#ecrire(dessin, toile, page, densite)
@@ -118,9 +121,9 @@ export class TexteEcran {
       dessin.shadowBlur = flou * 2
       dessin.shadowOffsetX = LOIN_HORS_TOILE
     }
-    const pas = page.taille * INTERLIGNE * densite
-    // L'approche négative s'ajoute aussi après la dernière lettre : on recentre.
-    const x = toile.width / 2 + (page.taille * densite * APPROCHE) / 2 - (flou > 0 ? LOIN_HORS_TOILE : 0)
+    const pas = page.taille * (page.interligne ?? INTERLIGNE) * densite
+    // L'approche s'ajoute aussi après la dernière lettre : on recentre.
+    const x = toile.width / 2 + (page.taille * densite * (page.approche ?? APPROCHE)) / 2 - (flou > 0 ? LOIN_HORS_TOILE : 0)
     page.lignes.forEach((ligne, i) => {
       dessin.fillText(ligne, x, toile.height / 2 + (i - (page.lignes.length - 1) / 2) * pas)
     })

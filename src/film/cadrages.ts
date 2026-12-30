@@ -9,6 +9,8 @@ export interface PriseDeVue {
   readonly position: Vector3
   readonly cible: Vector3
   readonly champ: number
+  /** Où tombe l'axe de la caméra, en part de la largeur depuis le centre : décale l'image sans pencher la porte. */
+  readonly axe?: number
 }
 
 const HAUT = new Vector3(0, 1, 0)
@@ -19,6 +21,7 @@ export function melangerVues(depart: PriseDeVue, arrivee: PriseDeVue, part: numb
     position: depart.position.clone().lerp(arrivee.position, part),
     cible: depart.cible.clone().lerp(arrivee.cible, regard),
     champ: MathUtils.lerp(depart.champ, arrivee.champ, part),
+    axe: MathUtils.lerp(depart.axe ?? 0, arrivee.axe ?? 0, part),
   }
 }
 
@@ -26,6 +29,7 @@ export function appliquerVue(camera: PerspectiveCamera, vue: PriseDeVue): void {
   camera.position.copy(vue.position)
   camera.quaternion.setFromRotationMatrix(new Matrix4().lookAt(vue.position, vue.cible, HAUT))
   camera.fov = vue.champ
+  camera.view = vue.axe ? { enabled: true, fullWidth: 1, fullHeight: 1, offsetX: -vue.axe, offsetY: 0, width: 1, height: 1 } : null
 }
 
 /** Vue d'en bas : la porte est haute comme un immeuble. */
@@ -40,7 +44,7 @@ export function vueSerrure({ portrait }: Cadre): PriseDeVue {
   const autour = (x: number, y: number, z: number): Vector3 => SERRURE.clone().add(new Vector3(x, y, z))
   return portrait
     ? { position: autour(-16, 6, 48), cible: autour(3.2, 0, 2), champ: 42 }
-    : { position: autour(-14, 5, 24), cible: autour(4.5, 0, 2), champ: 38 }
+    : { position: autour(-14, 5, 24), cible: autour(4.5, -1.8, 2), champ: 38 }
 }
 
 const ENTREE = {

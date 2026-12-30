@@ -22,6 +22,7 @@ const DEMI_BATTANT = PORTE.largeur / 2 - RETRAIT_BATTANT
 const FACE_OUVERTE = '#1c1c1e' // le battant prend à peine la lumière du dehors en tournant
 const LISERE_OUVERT = '#8e8e93' // son bord accroche la lumière : on voit le battant tourner
 const RAYON_ECART_MINIMAL = 0.02
+const METAL = '#a1a1a6' // tranche de l'iPhone, quand la porte en devient un
 
 /** Centre de la serrure, porte fermée : à droite, à mi-hauteur. */
 export const SERRURE = new Vector3(DEMI_BATTANT - 6, PORTE.hauteur / 2, 0)
@@ -34,7 +35,9 @@ export const SERRURE = new Vector3(DEMI_BATTANT - 6, PORTE.hauteur / 2, 0)
 export class Porte {
   readonly objet = new Group()
   readonly #sol = [new Plane(new Vector3(0, 1, 0), 0)] // cache ce qui est encore sous le sol
-  readonly #cadre = new Mesh(undefined, [this.#noir(COULEURS.noir), this.#noir(COULEURS.tranche)])
+  // Noire et sans reflet pour la porte ; en métal éclairé pour l'iPhone.
+  readonly #tranche = new MeshStandardMaterial({ color: COULEURS.noir, roughness: 0.35, clippingPlanes: this.#sol })
+  readonly #cadre = new Mesh(undefined, [this.#noir(COULEURS.noir), this.#tranche])
   readonly #ouverture = new Mesh(undefined, this.#noir(COULEURS.noir))
   readonly #trait = new Mesh(undefined, this.#noir(COULEURS.trait))
   readonly #charniere = new Group()
@@ -60,17 +63,23 @@ export class Porte {
     this.#lisere.position.x = DEMI_BATTANT
     this.#trait.renderOrder = ORDRE.trait
     this.#trait.position.z = 0.02
+    // De loin, 0,02 mm ne suffit plus à départager le trait et le cadre.
+    this.#trait.material.polygonOffset = true
+    this.#trait.material.polygonOffsetFactor = -4
+    this.#trait.material.polygonOffsetUnits = -4
     this.#charniere.position.x = -DEMI_BATTANT
     this.#battant.position.set(DEMI_BATTANT, 0, -EPAISSEUR_BATTANT - 0.02)
     trouverPiece(serrure, 'plaque').material = this.#face
     trouverPiece(serrure, 'paroi').material = this.#paroi
     trouverPiece(serrure, 'fond').material = this.#lumiere
-    serrure.traverse((piece) => { piece.renderOrder = ORDRE.dedans })
+    // Seulement les pièces : l'ordre d'un groupe passerait avant celui de tous les autres objets.
+    serrure.traverse((piece) => { if (piece instanceof Mesh) piece.renderOrder = ORDRE.dedans })
     serrure.position.set(SERRURE.x + DEMI_BATTANT, SERRURE.y, 0)
     this.#charniere.add(this.#battant, this.#lisere, serrure)
     this.objet.add(this.#cadre, this.#ouverture, this.#trait, this.#charniere)
     for (const matiere of [this.#face, this.#lisere.material, this.#paroi, this.#lumiere]) this.garderDedans(matiere)
     this.reglerRayon(0)
+    this.reglerTranche(0)
   }
 
   static async charger(): Promise<Porte> {
@@ -108,6 +117,14 @@ export class Porte {
     this.#remplacer(this.#trait, new ShapeGeometry(trouer(tracer(BORD), RETRAIT_BATTANT), SEGMENTS_COINS))
     this.#remplacer(this.#lisere, new ShapeGeometry(trouer(tracer(RETRAIT_BATTANT), RETRAIT_BATTANT + TRAIT), SEGMENTS_COINS))
     this.#remplacer(this.#battant, new ExtrudeGeometry(this.#percer(tracer(RETRAIT_BATTANT)), { depth: EPAISSEUR_BATTANT, bevelEnabled: false, curveSegments: SEGMENTS_COINS }))
+  }
+
+  /** 0 : tranche noire et mate de la porte. 1 : métal de l'iPhone. */
+  reglerTranche(metal: number): void {
+    this.#tranche.color.set(COULEURS.noir).lerp(new Color(METAL), metal)
+    this.#tranche.emissive.set(COULEURS.tranche).multiplyScalar(1 - metal)
+    this.#tranche.metalness = 0.9 * metal
+    this.#tranche.envMapIntensity = metal
   }
 
   /** Cette matière ne se verra qu'à travers l'ouverture, tant que la caméra est dehors. */

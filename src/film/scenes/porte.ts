@@ -8,17 +8,16 @@ import { CLE } from '../loupe'
 import type { Moteur } from '../moteur'
 import { SERRURE } from '../porte'
 import { creerPose, melangerPoses, poseEcran, type Pose } from '../poses'
+import { TrajetLoupe } from '../trajet'
 import type { Cadre, SceneFilm } from '../types'
 import { DISTANCE_LOUPE, QUESTION } from './questions'
 
-const ECHELLE_CLE = 0.07 // ses dents entrent dans la serrure
-const ECHELLE_PIED = 0.045 // minuscule au pied de la porte
-const SAUTS = 3
+export const ECHELLE_CLE = 0.07 // ses dents entrent dans la serrure
 const DISTANCE_DEDANS = 30
 const SEUIL_DEDANS = 1.5 // l'ouverture remplit alors toute l'image : le changement de fond ne se voit pas
 
 /** Oriente la clé vers la porte, dents en bas. Dans le modèle, le manche va vers (1,-1,0) et les dents vers (1,1,0). */
-function orientationSerrure(): Quaternion {
+export function orientationSerrure(): Quaternion {
   const r = Math.SQRT1_2
   const modele = new Matrix4().makeBasis(new Vector3(r, -r, 0), new Vector3(r, r, 0), new Vector3(0, 0, 1))
   const monde = new Matrix4().makeBasis(new Vector3(0, 0, -1), new Vector3(0, -1, 0), new Vector3(-1, 0, 0))
@@ -31,13 +30,14 @@ export class ScenePorte implements SceneFilm {
   readonly duree = 10
   readonly textes: readonly string[] = [QUESTION]
   readonly #etat = {
-    porte: 0, sol: 0, descente: 0, montee: 0, approche: 0, question: 1, demiTour: 0, dents: 0,
+    porte: 0, sol: 0, vol: 0, approche: 0, question: 1, demiTour: 0, dents: 0,
     presente: 0, insere: 0, tour: 0, ouverture: 0, entree: 0, avance: 0, envol: 0,
   }
   readonly #versSerrure = orientationSerrure()
   readonly #moteur: Moteur
   readonly #acteurs: Acteurs
   #disposition: Disposition | null = null
+  #trajet: TrajetLoupe | null = null
 
   constructor(moteur: Moteur, acteurs: Acteurs) {
     this.#moteur = moteur
@@ -52,12 +52,11 @@ export class ScenePorte implements SceneFilm {
     timeline
       .to(e, { sol: 1, duration: 0.6, ease: 'none' }, debut)
       .to(e, { porte: 1, duration: 1.7, ease: 'power2.inOut' }, debut + 0.15)
-      .to(e, { descente: 1, duration: 1.3, ease: 'power2.inOut' }, debut + 0.5)
-      .to(e, { montee: 1, duration: 1.6, ease: 'power1.inOut' }, debut + 1.95)
+      .to(e, { vol: 1, duration: 3.4, ease: 'sine.inOut' }, debut + 1.1)
       .to(e, { question: 0, duration: 0.5, ease: 'none' }, debut + 3.2)
-      .to(e, { approche: 1, duration: 1.4, ease: 'power2.inOut' }, debut + 3.0)
-      .to(e, { demiTour: 1, duration: 0.8, ease: 'power2.inOut' }, debut + 4.1)
-      .to(e, { dents: 1, duration: 0.6, ease: 'power2.out' }, debut + 4.55)
+      .to(e, { approche: 1, duration: 2, ease: 'power2.inOut' }, debut + 2.5)
+      .to(e, { demiTour: 1, duration: 0.8, ease: 'power2.inOut' }, debut + 4.25)
+      .to(e, { dents: 1, duration: 0.55, ease: 'power2.out' }, debut + 4.7)
       .to(e, { presente: 1, duration: 0.7, ease: 'power2.inOut' }, debut + 5.4)
       .to(e, { insere: 1, duration: 0.4, ease: 'power2.in' }, debut + 6.1)
       .to(e, { tour: 1, duration: 0.5, ease: 'power2.inOut' }, debut + 6.55)
@@ -68,16 +67,19 @@ export class ScenePorte implements SceneFilm {
   }
 
   cadrer(cadre: Cadre): void {
-    this.#disposition = disposer(cadre)
+    const disposition = disposer(cadre)
+    const position = SERRURE.clone().add(new Vector3(cadre.portrait ? 4 : 10, 1, 5))
+    this.#disposition = disposition
+    this.#trajet = new TrajetLoupe(cadre, disposition.loupe, DISTANCE_LOUPE, { position, echelle: ECHELLE_CLE })
   }
 
   actualiser(): void {
-    const disposition = this.#disposition
-    if (!disposition) return
+    const [disposition, trajet] = [this.#disposition, this.#trajet]
+    if (!disposition || !trajet) return
     const { camera, cadre } = this.#moteur
     const { question, porte, sol } = this.#acteurs
     const e = this.#etat
-    // Le regard part avant la caméra : la loupe reste dans l'image pendant qu'elle monte.
+    // Le regard part avant la caméra : la loupe reste dans l'image pendant la fin de son vol.
     const versSerrure = melangerVues(vueDuBas(cadre), vueSerrure(cadre), e.approche, 1 - (1 - e.approche) ** 2)
     appliquerVue(camera, melangerVues(versSerrure, vueEntree(cadre, e.avance), e.entree, e.entree ** 2))
 
@@ -88,21 +90,18 @@ export class ScenePorte implements SceneFilm {
     porte.reglerCameraDedans(dedans)
     sol.regler(dedans ? 0 : e.sol, e.porte)
     question.placer(disposition.question.x, disposition.question.y, 1, e.question)
-    this.#poserLoupe(disposition)
+    this.#poserLoupe(disposition, trajet)
   }
 
   afficher(): void {
     // Tous les objets de cette scène sont partagés : rien à cacher.
   }
 
-  #poserLoupe(disposition: Disposition): void {
+  #poserLoupe(disposition: Disposition, trajet: TrajetLoupe): void {
     const { camera, cadre } = this.#moteur
     const { loupe, porte } = this.#acteurs
     const e = this.#etat
-    let pose = poseEcran(camera, cadre.hauteur, disposition.loupe, DISTANCE_LOUPE)
-    pose = melangerPoses(pose, this.#auPied(), e.descente)
-    pose = melangerPoses(pose, this.#devantSerrure(), e.montee)
-    pose = melangerPoses(pose, this.#dansAxe(CLE.bout + 14), e.presente)
+    let pose = melangerPoses(trajet.poser(e.vol, camera), this.#dansAxe(CLE.bout + 14), e.presente)
     pose = melangerPoses(pose, this.#dansAxe(CLE.debutDents - 3), e.insere)
     if (e.ouverture > 0) {
       const mouvement = porte.mouvementBattant()
@@ -119,18 +118,6 @@ export class ScenePorte implements SceneFilm {
     loupe.reglerDents(e.dents)
     loupe.reglerNuit(e.envol)
     loupe.reglerVie(Math.max(1 - e.presente, e.envol))
-  }
-
-  #auPied(): Pose {
-    return creerPose(new Vector3(6, 5.5, 18), this.#moteur.camera.quaternion.clone(), ECHELLE_PIED)
-  }
-
-  /** Près de la serrure, face à la caméra ; elle y monte par petits bonds. */
-  #devantSerrure(): Pose {
-    const { montee } = this.#etat
-    const bond = Math.abs(Math.sin(montee * Math.PI * SAUTS)) * 3 * (1 - montee)
-    const x = this.#moteur.cadre.portrait ? 4 : 10
-    return creerPose(SERRURE.clone().add(new Vector3(x, 1 + bond, 5)), this.#moteur.camera.quaternion.clone(), ECHELLE_CLE)
   }
 
   /** Clé alignée sur la serrure, le centre de l'anneau à « distance » mm (du modèle) de la porte. */
