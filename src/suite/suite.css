@@ -200,7 +200,8 @@
 
 /* C. La clé voyage */
 .s-voyage {
-  height: 340vh;
+  height: calc(100vh + 240vh * (1 - var(--v-retire, 0))); /* voyage.ts retire ce qui a déjà servi */
+  overflow-anchor: none;
 }
 
 .v-collant {
@@ -276,7 +277,6 @@
 /* Le Mac est ouvert : la partie redevient une page normale. */
 .s-voyage.v-fini {
   height: auto;
-  overflow-anchor: none; /* voyage.ts compense lui-même */
 }
 
 .v-fini .v-collant {

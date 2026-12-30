@@ -12,8 +12,7 @@ const HAUT_COURBE = -90 // pixels au-dessus de la rangée (les tangentes, pas le
 const QUART_DE_TOUR = 90
 const LISSAGE = 0.14 // secondes
 const PRESQUE = 0.0005
-const FINI = 0.995 // le défilement n'atteint pas toujours 1 pile
-const REPOS = 150 // millisecondes sans défilement avant de libérer la page
+const MAC_OUVERT = 0.95 // à partir de là, le voyage est fini : la clé termine son tour toute seule
 
 interface Etape {
   readonly trace: SVGPathElement
@@ -43,7 +42,6 @@ class Voyage implements Partie {
   readonly #cle = creerCle('v-cle')
   readonly #etapes = [creerEtape(1), creerEtape(2)] as const
   readonly #scene: HTMLElement
-  readonly #collant: HTMLElement
   readonly #empile = matchMedia(EMPILE)
   readonly #taille = new ResizeObserver(() => this.#mesurer())
   readonly #vue = new IntersectionObserver(([entree]) => this.#suivre(entree?.isIntersecting ?? false))
@@ -51,16 +49,20 @@ class Voyage implements Partie {
   #avancement = 0
   #boucle = 0
   #heure = 0
-  #repos: ReturnType<typeof setTimeout> | undefined
+  /** Avancement le plus loin demandé par le défilement. */
+  #atteint = 0
+  /** Part du voyage dont le défilement a été retiré de la page. */
+  #retire = 0
+  #hauteurPage = 0
 
   constructor() {
     const pointilles = creerSvg('svg', { classe: 'v-traces' }, ...this.#etapes.flatMap(({ noeuds }) => noeuds))
     this.#scene = creer('div', { classe: 'v-scene', attributs: { role: 'img', 'aria-label': VOYAGE.description } },
       pointilles, this.#iphone.element, this.#ipad.element, this.#mac.element, this.#cle)
-    this.#collant = creer('div', { classe: 'v-collant' }, this.#scene,
+    const collant = creer('div', { classe: 'v-collant' }, this.#scene,
       creer('h2', { texte: VOYAGE.titre, attributs: { id: 'titre-voyage' } }),
       creer('p', { classe: 's-petit', texte: VOYAGE.precision }))
-    this.element = creer('section', { classe: 's-partie s-voyage', attributs: { 'aria-labelledby': 'titre-voyage' } }, this.#collant)
+    this.element = creer('section', { classe: 's-partie s-voyage', attributs: { 'aria-labelledby': 'titre-voyage' } }, collant)
     if (animationsReduites()) {
       this.element.classList.add('v-calme') // tout est allumé, rien ne bouge
       this.#poser(1)
@@ -68,35 +70,37 @@ class Voyage implements Partie {
     }
     this.#taille.observe(this.#scene)
     this.#vue.observe(this.element)
-    addEventListener('scroll', this.#attendreRepos, { passive: true })
+    this.#hauteurPage = scrollY
+    addEventListener('scroll', this.#ecouterSens, { passive: true })
   }
 
   detruire(): void {
     this.#taille.disconnect()
     this.#vue.disconnect()
     cancelAnimationFrame(this.#boucle)
-    this.#oublierRepos()
+    removeEventListener('scroll', this.#ecouterSens)
   }
 
-  #oublierRepos(): void {
-    removeEventListener('scroll', this.#attendreRepos)
-    clearTimeout(this.#repos)
+  readonly #ecouterSens = (): void => {
+    const remonte = scrollY < this.#hauteurPage
+    this.#hauteurPage = scrollY
+    if (this.#empile.matches) return
+    this.#cible() // retient le point atteint, même entre deux images
+    if (remonte && this.#atteint > this.#retire) this.#liberer()
   }
 
-  readonly #attendreRepos = (): void => {
-    if (this.#avancement < FINI || this.element.classList.contains('v-fini')) return
-    clearTimeout(this.#repos)
-    this.#repos = setTimeout(() => this.#liberer(), REPOS)
-  }
-
-  /** Le voyage est fini : la page ne reste plus collée ici. On compense la hauteur retirée, rien ne bouge à l'image. */
+  /** En remontant, rien ne résiste : le défilement déjà utilisé quitte la page, sans que l'image bouge. */
   #liberer(): void {
-    this.#oublierRepos()
-    this.#poser(1)
-    const bas = (): number => this.#collant.getBoundingClientRect().bottom
-    const avant = bas()
-    this.element.classList.add('v-fini')
-    scrollBy({ top: bas() - avant, behavior: 'instant' })
+    const avant = this.element.getBoundingClientRect()
+    if (this.#atteint >= MAC_OUVERT) this.#atteint = 1
+    this.#retire = this.#atteint
+    this.element.style.setProperty('--v-retire', String(this.#retire))
+    this.element.classList.toggle('v-fini', this.#retire === 1)
+    if (avant.top >= 0) return // la partie est plus bas : rien à compenser
+    const apres = this.element.getBoundingClientRect()
+    const collee = avant.bottom >= innerHeight
+    scrollBy({ top: collee ? apres.top : apres.bottom - avant.bottom, behavior: 'instant' })
+    this.#hauteurPage = scrollY
   }
 
   #mesurer(): void {
@@ -120,7 +124,8 @@ class Voyage implements Partie {
 
   /** Le voyage ne revient jamais en arrière : un écran ouvert reste ouvert quand on remonte. */
   #cible(): number {
-    return Math.max(this.#avancement, this.#defilement())
+    this.#atteint = Math.max(this.#atteint, this.#defilement())
+    return this.#atteint
   }
 
   /** Où en est le défilement, de 0 à 1. */
@@ -130,7 +135,7 @@ class Voyage implements Partie {
       return avancementEmpile(innerHeight * REGARD - this.#scene.getBoundingClientRect().top, [a.y, b.y, c.y], APRES_MAC)
     }
     const { top, height } = this.element.getBoundingClientRect()
-    return borner(-top / Math.max(1, height - innerHeight))
+    return this.#retire + (1 - this.#retire) * borner(-top / Math.max(1, height - innerHeight))
   }
 
   #suivre(visible: boolean): void {
@@ -149,7 +154,6 @@ class Voyage implements Partie {
     if (ecart !== 0) {
       const pas = Math.abs(ecart) < PRESQUE ? ecart : ecart * (1 - Math.exp(-secondes / LISSAGE))
       this.#poser(this.#avancement + pas)
-      this.#attendreRepos() // la clé peut finir son tour après le dernier geste
     }
     this.#boucle = requestAnimationFrame(this.#image)
   }
