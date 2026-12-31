@@ -27,7 +27,7 @@ export const PARTOUT = {
       description: 'Siri pose ta question à Triva et lit la réponse. Dans Raccourcis, cinq actions de Triva.',
     },
     widget: {
-      phrase: 'Une question\u00a0? Un geste.', precision: 'À régler dans les Réglages.',
+      phrase: 'Une question\u00a0? Un geste.', precision: 'Le bouton Action se règle dans les Réglages.',
       description: "Le widget ouvre une nouvelle question. Le bouton Action ouvre Triva, prête à t'écouter.",
     },
     spotlight: { phrase: 'Retrouve ce que tu as déjà demandé.', description: 'Dans Spotlight, le mot «\u00a0ciel\u00a0» retrouve la conversation.' },

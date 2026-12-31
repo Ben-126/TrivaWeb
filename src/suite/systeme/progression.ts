@@ -124,12 +124,12 @@ const avancement = (ecrans: number, moment: Moment): number => borner((ecrans - 
 
 const SORTIE_PHRASE = 0.07 // écrans : l'ancienne phrase s'efface avant la fin de son moment
 const ENTREE_PHRASE = 0.09
-const ATTENTE_HANDOFF = 0.34 // l'iPhone libère d'abord le haut de l'écran
+const ATTENTE_HANDOFF = 0.34 // côte à côte, l'iPhone libère d'abord le haut de l'écran ; seul, il ne bouge pas
 
-function phrase(ecrans: number, moment: Moment): number {
+function phrase(ecrans: number, moment: Moment, etroit: boolean): number {
   const debut = debutDe(moment)
   const fin = debut + DUREES[moment]
-  const entree = debut + (moment === 'handoff' ? ATTENTE_HANDOFF : 0)
+  const entree = debut + (moment === 'handoff' && !etroit ? ATTENTE_HANDOFF : 0)
   // La première aussi : tant que la scène n'est pas collée, le titre de la partie est seul à se lire.
   const arrivee = part(ecrans, [entree, entree + ENTREE_PHRASE])
   const depart = moment === 'mac' ? 0 : part(ecrans, [fin - SORTIE_PHRASE, fin])
@@ -256,7 +256,7 @@ export function etatPartout(ecrans: number, etroit: boolean): EtatPartout {
   const appareils = etroit ? unParUn(local.handoff) : coteACote(local.handoff, local.mac)
   return {
     moment: MOMENTS.findLast((moment) => ecrans >= debutDe(moment)) ?? 'ile',
-    phrases: parMoment((moment) => phrase(ecrans, moment)),
+    phrases: parMoment((moment) => phrase(ecrans, moment, etroit)),
     precisions: { widget: boutonAction(local.widget), mac: 1 - part(local.mac, VERS_LES_SERVICES) },
     scene: appareils.scene,
     iphone: iphone(local),

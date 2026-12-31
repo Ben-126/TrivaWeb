@@ -17,6 +17,10 @@
   text-align: center;
 }
 
+.y-ouverture .s-petit {
+  text-wrap: balance; /* « Mac. » ne reste pas seul sur sa ligne */
+}
+
 .y-piste {
   position: relative;
   height: calc(var(--y-ecrans, 1) * 100svh);
@@ -275,6 +279,13 @@
   }
 }
 
+/* Très étroit : la phrase et sa précision prennent deux lignes chacune. */
+@media (max-width: 359px) {
+  .s-systeme {
+    --y-zone: calc(var(--y-tete) + 124px);
+  }
+}
+
 /* Version calme : six images fixes, l'une sous l'autre. */
 .y-calme.s-systeme {
   --y-pres: 0;
@@ -323,6 +334,13 @@
   .y-figure-handoff .y-loge-ipad { width: 27.6%; }
   .y-figure-handoff .y-loge-mac { width: 56.6%; }
   .y-figure-handoff .y-image { gap: 1.6%; }
+}
+
+/* Téléphone couché : à la hauteur de l'écran, le Mac serait illisible. Il prend la largeur et se fait défiler. */
+@media (min-width: 820px) and (max-height: 499px) {
+  .y-calme .y-figure-mac .y-loge-mac {
+    width: min(960px, 100%);
+  }
 }
 
 /* Tablette debout : le Mac passe dessous, tout reste lisible. */

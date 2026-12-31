@@ -132,3 +132,10 @@
     width: 88px;
   }
 }
+
+/* Écran agrandi à 200 % : les pointillés dépassaient et la page défilait de côté. */
+@media (max-width: 240px) {
+  .s-voyage {
+    overflow-x: clip;
+  }
+}

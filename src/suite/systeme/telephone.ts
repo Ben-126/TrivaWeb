@@ -2,7 +2,7 @@ import { VERROU } from '../textes'
 import { creerTemoins } from '../app/icones'
 import { TAILLE_ECRAN } from '../../film/surfaces/ecranTriva'
 import { creer } from '../dom'
-import { borner, creerDoigt, entreDeux, montrer, Paresseuse, type Couche } from './couche'
+import { creerDoigt, entreDeux, montrer, Paresseuse, type Couche } from './couche'
 import { creerFondAccueil, creerFondApp, creerFondConversation, creerFondFlou } from './fonds'
 import { creerIle, creerRecherche } from './ile'
 import type { EtatIphone } from './progression'
@@ -19,7 +19,6 @@ const ORIGINES = { triva: '154.8px 220.3px', milieu: '50% 50%' } as const
 
 /** La ligne de Spotlight, d'où sort la conversation : place de .y-trouve > div (spotlight.css), en points. */
 const LIGNE = { x: 16, haut: 106, bas: 874 - 106 - 76, rayon: 24 } as const
-const CONTENU = { debut: 0.3, duree: 0.35 } as const // la conversation s'écrit quand la ligne est déjà grande
 
 /** L'écran d'accueil du film, éteint dès qu'un écran le couvre entièrement. Sous ses icônes, le fond d'écran seul. */
 function creerAccueil(): Couche<EtatIphone> {
@@ -46,7 +45,6 @@ function creerConversation(): Couche<EtatIphone> {
       const reste = 1 - conversation
       montrer(app, conversation > 0 ? 1 : 0)
       app.style.clipPath = conversation === 1 ? '' : `inset(${LIGNE.haut * reste}px ${LIGNE.x * reste}px ${LIGNE.bas * reste}px round ${entreDeux(LIGNE.rayon, 62, conversation)}px)`
-      montrer(image, borner((conversation - CONTENU.debut) / CONTENU.duree))
       doigt.poser(appuie)
     },
   }

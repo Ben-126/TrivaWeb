@@ -169,3 +169,10 @@
     white-space: normal;
   }
 }
+
+/* Écran agrandi à 200 % : plus de place à côté de l'iPhone, la phrase nomme déjà le bouton. */
+@media (max-width: 240px) {
+  .y-repere {
+    display: none;
+  }
+}
