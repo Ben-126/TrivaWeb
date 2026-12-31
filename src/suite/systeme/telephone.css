@@ -15,6 +15,10 @@
   height: 874px;
 }
 
+.y-plein > canvas:not(.y-fond) {
+  position: relative; /* au-dessus du fond d'écran */
+}
+
 .y-plein:has(> canvas) {
   border-radius: 62px;
 }
@@ -22,6 +26,31 @@
 .y-couche {
   position: absolute;
   inset: 0;
+}
+
+.y-app-ouverte {
+  overflow: hidden;
+  border-radius: 62px;
+}
+
+.y-conversation {
+  background: #000;
+}
+
+.y-doigt {
+  position: absolute;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.4);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7);
+}
+
+.y-sur-la-ligne {
+  top: 144px;
+  left: 260px;
 }
 
 .y-plein {

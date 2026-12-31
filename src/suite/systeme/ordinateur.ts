@@ -64,17 +64,26 @@ export class Ordinateur implements Couche<EtatOrdinateur> {
     const barre = this.#ecran.offsetHeight - this.#bureau.offsetHeight * echelle
     const surLeBureau = (p: Point): Point => ({ x: p.x * echelle, y: barre + p.y * echelle })
     const { offsetWidth: l, offsetHeight: h } = this.#bureau
+    this.#dock.montrerIcone(1) // sa place d'arrivée ; poser() la remet dans son état juste après
     this.#etapes = [
       surLeBureau({ x: l * REPOS.x, y: h * REPOS.y }),
-      surLeBureau(milieu(this.#dock.icone, this.#bureau)),
+      this.#surLEcran(this.#dock.icone),
       milieu(this.#symbole, this.#ecran),
       surLeBureau(milieu(this.#notes.ligne.querySelector('mark') ?? this.#notes.ligne, this.#bureau)),
       surLeBureau(milieu(this.#notes.service, this.#bureau)),
     ]
   }
 
+  /** Le Dock est lui-même mis à l'échelle : on lit sa vraie place, rapportée à l'écran du Mac. */
+  #surLEcran(element: HTMLElement): Point {
+    const [e, dans] = [element.getBoundingClientRect(), this.#ecran.getBoundingClientRect()]
+    const pixel = this.#ecran.offsetWidth / Math.max(1, dans.width)
+    return { x: (e.left + e.width / 2 - dans.left) * pixel, y: (e.top + e.height / 2 - dans.top) * pixel }
+  }
+
   poser(etat: EtatOrdinateur): void {
     this.#dock.montrerIcone(etat.icone)
+    this.#dock.grossir(etat.grossie)
     ouvrir(this.#conversation, etat.conversation, ouvrirDepuisLeDock(etat.conversation))
     montrer(this.#symbole, etat.symbole)
     for (const couche of [this.#panneau, this.#notes, this.#brouillon]) couche.poser(etat)

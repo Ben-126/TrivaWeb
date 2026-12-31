@@ -2,7 +2,7 @@
 import { borner } from '../trajet'
 
 /** Durée de chaque moment, en hauteurs d'écran défilées. */
-export const DUREES = { ile: 1.8, siri: 1.05, widget: 0.9, spotlight: 0.75, handoff: 1.8, mac: 1.6 } as const
+export const DUREES = { ile: 1.8, siri: 1.05, widget: 0.9, spotlight: 0.75, handoff: 2, mac: 1.7 } as const
 export type Moment = keyof typeof DUREES
 export const MOMENTS = ['ile', 'siri', 'widget', 'spotlight', 'handoff', 'mac'] as const satisfies readonly Moment[]
 export const TOTAL = MOMENTS.reduce((somme, moment) => somme + DUREES[moment], 0)
@@ -15,7 +15,7 @@ export const debutDe = (moment: Moment): number =>
   MOMENTS.slice(0, MOMENTS.indexOf(moment)).reduce((somme, avant) => somme + DUREES[avant], 0)
 
 /** Un état bien lisible de chaque moment : celui des six images de la version calme. */
-export const IMAGE_FIXE = { ile: 0.6, siri: 0.6, widget: 0.46, spotlight: 0.8, handoff: 0.9, mac: 0.38 } as const satisfies Record<Moment, number>
+export const IMAGE_FIXE = { ile: 0.5, siri: 0.6, widget: 0.46, spotlight: 0.8, handoff: 0.95, mac: 0.3 } as const satisfies Record<Moment, number>
 
 type Passage = readonly [debut: number, fin: number]
 
@@ -24,8 +24,8 @@ const part = (t: number, [debut, fin]: Passage): number => doux(borner((t - debu
 /** Arrive, reste, repart. */
 const entre = (t: number, arrive: Passage, repart: Passage): number => part(t, arrive) * (1 - part(t, repart))
 
-/** Étape d'une recherche : le rang dans ETAPES (textes.ts). */
-export type Etape = 0 | 1 | 2 | 3 | 4
+/** Étape d'une recherche en cours : le rang dans ETAPES (textes.ts). */
+export type Etape = 0 | 1 | 2 | 3
 
 export interface EtatIphone {
   /** Triva ouverte sur la recherche en cours ; à 0, elle est rentrée dans l'île. */
@@ -33,10 +33,14 @@ export interface EtatIphone {
   readonly etape: Etape
   readonly ileCompacte: number
   readonly ileDeployee: number
+  /** L'écran verrouillé, avec l'activité en direct : « Réponse prête ». */
+  readonly verrou: number
   readonly siri: number
   /** Les quatre répliques avec Siri. */
   readonly repliques: readonly [number, number, number, number]
   readonly raccourcis: number
+  /** Les icônes de l'écran d'accueil ; à 0, il ne reste que le fond, pour Spotlight. */
+  readonly icones: number
   readonly widget: number
   readonly bouton: number
   /** Le nom du bouton, à côté de l'iPhone. */
@@ -46,12 +50,16 @@ export interface EtatIphone {
   /** Lettres tapées dans Spotlight. */
   readonly lettres: number
   readonly resultat: number
+  /** Le doigt sur le résultat de Spotlight. */
+  readonly doigt: number
   readonly conversation: number
 }
 
 export interface EtatOrdinateur {
   /** L'icône de Triva dans le Dock, pour Handoff. */
   readonly icone: number
+  /** L'icône grossie par le Dock, sous le pointeur. */
+  readonly grossie: number
   readonly conversation: number
   readonly symbole: number
   readonly panneau: number
@@ -68,19 +76,31 @@ export interface EtatOrdinateur {
 
 export interface EtatTablette {
   readonly icone: number
+  /** Le doigt sur l'icône du Dock. */
+  readonly doigt: number
   readonly conversation: number
 }
 
-/** Où sont les appareils. rang : de sa grande place (0) à sa place dans la rangée (1). */
+export interface EtatAppareil {
+  /** De sa grande place (0) à sa place dans la rangée (1). */
+  readonly rang: number
+  /** Décalage de côté, en largeurs d'écran : 1, il attend à droite ; -1, il est parti à gauche. */
+  readonly glisse: number
+}
+
+/** Où sont les appareils. La caméra s'approche de l'iPad ou du Mac sans jamais défaire la rangée. */
 export interface EtatScene {
-  readonly iphone: { readonly present: number; readonly rang: number }
-  readonly ipad: { readonly present: number }
-  readonly mac: { readonly present: number; readonly rang: number }
+  readonly iphone: EtatAppareil
+  readonly ipad: EtatAppareil
+  readonly mac: EtatAppareil
+  readonly camera: { readonly ipad: number; readonly mac: number }
 }
 
 export interface EtatPartout {
   readonly moment: Moment
   readonly phrases: Readonly<Record<Moment, number>>
+  /** « À activer dans les Réglages. » ne parle que de la barre des menus. */
+  readonly precisionMac: number
   readonly scene: EtatScene
   readonly iphone: EtatIphone
   readonly ipad: EtatTablette
@@ -92,7 +112,7 @@ const avancement = (ecrans: number, moment: Moment): number => borner((ecrans - 
 
 const SORTIE_PHRASE = 0.07 // écrans : l'ancienne phrase s'efface avant la fin de son moment
 const ENTREE_PHRASE = 0.09
-const ATTENTE_HANDOFF = 0.24 // l'iPhone libère d'abord le haut de l'écran
+const ATTENTE_HANDOFF = 0.34 // l'iPhone libère d'abord le haut de l'écran
 
 function phrase(ecrans: number, moment: Moment): number {
   const debut = debutDe(moment)
@@ -103,92 +123,107 @@ function phrase(ecrans: number, moment: Moment): number {
   return arrivee * (1 - depart)
 }
 
-/** Quand chaque étape remplace la précédente, dans le moment 1. */
-const DEBUTS_ETAPES = [0.07, 0.36, 0.62, 0.77] as const
+/**
+ * Quand chaque étape remplace la précédente, dans le moment 1 : toutes pendant que l'île est étendue.
+ * La fin n'y est pas : hors de l'app, iOS retire l'île dès que la réponse est prête. Elle s'affiche sur l'écran verrouillé.
+ */
+const DEBUTS_ETAPES = [0.35, 0.44, 0.54] as const
 
 function etapeDe(t: number): Etape {
   return DEBUTS_ETAPES.filter((debut) => t >= debut).length as Etape
 }
 
-const LETTRES: Passage = [0.26, 0.48]
+const CONVERSATION_OUVERTE = 0.1
+const LETTRES: Passage = [0.29, 0.49]
 const NOMBRE_DE_LETTRES = 4
 
 function iphone(l: Readonly<Record<Moment, number>>): EtatIphone {
   const { ile, siri, widget, spotlight, handoff } = l
   return {
-    recherche: 1 - part(ile, [0.14, 0.25]),
+    recherche: 1 - part(ile, [0.05, 0.13]),
     etape: etapeDe(ile),
-    ileCompacte: part(ile, [0.2, 0.28]) * (1 - part(siri, [0, 0.07])),
-    ileDeployee: entre(ile, [0.45, 0.53], [0.9, 0.97]),
-    siri: entre(siri, [0.03, 0.12], [0.68, 0.76]),
-    repliques: [part(siri, [0.09, 0.15]), part(siri, [0.19, 0.25]), part(siri, [0.31, 0.37]), part(siri, [0.43, 0.51])],
-    raccourcis: part(siri, [0.66, 0.75]) * (1 - part(widget, [0, 0.1])),
-    widget: part(widget, [0.08, 0.2]) * (1 - part(spotlight, [0.1, 0.2])),
+    ileCompacte: entre(ile, [0.1, 0.17], [0.73, 0.77]),
+    ileDeployee: entre(ile, [0.2, 0.26], [0.64, 0.69]),
+    verrou: part(ile, [0.78, 0.84]) * (1 - part(siri, [0, 0.08])),
+    siri: entre(siri, [0.08, 0.15], [0.66, 0.71]),
+    repliques: [part(siri, [0.12, 0.17]), part(siri, [0.21, 0.27]), part(siri, [0.32, 0.38]), part(siri, [0.43, 0.5])],
+    raccourcis: part(siri, [0.71, 0.79]) * (1 - part(widget, [0, 0.1])),
+    icones: 1 - part(spotlight, [0.12, 0.18]),
+    widget: part(widget, [0.1, 0.2]) * (1 - part(spotlight, [0.12, 0.18])),
     bouton: entre(widget, [0.48, 0.53], [0.57, 0.63]),
     repere: entre(widget, [0.36, 0.44], [0.86, 0.94]),
     ecoute: part(widget, [0.55, 0.66]) * (1 - part(spotlight, [0, 0.12])),
-    spotlight: part(spotlight, [0.1, 0.22]) * (1 - part(handoff, [0.05, 0.1])),
+    spotlight: handoff < CONVERSATION_OUVERTE ? part(spotlight, [0.18, 0.27]) : 0,
     lettres: Math.round(borner((spotlight - LETTRES[0]) / (LETTRES[1] - LETTRES[0])) * NOMBRE_DE_LETTRES),
-    resultat: part(spotlight, [0.46, 0.58]),
-    conversation: part(handoff, [0, 0.07]),
+    resultat: part(spotlight, [0.5, 0.6]),
+    doigt: entre(handoff, [0, 0.025], [0.035, 0.05]),
+    conversation: part(handoff, [0.03, CONVERSATION_OUVERTE]),
   }
 }
 
 interface Appareils {
   readonly scene: EtatScene
   readonly ipad: EtatTablette
-  readonly handoffMac: Pick<EtatOrdinateur, 'icone' | 'conversation' | 'pointeur' | 'pointeurVisible'>
+  readonly handoffMac: Pick<EtatOrdinateur, 'icone' | 'grossie' | 'conversation' | 'pointeur' | 'pointeurVisible'>
 }
 
-/** Handoff côte à côte : iPhone, iPad et Mac dans la même rangée. */
+/** Handoff côte à côte : la rangée entière, puis l'iPad de près, puis le Mac, puis de nouveau les trois. */
 function coteACote(t: number, mac: number): Appareils {
-  const reste = 1 - part(mac, [0, 0.1])
+  const arrive = 1 - part(t, [0.12, 0.22])
+  const depart = part(mac, [0, 0.12])
+  const versMac = part(t, [0.56, 0.64])
   return {
     scene: {
-      iphone: { present: reste, rang: part(t, [0.05, 0.2]) },
-      ipad: { present: part(t, [0.16, 0.28]) * reste },
-      mac: { present: part(t, [0.2, 0.32]), rang: 1 - part(mac, [0.02, 0.15]) },
+      iphone: { rang: part(t, [0.1, 0.2]), glisse: -depart },
+      ipad: { rang: 1, glisse: arrive - depart },
+      mac: { rang: 1 - part(mac, [0.02, 0.14]), glisse: arrive },
+      camera: { ipad: part(t, [0.32, 0.4]) * (1 - versMac), mac: versMac * (1 - part(t, [0.84, 0.92])) },
     },
-    ipad: { icone: part(t, [0.38, 0.45]), conversation: part(t, [0.6, 0.71]) },
+    ipad: { icone: part(t, [0.23, 0.3]), doigt: entre(t, [0.4, 0.425], [0.435, 0.45]), conversation: part(t, [0.43, 0.5]) },
     handoffMac: {
-      icone: part(t, [0.38, 0.45]), conversation: part(t, [0.6, 0.71]),
-      pointeur: part(t, [0.48, 0.58]), pointeurVisible: part(t, [0.42, 0.48]),
+      icone: part(t, [0.23, 0.3]), grossie: entre(t, [0.65, 0.69], [0.73, 0.78]), conversation: part(t, [0.71, 0.78]),
+      pointeur: part(t, [0.61, 0.69]), pointeurVisible: part(t, [0.57, 0.61]),
     },
   }
 }
 
-/** Handoff sur un téléphone : un appareil à la fois, au milieu. Ils se croisent : jamais d'écran vide entre deux. */
+/** Handoff sur un téléphone : un appareil à la fois, au milieu. Le suivant pousse le précédent. */
 function unParUn(t: number): Appareils {
+  const [versIpad, versMac] = [part(t, [0.2, 0.3]), part(t, [0.58, 0.68])]
   return {
     scene: {
-      iphone: { present: 1 - part(t, [0.2, 0.28]), rang: 0 },
-      ipad: { present: entre(t, [0.23, 0.31], [0.59, 0.67]) },
-      mac: { present: part(t, [0.62, 0.7]), rang: 0 },
+      iphone: { rang: 0, glisse: -versIpad },
+      ipad: { rang: 0, glisse: 1 - versIpad - versMac },
+      mac: { rang: 0, glisse: 1 - versMac },
+      camera: { ipad: 0, mac: 0 },
     },
-    ipad: { icone: part(t, [0.34, 0.39]), conversation: part(t, [0.44, 0.51]) },
+    ipad: { icone: part(t, [0.31, 0.37]), doigt: entre(t, [0.38, 0.41], [0.425, 0.44]), conversation: part(t, [0.42, 0.49]) },
     handoffMac: {
-      icone: part(t, [0.73, 0.77]), conversation: part(t, [0.84, 0.9]),
-      pointeur: part(t, [0.77, 0.83]), pointeurVisible: part(t, [0.74, 0.77]),
+      icone: part(t, [0.69, 0.75]), grossie: entre(t, [0.79, 0.82], [0.86, 0.91]), conversation: part(t, [0.84, 0.91]),
+      pointeur: part(t, [0.75, 0.82]), pointeurVisible: part(t, [0.71, 0.75]),
     },
   }
 }
+
+const VERS_LES_SERVICES: Passage = [0.38, 0.42]
 
 function ordinateur(t: number, handoff: Appareils['handoffMac']): EtatOrdinateur {
-  const versMenus = part(t, [0.15, 0.23])
-  const versTexte = part(t, [0.47, 0.55])
-  const versService = part(t, [0.68, 0.76])
+  const versMenus = part(t, [0.13, 0.2])
+  const versTexte = part(t, [0.42, 0.49])
+  const versService = part(t, [0.62, 0.69])
   return {
-    icone: handoff.icone * (1 - part(t, [0.06, 0.12])),
-    conversation: handoff.conversation * (1 - part(t, [0.03, 0.11])),
-    symbole: part(t, [0.1, 0.16]),
-    panneau: entre(t, [0.24, 0.29], [0.44, 0.48]),
-    notes: part(t, [0.45, 0.52]),
-    selection: part(t, [0.55, 0.6]),
-    menu: entre(t, [0.61, 0.65], [0.82, 0.85]),
-    services: entre(t, [0.7, 0.74], [0.82, 0.85]),
-    brouillon: part(t, [0.84, 0.91]),
+    icone: handoff.icone * (1 - part(t, [0.09, 0.13])),
+    grossie: handoff.grossie,
+    conversation: handoff.conversation * (1 - part(t, [0.02, 0.09])),
+    symbole: part(t, [0.09, 0.14]),
+    panneau: entre(t, [0.21, 0.25], VERS_LES_SERVICES),
+    notes: part(t, [0.41, 0.47]),
+    selection: part(t, [0.49, 0.54]),
+    menu: entre(t, [0.55, 0.59], [0.73, 0.755]),
+    services: entre(t, [0.63, 0.67], [0.73, 0.755]),
+    brouillon: part(t, [0.755, 0.81]),
     pointeur: handoff.pointeur + versMenus + versTexte + versService,
-    pointeurVisible: handoff.pointeurVisible * (1 - part(t, [0.84, 0.88])),
+    pointeurVisible: handoff.pointeurVisible * (1 - part(t, [0.75, 0.78])),
   }
 }
 
@@ -199,6 +234,7 @@ export function etatPartout(ecrans: number, etroit: boolean): EtatPartout {
   return {
     moment: MOMENTS.findLast((moment) => ecrans >= debutDe(moment)) ?? 'ile',
     phrases: parMoment((moment) => phrase(ecrans, moment)),
+    precisionMac: 1 - part(local.mac, VERS_LES_SERVICES),
     scene: appareils.scene,
     iphone: iphone(local),
     ipad: appareils.ipad,

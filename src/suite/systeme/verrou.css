@@ -1,0 +1,44 @@
+/* Fin du moment 1. Place relevée sur la vraie app. Marge 16, espace 12, symbole de 24 points (SearchLiveActivity.swift) ; au-dessus des deux boutons du bas. */
+.y-verrou {
+  background: #000;
+}
+
+.y-activite {
+  position: absolute;
+  top: 660px;
+  right: 20px;
+  left: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
+  background: #1c1c1e;
+  box-shadow: inset 0 0 0 0.6px rgb(255 255 255 / 0.14);
+}
+
+.y-activite :is(.y-symbole, .y-icone) {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: #0a84ff;
+}
+
+.y-activite p {
+  flex: 1;
+}
+
+.y-activite b {
+  display: block;
+  margin-bottom: 4px;
+  color: #0a84ff;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.y-activite span {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+}

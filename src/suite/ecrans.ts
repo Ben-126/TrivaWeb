@@ -3,7 +3,7 @@ import { ACCENT } from '../film/surfaces/ecranTrivaHabillage'
 import { creerTemoins } from './app/icones'
 import { creer, creerIcone } from './dom'
 import { creerIconeTrait } from './icones'
-import { APP, VERROU } from './textes'
+import { APP, TITRE_CONVERSATION, VERROU } from './textes'
 
 const GRIS_ACTIONS = 'rgba(235, 235, 245, 0.42)'
 
@@ -86,7 +86,7 @@ function reponse(): HTMLElement {
 
 /** La conversation du film, telle que l'app la montre sur iPad ou sur Mac. */
 export function creerConversation(systeme: Systeme): HTMLElement {
-  return creerFenetre(systeme, REPONSE.question, [
+  return creerFenetre(systeme, TITRE_CONVERSATION, [
     enTete(systeme),
     creer('div', { classe: 'e-bulle', texte: REPONSE.question }),
     reponse(),

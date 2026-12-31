@@ -13,7 +13,7 @@ export function montrer({ style }: HTMLElement | SVGElement, part: number, trans
   style.transform = transform
 }
 
-const OUVERTURE = 2.5 // un écran qui s'ouvre devient opaque bien avant d'avoir fini de grandir
+const OUVERTURE = 12 // presque tout de suite opaque : deux écrans ne se lisent jamais l'un sur l'autre
 
 /** Ouvre une app ou une fenêtre : elle grandit, et cache vite ce qu'elle couvre. */
 export const ouvrir = (element: HTMLElement, part: number, transform: string): void =>
@@ -44,4 +44,16 @@ export class Paresseuse<Etat> {
     if (this.#couche) this.#couche.poser(etat)
     else if (this.#utile(etat)) this.preparer().poser(etat)
   }
+}
+
+export const borner = (v: number): number => Math.min(1, Math.max(0, v))
+export const entreDeux = (de: number, a: number, part: number): number => de + (a - de) * part
+
+const DOIGT = { grand: 1.5, pose: 1 } as const
+
+/** Le doigt qui touche l'écran, posé au milieu de sa place. */
+export function creerDoigt(classe: string): { readonly element: HTMLElement; poser(part: number): void } {
+  const element = document.createElement('i')
+  element.className = `y-doigt ${classe}`
+  return { element, poser: (part) => montrer(element, part, `scale(${entreDeux(DOIGT.grand, DOIGT.pose, part)})`) }
 }

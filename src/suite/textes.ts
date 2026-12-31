@@ -2,6 +2,9 @@
  * Textes de la suite du site, copiés mot pour mot de IDEES.md (section 2 et « L'histoire »).
  * Espace insécable (U+00A0) avant « ? », « : » et dans les guillemets, comme dans film/contenu.ts.
  */
+/** Le titre que Triva donne à la conversation du film : elle réécrit la question, que la bulle garde telle que tapée. */
+export const TITRE_CONVERSATION = 'Pourquoi le ciel est-il bleu\u00a0?'
+
 export type Moteur = 'apple' | 'local' | 'cle'
 
 export interface TexteMoteur {

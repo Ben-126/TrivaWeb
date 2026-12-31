@@ -1,12 +1,14 @@
 import './systeme.css'
 import './telephone.css'
 import './ile.css'
+import './verrou.css'
 import './siri.css'
 import './widget.css'
 import './spotlight.css'
 import './handoff.css'
 import './menus.css'
 import { animationsReduites, creer, type Partie } from '../dom'
+import { poseDe, type Appareil, type Endroit, type Places } from './camera'
 import { creerTablette } from './handoff'
 import { Ordinateur } from './ordinateur'
 import { debutDe, DUREES, etatPartout, IMAGE_FIXE, MOMENTS, parMoment, TOTAL, type EtatScene, type Moment } from './progression'
@@ -17,7 +19,7 @@ const ETROIT = '(max-width: 819px)' // même seuil que dans systeme.css : un app
 const HAUTEUR_MIN = 500 // pixels ; en dessous (téléphone couché), les images fixes : rien ne tiendrait à l'écran
 const LISSAGE = 0.12 // secondes
 const PRESQUE = 0.0004 // écrans
-const ARRIVEE = 36 // pixels : l'iPad et le Mac montent à leur place
+const HORS_CHAMP = 1 // largeurs d'écran : au-delà, un appareil n'est plus dessiné
 
 interface Montage {
   detruire(): void
@@ -74,25 +76,9 @@ function monterCalme(piste: HTMLElement, textes: Readonly<Record<Moment, HTMLEle
   return { detruire: () => { for (const arreter of arrets) arreter() } }
 }
 
-interface Trajet {
-  readonly x: number
-  readonly y: number
-  readonly echelle: number
-}
-const SUR_PLACE: Trajet = { x: 0, y: 0, echelle: 1 }
-
-/** De la grande place d'un appareil à sa place dans la rangée. */
-function trajet(grande: HTMLElement, petite: HTMLElement): Trajet {
-  const [g, p] = [grande.getBoundingClientRect(), petite.getBoundingClientRect()]
-  if (g.width === 0) return SUR_PLACE
-  return { x: p.left + p.width / 2 - g.left - g.width / 2, y: p.top + p.height / 2 - g.top - g.height / 2, echelle: p.width / g.width }
-}
-
-function deplacer({ style }: HTMLElement, { x, y, echelle }: Trajet, rang: number, present: number): void {
-  const monte = (1 - present) * ARRIVEE
-  style.transform = `translate(${x * rang}px, ${y * rang + monte}px) scale(${1 + (echelle - 1) * rang})`
-  style.opacity = String(present)
-  style.visibility = present > 0 ? '' : 'hidden'
+function endroit(element: Element): Endroit {
+  const { left, top, width, height } = element.getBoundingClientRect()
+  return { x: left + width / 2, y: top + height / 2, l: width }
 }
 
 interface Appareils {
@@ -106,13 +92,15 @@ class Scene implements Montage {
   readonly #piste: HTMLElement
   readonly #textes: Readonly<Record<Moment, HTMLElement>>
   readonly #collant: HTMLElement
-  readonly #loges = { iphone: creerLoge('y-loge-iphone'), mac: creerLoge('y-loge-mac') }
-  readonly #cases = [creer('i'), creerLoge('y-loge-ipad'), creer('i')] as const
+  readonly #loges = { iphone: creerLoge('y-loge-iphone'), ipad: creerLoge('y-loge-ipad'), mac: creerLoge('y-loge-mac') }
+  /** Les places côte à côte : vides, elles ne servent qu'à mesurer. */
+  readonly #cases = { iphone: creer('i'), ipad: creer('i'), mac: creer('i') }
   readonly #etroit = matchMedia(ETROIT)
   readonly #taille = new ResizeObserver(() => this.#mesurer())
   readonly #oublier: () => void
   #appareils: Appareils | undefined
-  #trajets = { iphone: SUR_PLACE, mac: SUR_PLACE }
+  #places: Places | undefined
+  readonly #precision: HTMLElement | null
   #ecrans = 0
   #image = 0
   #heure = 0
@@ -121,8 +109,9 @@ class Scene implements Montage {
   constructor(piste: HTMLElement, textes: Readonly<Record<Moment, HTMLElement>>) {
     this.#piste = piste
     this.#textes = textes
+    this.#precision = textes.mac.querySelector('p')
     const scene = creer('div', { classe: 'y-scene', attributs: { 'aria-hidden': 'true' } },
-      this.#loges.iphone, creer('div', { classe: 'y-rang' }, ...this.#cases), this.#loges.mac)
+      creer('div', { classe: 'y-rang' }, ...Object.values(this.#cases)), ...Object.values(this.#loges))
     this.#collant = creer('div', { classe: 'y-collant' }, ...MOMENTS.map((moment) => textes[moment]), scene)
     piste.style.setProperty('--y-ecrans', String(TOTAL + 1))
     piste.append(this.#collant)
@@ -140,25 +129,43 @@ class Scene implements Montage {
   }
 
   #monter(): void {
-    const appareils = { iphone: new Telephone(), ipad: creerTablette(), mac: new Ordinateur() }
-    this.#appareils = appareils
-    this.#loges.iphone.append(appareils.iphone.element)
-    this.#cases[1].append(appareils.ipad.element)
-    this.#loges.mac.append(appareils.mac.element)
+    const reste = this.#construire()
+    const suite = (): void => {
+      if (reste.next().done) return
+      this.#preparation = requestAnimationFrame(suite)
+    }
+    suite()
+  }
+
+  /** Une étape par image : aucune ne retient le défilement. */
+  *#construire(): Generator<void> {
+    const iphone = new Telephone()
+    yield
+    const ipad = creerTablette()
+    yield
+    const mac = new Ordinateur()
+    yield
+    this.#loges.iphone.append(iphone.element)
+    this.#loges.ipad.append(ipad.element)
+    this.#loges.mac.append(mac.element)
+    this.#appareils = { iphone, ipad, mac }
     this.#taille.observe(this.#collant)
     addEventListener('scroll', this.#suivre, { passive: true })
     this.#poser(this.#defilement())
-    const reste = appareils.iphone.preparer()
-    const suite = (): void => {
-      if (reste.next().done) return
+    yield
+    for (const _ of iphone.preparer()) {
       this.#poser(this.#ecrans)
-      this.#preparation = requestAnimationFrame(suite)
+      yield
     }
-    this.#preparation = requestAnimationFrame(suite)
   }
 
   #mesurer(): void {
-    this.#trajets = { iphone: trajet(this.#loges.iphone, this.#cases[0]), mac: trajet(this.#loges.mac, this.#cases[2]) }
+    const { iphone, ipad, mac } = this.#loges
+    this.#places = {
+      grandes: { iphone: endroit(iphone), ipad: endroit(ipad), mac: endroit(mac) },
+      rangee: { iphone: endroit(this.#cases.iphone), ipad: endroit(this.#cases.ipad), mac: endroit(this.#cases.mac) },
+      largeurEcran: this.#collant.clientWidth,
+    }
     this.#appareils?.mac.mesurer()
     this.#poser(this.#defilement())
   }
@@ -189,6 +196,7 @@ class Scene implements Montage {
     const etat = etatPartout(ecrans, this.#etroit.matches)
     this.#piste.dataset.moment = etat.moment
     for (const moment of MOMENTS) this.#textes[moment].style.opacity = String(etat.phrases[moment])
+    if (this.#precision) this.#precision.style.opacity = String(etat.precisionMac)
     if (!this.#appareils) return
     const { iphone, ipad, mac } = this.#appareils
     this.#placer(etat.scene, this.#appareils)
@@ -198,10 +206,14 @@ class Scene implements Montage {
   }
 
   /** Ce sont les appareils qui bougent, pas leurs loges : on peut donc toujours les mesurer. */
-  #placer({ iphone, ipad, mac }: EtatScene, appareils: Appareils): void {
-    deplacer(appareils.iphone.element, this.#trajets.iphone, iphone.rang, iphone.present)
-    deplacer(appareils.ipad.element, SUR_PLACE, 0, ipad.present)
-    deplacer(appareils.mac.element, this.#trajets.mac, mac.rang, mac.present)
+  #placer(scene: EtatScene, appareils: Appareils): void {
+    if (!this.#places) return
+    for (const nom of Object.keys(appareils) as Appareil[]) {
+      const { style } = appareils[nom].element
+      const { x, y, echelle } = poseDe(nom, scene, this.#places)
+      style.transform = `translate(${x}px, ${y}px) scale(${echelle})`
+      style.visibility = Math.abs(scene[nom].glisse) < HORS_CHAMP ? '' : 'hidden'
+    }
   }
 }
 

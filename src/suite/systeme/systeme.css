@@ -4,6 +4,7 @@
   --y-zone: calc(var(--y-tete) + clamp(96px, 15svh, 136px)); /* où commencent les appareils */
   --y-libre: calc(100svh - var(--y-zone) - clamp(20px, 4svh, 40px));
   --y-iphone: min(calc(var(--y-libre) * 0.4793), 330px); /* largeur : 428,9 sur 894,8 */
+  --y-ipad: min(calc(var(--y-libre) * 0.765), 100%);
   --y-mac: min(1040px, 100%, calc(var(--y-libre) * 1.5));
   padding-top: var(--s-souffle);
 }
@@ -72,6 +73,7 @@
 }
 
 .y-loge-ipad {
+  width: var(--y-ipad);
   aspect-ratio: 1120 / 1464;
 }
 
@@ -85,28 +87,29 @@
 }
 
 .y-scene > .y-rang {
-  bottom: 16%; /* un peu plus haut que le milieu : la rangée reste près de sa phrase */
+  bottom: 8%; /* un peu plus haut que le milieu : la rangée reste près de sa phrase */
 }
 
 .y-rang {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  width: min(1200px, 100%, calc(var(--y-libre) * 2.75));
+  width: min(1560px, 100%, calc(var(--y-libre) * 2.75));
   height: fit-content;
 }
 
 .y-rang > :first-child {
-  width: 11.8%;
+  width: 12.6%;
   aspect-ratio: 428.9 / 894.8;
 }
 
-.y-rang > .y-loge-ipad {
-  width: 26.5%;
+.y-rang > :nth-child(2) {
+  width: 27.6%;
+  aspect-ratio: 1120 / 1464;
 }
 
 .y-rang > :last-child {
-  width: 54%;
+  width: 56.6%;
   aspect-ratio: 1650 / 1089;
 }
 
@@ -198,14 +201,15 @@
   .s-systeme {
     --y-tete: 9svh;
     --y-iphone: min(calc(var(--y-libre) * 0.4793), 400px);
+    --y-ipad: min(calc(var(--y-libre) * 0.61), 100%);
   }
 
   .suite .y-moment h3 {
     font-size: clamp(36px, 5.2vw, 52px);
   }
 
-  .y-scene > :is(.y-rang, .y-loge-mac) {
-    bottom: 28%;
+  .y-scene > :is(.y-rang, .y-loge-ipad, .y-loge-mac) {
+    bottom: 18%;
   }
 }
 
@@ -215,6 +219,7 @@
     --y-tete: clamp(20px, 5svh, 44px);
     --y-zone: calc(var(--y-tete) + clamp(88px, 14svh, 124px));
     --y-iphone: min(calc(var(--y-libre) * 0.4793), 72vw);
+    --y-ipad: min(100%, calc(var(--y-libre) * 0.765), 560px);
     --y-mac: min(100%, calc(var(--y-libre) * 0.74), 480px);
     padding-right: 16px;
     padding-left: 16px;
@@ -233,26 +238,6 @@
   .y-moment .s-petit {
     margin-top: 6px;
     font-size: 15px;
-  }
-
-  .y-scene > .y-rang {
-    bottom: 0;
-  }
-
-  .y-rang {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .y-rang > :first-child,
-  .y-rang > :last-child {
-    display: none;
-  }
-
-  .y-rang > .y-loge-ipad {
-    width: min(100%, calc(var(--y-libre) * 0.765), 560px);
   }
 
   .y-loge-mac {
@@ -299,9 +284,18 @@
     flex-wrap: nowrap;
   }
 
-  .y-figure-handoff .y-loge-iphone { width: 11.8%; }
-  .y-figure-handoff .y-loge-ipad { width: 26.5%; }
-  .y-figure-handoff .y-loge-mac { width: 54%; }
+  .y-figure-handoff .y-loge-iphone { width: 12.6%; }
+  .y-figure-handoff .y-loge-ipad { width: 27.6%; }
+  .y-figure-handoff .y-loge-mac { width: 56.6%; }
+  .y-figure-handoff .y-image { gap: 1.6%; }
+}
+
+/* Tablette debout : le Mac passe dessous, tout reste lisible. */
+@media (min-width: 820px) and (orientation: portrait) {
+  .y-figure-handoff .y-image { flex-wrap: wrap; gap: 40px 5%; }
+  .y-figure-handoff .y-loge-iphone { width: 25%; }
+  .y-figure-handoff .y-loge-ipad { width: 48%; }
+  .y-figure-handoff .y-loge-mac { width: 100%; }
 }
 
 @media (max-width: 819px) {
@@ -320,7 +314,7 @@
     color: #d6d6db;
   }
 
-  .suite :is(.y-etape, .y-aile b) {
+  .suite :is(.y-etape, .y-aile b, .y-activite b) {
     color: #64b5ff;
   }
 }

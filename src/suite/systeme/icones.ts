@@ -7,7 +7,6 @@ const TRAITS = {
   micro: 'M9 5a3 3 0 0 1 6 0v6.500a3 3 0 0 1-6 0zM5.500 10.500v1a6.500 6.500 0 0 0 13 0v-1M12 18v3.500M8 21.500h8',
   loupe: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6',
   horloge: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 1 1 0-19zM12 6.500V12H7.500',
-  coche: 'M5 13l5 6L19 5',
   cocheRonde: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 1 1 0-19zM7.800 12.500l3 3.500 5.200-7.500',
   points: 'M5 12h.01M12 12h.01M19 12h.01',
   vague: 'M3 10.500v3M6.600 7.500v9M10.200 4v16M13.800 8v8M17.400 5.500v13M21 10.500v3',
@@ -19,7 +18,7 @@ const TRAITS = {
 } as const
 
 export type Trait = keyof typeof TRAITS
-const EPAISSEURS: Partial<Record<Trait, string>> = { points: '3.4', coche: '2.6', vague: '1.9', envoyer: '2.2' }
+const EPAISSEURS: Partial<Record<Trait, string>> = { points: '3.4', vague: '1.9', envoyer: '2.2' }
 
 export function creerTrait(nom: Trait, classe = ''): SVGSVGElement {
   return creerSvg('svg', { classe: `y-icone ${classe}`.trim(), attributs: { viewBox: '0 0 24 24' } },

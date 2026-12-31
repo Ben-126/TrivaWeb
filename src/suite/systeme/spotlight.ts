@@ -21,13 +21,13 @@ function creerClavier(): HTMLElement {
     creer('div', {}, creer('b', { classe: 'y-touche-bas', texte: '123' }), creer('b', { classe: 'y-touche-espace' }), creer('b', { classe: 'y-touche-bas' }, creerTrait('retour'))))
 }
 
-/** Moment 4 : Spotlight retrouve la conversation par son titre. Il n'en connaît que le titre et la date. */
+/** Moment 4 : Spotlight retrouve la conversation par son titre. Comme dans la vraie app, la ligne ne montre que l'icône et le titre. */
 export function creerSpotlight(): Couche<EtatIphone> {
   const mot = creer('span')
   const clavier = creerClavier()
   const champ = creer('div', { classe: 'y-cherche' }, creerTrait('loupe'), mot, creer('i', { classe: 'y-curseur' }))
   const resultat = creer('div', { classe: 'y-trouve' }, creer('span', { texte: SPOTLIGHT.app }),
-    creer('div', {}, creerIconeApp('triva', 64), creer('p', {}, creer('b', { texte: SPOTLIGHT.titre }), SPOTLIGHT.date)))
+    creer('div', {}, creerIconeApp('triva', 64), creer('b', { texte: SPOTLIGHT.titre })))
   const element = creer('div', { classe: 'y-plein y-spotlight' }, creerFondFlou(TAILLE_ECRAN), resultat, champ, clavier)
   return {
     element,

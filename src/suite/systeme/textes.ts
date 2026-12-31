@@ -1,4 +1,5 @@
 import { QUESTION, QUESTIONS_FLOTTANTES, REPONSE } from '../../film/contenu'
+import { TITRE_CONVERSATION } from '../textes'
 import type { Moment } from './progression'
 
 /**
@@ -24,8 +25,9 @@ export const PARTOUT = {
   } satisfies Record<Moment, TexteMoment>,
 } as const
 
-/** SearchActivityStage.swift, dans l'ordre d'une recherche. */
-export const ETAPES = ['Réflexion…', 'Recherche des sources…', 'Lecture de 3 sources', 'Rédaction…', 'Réponse prête'] as const
+/** SearchActivityStage.swift, dans l'ordre d'une recherche. La dernière étape ne se voit que sur l'écran verrouillé. */
+export const ETAPES = ['Réflexion…', 'Recherche des sources…', 'Lecture de 3 sources', 'Rédaction…'] as const
+export const REPONSE_PRETE = 'Réponse prête'
 export const SOURCES_LUES = String(REPONSE.sources.length)
 
 /** TrivaShortcuts.swift et AskTrivaIntent.swift. Siri lit la réponse sans les numéros de sources. */
@@ -60,8 +62,8 @@ export const ACCUEIL = {
   nouvelle: 'Nouvelle recherche',
 } as const
 
-/** ConversationEntity.swift : Spotlight ne connaît que le titre et la date. */
-export const SPOTLIGHT = { mot: 'ciel', app: 'Triva', titre: QUESTION, date: '9 sept. 2026' } as const
+/** Relevé dans Spotlight sur la vraie app : le nom de l'app, puis l'icône et le titre, sans date. */
+export const SPOTLIGHT = { mot: 'ciel', app: 'Triva', titre: TITRE_CONVERSATION } as const
 
 /** MenuBarSearchPanel.swift et Config/Triva-macOS-Info.plist. */
 export const MAC = {
@@ -69,7 +71,7 @@ export const MAC = {
   app: 'Triva',
   champ: 'Pose ta question',
   recentes: 'Récentes',
-  conversations: [QUESTION, QUESTIONS_FLOTTANTES[4], QUESTIONS_FLOTTANTES[5]],
+  conversations: [TITRE_CONVERSATION, QUESTIONS_FLOTTANTES[4], QUESTIONS_FLOTTANTES[5]],
   ouvrir: 'Ouvrir Triva',
   notes: { app: 'Notes', titre: 'Questions en vrac', lignes: [QUESTIONS_FLOTTANTES[1], QUESTION, QUESTIONS_FLOTTANTES[3]] },
   menu: ['Couper', 'Copier', 'Coller'],
