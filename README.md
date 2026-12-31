@@ -27,6 +27,14 @@ Derrière elle se dresse une porte haute comme un immeuble. Derrière la porte, 
 
 **Chercher. Trier. Répondre.** La suite se découvre en défilant.
 
+## Après le film
+
+- **L'app à toucher** : l'écran de Triva refait dans la page, avec des réponses préparées.
+- **« Où va ta question ? »** : ce qui part, et chez qui, pour chacun des trois moteurs.
+- **La clé qui voyage** : elle ouvre l'iPhone, l'iPad, puis le Mac, avec la même conversation partout.
+- **« Partout chez elle. »** : six moments sur l'iPhone, l'iPad et le Mac, joués tout seuls : Dynamic Island, Siri, widget, Spotlight, Handoff et barre des menus. Une fois la partie vue, on touche un mot pour revoir un moment.
+- **« Pourquoi Triva existe ? »** : l'histoire de Ben, présentée comme une réponse de Triva. Écrite par Ben, pas par une IA.
+
 ## Triva, c'est quoi ?
 
 Une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, trie, répond, et montre ses sources.
@@ -47,6 +55,7 @@ L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En 
 - [x] La suite de la page, en brouillon
 - [x] Les scènes finales et l'app à toucher
 - [x] Finitions : téléphone, animations réduites, vitesse de chargement
+- [x] « Partout chez elle. » : Triva dans l'iPhone, l'iPad et le Mac
 - [ ] Sortie
 
 ## Fabriqué avec
