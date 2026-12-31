@@ -9,7 +9,7 @@ import type { EtatIphone } from './progression'
 import { creerRaccourcis, creerSiri } from './siri'
 import { creerSpotlight } from './spotlight'
 import { creerVerrou } from './verrou'
-import { creerBoutons, creerEcoute, creerWidget } from './widget'
+import { creerBoutons, creerEcoute, creerWidget, grossissement } from './widget'
 
 const RECUL_HEURE = -31 // points : l'heure laisse la place à l'île élargie
 
@@ -70,6 +70,7 @@ function creerBarreDEtat(): Couche<EtatIphone> {
 /** Le seul iPhone des moments 1 à 5 : son écran change en défilant. */
 export class Telephone implements Couche<EtatIphone> {
   readonly element: HTMLElement
+  readonly #corps: HTMLElement
   readonly #couches: readonly Paresseuse<EtatIphone>[]
   readonly #dessus: readonly Couche<EtatIphone>[] = [creerBarreDEtat(), creerIle(), creerBoutons()]
 
@@ -78,7 +79,9 @@ export class Telephone implements Couche<EtatIphone> {
     const [etat, ile, boutons] = this.#dessus
     const points = creer('div', { classe: 'y-points' }, vues, etat.element, ile.element)
     const ecran = creer('div', { classe: 'a-ecran' }, points)
-    this.element = creer('div', { classe: 'appareil a-iphone y-iphone' }, creer('div', { classe: 'x-telephone' }, ecran, boutons.element))
+    // Agrandir .x-telephone lui-même ferait passer ses boutons devant la tranche.
+    this.#corps = creer('div', { classe: 'y-de-pres' }, creer('div', { classe: 'x-telephone' }, ecran, boutons.element))
+    this.element = creer('div', { classe: 'appareil a-iphone y-iphone' }, this.#corps)
     // Dans l'ordre où elles se superposent. Chaque place est réservée, même quand la couche n'existe pas encore.
     const reserver = (): HTMLElement => {
       const place = creer('div', { classe: 'y-couche' })
@@ -125,6 +128,7 @@ export class Telephone implements Couche<EtatIphone> {
   }
 
   poser(etat: EtatIphone): void {
+    this.#corps.style.transform = etat.approche > 0 ? `scale(${grossissement(etat)})` : ''
     for (const couche of [...this.#couches, ...this.#dessus]) couche.poser(etat)
   }
 }

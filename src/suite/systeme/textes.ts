@@ -38,16 +38,10 @@ export const SIRI = {
   reponse: REPONSE.phrases[0].replace(/\s\[\d\]/, ''),
 } as const
 
+/** Relevé dans Raccourcis sur la vraie app, dans son ordre : la liste des actions de Triva. */
 export const RACCOURCIS = {
-  titre: 'Raccourcis',
   app: 'Triva',
-  actions: [
-    { nom: 'Poser une question', icone: 'bulle' },
-    { nom: 'Nouvelle recherche', icone: 'ecrire' },
-    { nom: 'Question à la voix', icone: 'micro' },
-    { nom: "Chercher dans l'historique", icone: 'loupe' },
-    { nom: 'Ouvrir une conversation', icone: 'horloge' },
-  ],
+  actions: ["Chercher dans l'historique", 'Choisir le mode de réponse', 'Ouvrir une conversation', 'Ouvrir une nouvelle recherche', 'Poser une question à Triva'],
 } as const
 
 /** QuickSearchWidgetViews.swift, vue neutre : aucune question montrée, comme par défaut dans l'app. */

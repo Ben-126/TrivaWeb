@@ -2,11 +2,9 @@ import { creerSvg } from '../dom'
 
 /** Icônes que la suite n'a pas encore, dans un carré de 24, proches des symboles nommés dans le code de l'app. */
 const TRAITS = {
-  bulle: 'M12 3.500c5.200 0 9.300 3.300 9.300 7.600s-4.100 7.600-9.300 7.600c-.9 0-1.800-.1-2.600-.3-1.200 1.100-2.900 1.800-4.900 1.900.9-.9 1.400-1.900 1.500-3C3.900 16 2.700 13.700 2.700 11.100c0-4.300 4.100-7.600 9.300-7.600zM9.700 9.200a2.300 2.300 0 1 1 3.500 2c-.8.5-1.200.9-1.200 1.700M12 15.300v.1',
   ecrire: 'M20 11.500v6a3 3 0 0 1-3 3H6.500a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h6M9.500 14.500l.7-2.900 8.700-8.700 2.200 2.200-8.700 8.700z',
   micro: 'M9 5a3 3 0 0 1 6 0v6.500a3 3 0 0 1-6 0zM5.500 10.500v1a6.500 6.500 0 0 0 13 0v-1M12 18v3.500M8 21.500h8',
   loupe: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6',
-  horloge: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 1 1 0-19zM12 6.500V12H7.500',
   cocheRonde: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 1 1 0-19zM7.800 12.500l3 3.500 5.200-7.500',
   points: 'M5 12h.01M12 12h.01M19 12h.01',
   vague: 'M3 10.500v3M6.600 7.500v9M10.200 4v16M13.800 8v8M17.400 5.500v13M21 10.500v3',
@@ -14,11 +12,14 @@ const TRAITS = {
   chevron: 'M9 5l7 7-7 7',
   effacer: 'M8 5h11a2.500 2.500 0 0 1 2.500 2.500v9A2.500 2.500 0 0 1 19 19H8l-6-7zM11 9l6 6M17 9l-6 6',
   majuscule: 'M12 3.500L3 12.500h5V20h8v-7.500h5z',
+  croix: 'M6 6l12 12M18 6L6 18',
+  info: 'M12 7.200v.01M10.300 11.200H12v5.800M9.800 17h4.400',
+  sourire: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 1 1 0-19zM7.500 14c1 2 2.600 3 4.500 3s3.500-1 4.500-3M9 9v.6M15 9v.6',
   retour: 'M20 5.500v6a2.500 2.500 0 0 1-2.500 2.500H4.500M9 9l-5 5 5 5',
 } as const
 
 export type Trait = keyof typeof TRAITS
-const EPAISSEURS: Partial<Record<Trait, string>> = { points: '3.4', vague: '1.9', envoyer: '2.2' }
+const EPAISSEURS: Partial<Record<Trait, string>> = { points: '3.4', vague: '1.9', envoyer: '2.2', croix: '2', info: '2.2' }
 
 export function creerTrait(nom: Trait, classe = ''): SVGSVGElement {
   return creerSvg('svg', { classe: `y-icone ${classe}`.trim(), attributs: { viewBox: '0 0 24 24' } },

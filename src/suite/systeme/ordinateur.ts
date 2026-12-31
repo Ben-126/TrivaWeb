@@ -12,6 +12,8 @@ import { MAC } from './textes'
 const BUREAU = { largeur: 1147, hauteur: 717 } as const // « Texte plus grand », un vrai réglage du MacBook Pro
 const REPOS = { x: 0.62, y: 0.52 } as const // le pointeur attend au milieu du bureau
 
+const A_COTE_DU_TEXTE = 0.4 // en largeurs du service, depuis son milieu : la flèche ne cache pas son nom
+
 interface Point {
   readonly x: number
   readonly y: number
@@ -32,6 +34,7 @@ function milieu(element: HTMLElement, dans: HTMLElement): Point {
 /** Le Mac des moments 5 et 6 : son bureau, son Dock, sa barre des menus et ce qui s'y ouvre. */
 export class Ordinateur implements Couche<EtatOrdinateur> {
   readonly element: HTMLElement
+  readonly #dePres = creer('div', { classe: 'y-mac-de-pres' })
   readonly #ecran: HTMLElement
   readonly #bureau: HTMLElement
   readonly #titre: HTMLElement
@@ -54,6 +57,8 @@ export class Ordinateur implements Couche<EtatOrdinateur> {
     ecran.append(this.#pointeur)
     this.element = element
     this.element.classList.add('y-mac')
+    this.#dePres.append(...element.childNodes)
+    element.append(this.#dePres)
     this.#ecran = ecran
     this.#titre = titre
   }
@@ -65,12 +70,13 @@ export class Ordinateur implements Couche<EtatOrdinateur> {
     const surLeBureau = (p: Point): Point => ({ x: p.x * echelle, y: barre + p.y * echelle })
     const { offsetWidth: l, offsetHeight: h } = this.#bureau
     this.#dock.montrerIcone(1) // sa place d'arrivée ; poser() la remet dans son état juste après
+    const service = milieu(this.#notes.service, this.#bureau)
     this.#etapes = [
       surLeBureau({ x: l * REPOS.x, y: h * REPOS.y }),
       this.#surLEcran(this.#dock.icone),
       milieu(this.#symbole, this.#ecran),
       surLeBureau(milieu(this.#notes.ligne.querySelector('mark') ?? this.#notes.ligne, this.#bureau)),
-      surLeBureau(milieu(this.#notes.service, this.#bureau)),
+      surLeBureau({ x: service.x + this.#notes.service.offsetWidth * A_COTE_DU_TEXTE, y: service.y }),
     ]
   }
 
@@ -82,6 +88,8 @@ export class Ordinateur implements Couche<EtatOrdinateur> {
   }
 
   poser(etat: EtatOrdinateur): void {
+    this.#dePres.style.setProperty('--y-loupe', String(etat.loupe))
+    this.#dePres.style.setProperty('--y-vers', String(etat.loupeVers))
     this.#dock.montrerIcone(etat.icone)
     this.#dock.grossir(etat.grossie)
     ouvrir(this.#conversation, etat.conversation, ouvrirDepuisLeDock(etat.conversation))

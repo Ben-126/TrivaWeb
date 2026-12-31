@@ -2,7 +2,7 @@
 import { borner } from '../trajet'
 
 /** Durée de chaque moment, en hauteurs d'écran défilées. */
-export const DUREES = { ile: 1.8, siri: 1.05, widget: 0.9, spotlight: 0.75, handoff: 2, mac: 1.7 } as const
+export const DUREES = { ile: 1.8, siri: 1.2, widget: 1, spotlight: 0.8, handoff: 2, mac: 1.7 } as const
 export type Moment = keyof typeof DUREES
 export const MOMENTS = ['ile', 'siri', 'widget', 'spotlight', 'handoff', 'mac'] as const satisfies readonly Moment[]
 export const TOTAL = MOMENTS.reduce((somme, moment) => somme + DUREES[moment], 0)
@@ -15,7 +15,7 @@ export const debutDe = (moment: Moment): number =>
   MOMENTS.slice(0, MOMENTS.indexOf(moment)).reduce((somme, avant) => somme + DUREES[avant], 0)
 
 /** Un état bien lisible de chaque moment : celui des six images de la version calme. */
-export const IMAGE_FIXE = { ile: 0.5, siri: 0.6, widget: 0.46, spotlight: 0.8, handoff: 0.95, mac: 0.3 } as const satisfies Record<Moment, number>
+export const IMAGE_FIXE = { ile: 0.5, siri: 0.5, widget: 0.36, spotlight: 0.8, handoff: 0.95, mac: 0.3 } as const satisfies Record<Moment, number>
 
 type Passage = readonly [debut: number, fin: number]
 
@@ -35,13 +35,20 @@ export interface EtatIphone {
   readonly ileDeployee: number
   /** L'écran verrouillé, avec l'activité en direct : « Réponse prête ». */
   readonly verrou: number
+  /** Siri ouverte : le voile sur l'écran d'accueil. */
   readonly siri: number
+  /** L'échange avec Siri descend hors de l'écran. */
+  readonly siriPart: number
   /** Les quatre répliques avec Siri. */
   readonly repliques: readonly [number, number, number, number]
   readonly raccourcis: number
   /** Les icônes de l'écran d'accueil ; à 0, il ne reste que le fond, pour Spotlight. */
   readonly icones: number
   readonly widget: number
+  /** De près, sur la tranche où se trouve le bouton Action. */
+  readonly approche: number
+  /** Le doigt, contre le bouton. */
+  readonly appui: number
   readonly bouton: number
   /** Le nom du bouton, à côté de l'iPhone. */
   readonly repere: number
@@ -69,6 +76,9 @@ export interface EtatOrdinateur {
   readonly services: number
   /** La question dans le champ, pas encore envoyée. */
   readonly brouillon: number
+  /** Le Mac vu de près : combien (0 à 1), et vers où, du bord gauche (0) au bord droit (1). */
+  readonly loupe: number
+  readonly loupeVers: number
   /** Trajet du pointeur : 0 au repos, 1 sur le Dock, 2 sur la barre des menus, 3 sur le texte, 4 sur le service. */
   readonly pointeur: number
   readonly pointeurVisible: number
@@ -134,7 +144,7 @@ function etapeDe(t: number): Etape {
 }
 
 const CONVERSATION_OUVERTE = 0.1
-const LETTRES: Passage = [0.29, 0.49]
+const LETTRES: Passage = [0.27, 0.42]
 const NOMBRE_DE_LETTRES = 4
 
 function iphone(l: Readonly<Record<Moment, number>>): EtatIphone {
@@ -145,17 +155,20 @@ function iphone(l: Readonly<Record<Moment, number>>): EtatIphone {
     ileCompacte: entre(ile, [0.1, 0.17], [0.73, 0.77]),
     ileDeployee: entre(ile, [0.2, 0.26], [0.64, 0.69]),
     verrou: part(ile, [0.78, 0.84]) * (1 - part(siri, [0, 0.08])),
-    siri: entre(siri, [0.08, 0.15], [0.66, 0.71]),
-    repliques: [part(siri, [0.12, 0.17]), part(siri, [0.21, 0.27]), part(siri, [0.32, 0.38]), part(siri, [0.43, 0.5])],
-    raccourcis: part(siri, [0.71, 0.79]) * (1 - part(widget, [0, 0.1])),
-    icones: 1 - part(spotlight, [0.12, 0.18]),
-    widget: part(widget, [0.1, 0.2]) * (1 - part(spotlight, [0.12, 0.18])),
-    bouton: entre(widget, [0.48, 0.53], [0.57, 0.63]),
-    repere: entre(widget, [0.36, 0.44], [0.86, 0.94]),
-    ecoute: part(widget, [0.55, 0.66]) * (1 - part(spotlight, [0, 0.12])),
-    spotlight: handoff < CONVERSATION_OUVERTE ? part(spotlight, [0.18, 0.27]) : 0,
+    siri: entre(siri, [0.08, 0.13], [0.59, 0.65]),
+    siriPart: part(siri, [0.57, 0.65]),
+    repliques: [part(siri, [0.1, 0.14]), part(siri, [0.17, 0.21]), part(siri, [0.25, 0.29]), part(siri, [0.33, 0.4])],
+    raccourcis: part(siri, [0.65, 0.73]) * (1 - part(widget, [0, 0.09])),
+    icones: 1 - part(spotlight, [0.11, 0.17]),
+    widget: part(widget, [0.1, 0.17]) * (1 - part(spotlight, [0.11, 0.17])),
+    approche: entre(widget, [0.37, 0.45], [0.66, 0.75]),
+    appui: entre(widget, [0.42, 0.48], [0.67, 0.71]),
+    bouton: entre(widget, [0.5, 0.54], [0.63, 0.67]),
+    repere: entre(widget, [0.29, 0.35], [0.82, 0.89]),
+    ecoute: part(widget, [0.56, 0.65]) * (1 - part(spotlight, [0, 0.11])),
+    spotlight: handoff < CONVERSATION_OUVERTE ? part(spotlight, [0.17, 0.25]) : 0,
     lettres: Math.round(borner((spotlight - LETTRES[0]) / (LETTRES[1] - LETTRES[0])) * NOMBRE_DE_LETTRES),
-    resultat: part(spotlight, [0.5, 0.6]),
+    resultat: part(spotlight, [0.44, 0.51]),
     doigt: entre(handoff, [0, 0.025], [0.035, 0.05]),
     conversation: part(handoff, [0.03, CONVERSATION_OUVERTE]),
   }
@@ -205,23 +218,26 @@ function unParUn(t: number): Appareils {
   }
 }
 
+const VERS_LES_NOTES = 0.3 // part de la largeur du Mac
 const VERS_LES_SERVICES: Passage = [0.38, 0.42]
 
 function ordinateur(t: number, handoff: Appareils['handoffMac']): EtatOrdinateur {
   const versMenus = part(t, [0.13, 0.2])
-  const versTexte = part(t, [0.42, 0.49])
-  const versService = part(t, [0.62, 0.69])
+  const versTexte = part(t, [0.41, 0.47])
+  const versService = part(t, [0.56, 0.62])
   return {
     icone: handoff.icone * (1 - part(t, [0.09, 0.13])),
     grossie: handoff.grossie,
     conversation: handoff.conversation * (1 - part(t, [0.02, 0.09])),
     symbole: part(t, [0.09, 0.14]),
-    panneau: entre(t, [0.21, 0.25], VERS_LES_SERVICES),
-    notes: part(t, [0.41, 0.47]),
-    selection: part(t, [0.49, 0.54]),
-    menu: entre(t, [0.55, 0.59], [0.73, 0.755]),
-    services: entre(t, [0.63, 0.67], [0.73, 0.755]),
+    panneau: entre(t, [0.2, 0.235], VERS_LES_SERVICES),
+    notes: part(t, [0.405, 0.455]),
+    selection: part(t, [0.47, 0.515]),
+    menu: entre(t, [0.525, 0.55], [0.74, 0.755]),
+    services: entre(t, [0.58, 0.605], [0.74, 0.755]),
     brouillon: part(t, [0.755, 0.81]),
+    loupe: entre(t, [0.13, 0.2], [0.74, 0.81]),
+    loupeVers: 1 - (1 - VERS_LES_NOTES) * part(t, [0.38, 0.46]),
     pointeur: handoff.pointeur + versMenus + versTexte + versService,
     pointeurVisible: handoff.pointeurVisible * (1 - part(t, [0.75, 0.78])),
   }

@@ -1,30 +1,41 @@
-/* Moment 4. Le clavier : mêmes cotes que sur la capture de l'app (visuels, clavier ouvert). */
+/* Moment 4, d'après la capture spotlight-ciel : fond assombri, nom de l'app, filet, puis l'icône et le titre. */
+.y-assombri {
+  background: #000;
+}
+
+.y-assombri > .y-fond {
+  opacity: 0.36;
+}
+
 .y-trouve {
   position: absolute;
-  top: 76px;
+  top: 69px;
   right: 16px;
   left: 16px;
 }
 
 .y-trouve > span {
-  padding-left: 16px;
+  display: block;
+  height: 26px;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  color: #a9a9ae;
   font-size: 15px;
   font-weight: 600;
 }
 
+/* Cette ligne grandit et devient la conversation : sa place est aussi dans telephone.ts (LIGNE). */
 .y-trouve > div {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 8px;
-  padding: 14px 16px;
-  border-radius: 24px;
-  background: rgb(0 0 0 / 0.34);
+  height: 76px;
+  margin-top: 11px;
 }
 
 .y-trouve .y-app {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
 }
 
 .y-trouve b {
@@ -42,50 +53,12 @@
   height: 48px;
   padding: 0 16px;
   border-radius: 24px;
-  background: rgb(0 0 0 / 0.34);
+  background: rgb(255 255 255 / 0.13);
   box-shadow: inset 0 0.7px rgb(255 255 255 / 0.24), inset 0 -0.7px rgb(255 255 255 / 0.16);
 }
 
-.y-cherche .y-icone {
+.y-cherche .y-icone:first-child {
   width: 20px;
   height: 20px;
   margin-right: 10px;
 }
-
-.y-curseur {
-  width: 2px;
-  height: 22px;
-  margin-left: 1px;
-  background: #fff;
-}
-
-.y-clavier {
-  position: absolute;
-  inset: 546px 0 -70px;
-  padding: 52px 7px 0;
-  border-radius: 36px 36px 0 0;
-  background: #202020;
-  box-shadow: inset 0 0.7px rgb(255 255 255 / 0.2);
-}
-
-.y-clavier > div {
-  display: flex;
-  justify-content: center;
-  gap: 6.3px;
-  margin-bottom: 11px;
-}
-
-.y-clavier b {
-  display: grid;
-  place-items: center;
-  width: 33.1px;
-  height: 42.5px;
-  border-radius: 8.500px;
-  background: #444;
-  font-size: 23px;
-  font-weight: 400;
-}
-
-.y-clavier .y-touche-large { width: 45.4px; }
-.y-clavier .y-touche-bas { width: 93px; font-size: 18px; }
-.y-clavier .y-touche-espace { width: 191px; }

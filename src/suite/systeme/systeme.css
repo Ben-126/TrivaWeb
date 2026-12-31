@@ -6,6 +6,7 @@
   --y-iphone: min(calc(var(--y-libre) * 0.4793), 330px); /* largeur : 428,9 sur 894,8 */
   --y-ipad: min(calc(var(--y-libre) * 0.765), 100%);
   --y-mac: min(1040px, 100%, calc(var(--y-libre) * 1.5));
+  --y-pres: 0.4; /* combien le Mac grossit quand on s'en approche */
   padding-top: var(--s-souffle);
 }
 
@@ -202,6 +203,7 @@
     --y-tete: 9svh;
     --y-iphone: min(calc(var(--y-libre) * 0.4793), 400px);
     --y-ipad: min(calc(var(--y-libre) * 0.61), 100%);
+    --y-pres: 0.6;
   }
 
   .suite .y-moment h3 {
@@ -221,6 +223,7 @@
     --y-iphone: min(calc(var(--y-libre) * 0.4793), 72vw);
     --y-ipad: min(100%, calc(var(--y-libre) * 0.765), 560px);
     --y-mac: min(100%, calc(var(--y-libre) * 0.74), 480px);
+    --y-pres: 0; /* le Mac est déjà recadré */
     padding-right: 16px;
     padding-left: 16px;
   }
@@ -246,6 +249,10 @@
 }
 
 /* Version calme : six images fixes, l'une sous l'autre. */
+.y-calme.s-systeme {
+  --y-pres: 0;
+}
+
 .y-calme .y-piste {
   height: auto;
 }
@@ -310,8 +317,12 @@
 
 /* Réglage « Augmenter le contraste » du système, comme dans contraste.css. */
 @media (prefers-contrast: more) {
-  .suite :is(.y-progres, .y-vide span, .y-champ, .y-recentes span, .y-saisie-mac, .y-siri span) {
+  .suite :is(.y-progres, .y-vide span, .y-champ, .y-recentes span, .y-saisie-mac, .y-siri span, .y-trouve > span) {
     color: #d6d6db;
+  }
+
+  .suite .y-bureau .y-rempli {
+    color: #fff;
   }
 
   .suite :is(.y-etape, .y-aile b, .y-activite b) {

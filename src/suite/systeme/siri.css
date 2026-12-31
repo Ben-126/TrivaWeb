@@ -1,5 +1,5 @@
 /* Moment 2 */
-.y-siri {
+.y-voile {
   background: rgb(0 0 0 / 0.42);
 }
 
@@ -56,62 +56,109 @@ div.y-repond {
   height: 28px;
 }
 
-/* Raccourcis */
+/* Raccourcis : la feuille de choix d'une action (capture raccourcis-cinq-actions) */
 .y-raccourcis {
   background: #000;
 }
 
-.y-raccourcis > * {
+.y-feuille {
   position: absolute;
+  inset: 62px 0 0;
+  border-radius: 38px 38px 0 0;
+  background: #232323;
+}
+
+.y-feuille > * {
+  position: absolute;
+}
+
+.y-poignee {
+  top: 6px;
+  left: 171px;
+  width: 60px;
+  height: 4px;
+  border-radius: 2px;
+  background: #4f4f4f;
+}
+
+.y-filtre {
+  top: 18px;
   left: 20px;
-}
-
-.y-grand-titre {
-  top: 104px;
-  font-size: 34px;
-  line-height: 41px;
-}
-
-.y-raccourcis b.y-grand-titre {
-  font-weight: 700;
-}
-
-.y-section-app {
-  top: 172px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 600;
+  width: 308px;
+  height: 44px;
+  padding: 0 14px 0 13px;
+  border-radius: 22px;
+  background: #333;
 }
 
-.y-section-app .y-app {
-  width: 30px;
-  height: 30px;
+.y-filtre > .y-icone {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+}
+
+.y-filtre > span:not(.y-vider) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 5px 0 4px;
+  border-radius: 6px;
+  background: #6e6e73;
+}
+
+.y-filtre .y-app {
+  width: 20px;
+  height: 20px;
+}
+
+.y-fermer {
+  top: 18px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #333;
 }
 
 .y-actions {
-  top: 222px;
+  top: 78px;
   right: 20px;
+  left: 20px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 .y-action {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 112px;
-  padding: 16px;
-  border-radius: 20px;
-  background: #1c1c1e;
-  font-size: 16px;
-  line-height: 1.25;
+  align-items: center;
+  height: 52px;
+  padding: 0 15px 0 16px;
+  border-radius: 26px;
+  background: #363638;
 }
 
-.y-action .y-icone {
-  width: 28px;
-  height: 28px;
-  color: #0a84ff;
+.y-action .y-app {
+  width: 26px;
+  height: 26px;
+  margin-right: 11px;
+}
+
+.y-action i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #4c4c4e;
+}
+
+.y-action i .y-icone {
+  width: 18px;
+  height: 18px;
 }

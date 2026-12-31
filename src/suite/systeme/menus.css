@@ -1,4 +1,27 @@
 /* Moment 6. Le panneau : 300 points, marge 16, espace 12 (MenuBarSearchPanel.swift). Menus et sélection en gris : le bleu reste à Triva. */
+.y-mac-de-pres {
+  transform: scale(calc(1 + var(--y-loupe, 0) * var(--y-pres)));
+  transform-origin: calc(var(--y-vers, 1) * 100%) 0; /* par le haut : il grandit sans toucher la phrase */
+}
+
+/* L'ombre de contact grossit avec lui. */
+.y-mac::after {
+  content: none;
+}
+
+.y-mac-de-pres::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 1%;
+  bottom: -5px;
+  left: 1%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.3);
+  filter: blur(6px);
+}
+
 .y-dans-la-barre {
   display: inline-block;
   margin-right: calc(16 * var(--m));
@@ -27,15 +50,16 @@
   width: 300px;
   padding: 16px;
   border-radius: 16px;
-  background: #2a2a2c;
+  background: #1f1f20;
+  transform-origin: 85% 0;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 36px rgb(0 0 0 / 0.45);
 }
 
 .y-saisie-mac {
-  padding: 5px 8px;
+  padding: 3px 7px;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 6px;
-  background: #1c1c1e;
+  background: #161617;
   color: #98989d;
 }
 
@@ -60,9 +84,9 @@
 
 .y-bouton-mac {
   align-self: flex-start;
-  padding: 4px 12px;
-  border-radius: 7px;
-  background: #4a4a4d;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #363638;
 }
 
 /* Les notes */
@@ -131,6 +155,7 @@
   flex-direction: column;
   width: 170px;
   padding: 6px;
+  transform-origin: 0 0;
   border-radius: 12px;
   background: #2c2c2e;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 12px 30px rgb(0 0 0 / 0.45);
@@ -187,7 +212,7 @@
   display: inline-block;
   width: 2px;
   height: 1.1em;
-  margin-left: 1px;
+  margin-left: 3px;
   background: #0a84ff;
   vertical-align: -0.18em;
 }
@@ -198,6 +223,10 @@
 }
 
 @media (max-width: 819px) {
+  .y-mac-de-pres::after {
+    display: none;
+  }
+
   .y-notes {
     top: 40px;
     left: 20px;

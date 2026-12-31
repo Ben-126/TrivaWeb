@@ -13,11 +13,17 @@ export function montrer({ style }: HTMLElement | SVGElement, part: number, trans
   style.transform = transform
 }
 
-const OUVERTURE = 12 // presque tout de suite opaque : deux écrans ne se lisent jamais l'un sur l'autre
+export const OUVERTURE = 12 // presque tout de suite opaque : deux écrans ne se lisent jamais l'un sur l'autre
 
 /** Ouvre une app ou une fenêtre : elle grandit, et cache vite ce qu'elle couvre. */
 export const ouvrir = (element: HTMLElement, part: number, transform: string): void =>
   montrer(element, Math.min(1, part * OUVERTURE), transform)
+
+const PETIT = 0.4
+
+/** Fait surgir un menu ou une fenêtre au-dessus d'un texte : opaque dès le début, pour qu'on ne lise jamais les deux à la fois. */
+export const surgir = (element: HTMLElement, part: number): void =>
+  montrer(element, part > 0 ? 1 : 0, `scale(${PETIT + (1 - PETIT) * part})`)
 
 /** Une couche n'est créée que lorsqu'elle sert, ou quand on la prépare d'avance. */
 export class Paresseuse<Etat> {

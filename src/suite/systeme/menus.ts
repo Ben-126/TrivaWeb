@@ -3,7 +3,7 @@ import { QUESTION } from '../../film/contenu'
 import { creer, creerIcone } from '../dom'
 import { creerFenetre } from '../ecrans'
 import { APP } from '../textes'
-import { montrer, ouvrir, type Couche } from './couche'
+import { ouvrir, surgir, type Couche } from './couche'
 import { creerTrait } from './icones'
 import type { EtatOrdinateur } from './progression'
 import { ACCUEIL, MAC } from './textes'
@@ -15,7 +15,7 @@ export function creerPanneau(): Couche<EtatOrdinateur> {
     creer('div', { classe: 'y-recentes' }, creer('span', { texte: MAC.recentes }), ...MAC.conversations.map((texte) => creer('p', { texte }))),
     creer('i', { classe: 'y-trait' }),
     creer('span', { classe: 'y-bouton-mac', texte: MAC.ouvrir }))
-  return { element, poser: ({ panneau }) => montrer(element, panneau, `translateY(${(1 - panneau) * -8}px)`) }
+  return { element, poser: ({ panneau }) => surgir(element, panneau) }
 }
 
 export interface Notes extends Couche<EtatOrdinateur> {
@@ -40,8 +40,8 @@ export function creerNotes(): Notes {
     poser({ notes, selection: choisie, menu: ouvert, services }) {
       ouvrir(element, notes, `scale(${0.94 + 0.06 * notes})`)
       selection.style.transform = `scaleX(${choisie})`
-      montrer(menu, ouvert)
-      montrer(sousMenu, services)
+      surgir(menu, ouvert)
+      surgir(sousMenu, services)
     },
   }
 }
@@ -58,8 +58,9 @@ export function creerBrouillon(): Couche<EtatOrdinateur> {
   const champ = element.querySelector('.e-champ')
   const envoi = element.querySelector('.e-micro')
   if (!champ || !envoi) throw new Error("Barre de saisie absente de l'écran du Mac.")
+  element.style.transformOrigin = '50% 50%' // elle ne sort pas du Dock
   champ.textContent = QUESTION
   champ.classList.add('y-rempli')
   envoi.replaceChildren(creerTrait('envoyer'))
-  return { element, poser: ({ brouillon }) => ouvrir(element, brouillon, `scale(${0.94 + 0.06 * brouillon})`) }
+  return { element, poser: ({ brouillon }) => surgir(element, brouillon) }
 }
