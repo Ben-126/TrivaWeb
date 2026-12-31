@@ -13,26 +13,53 @@
   --p: max(1px, calc(100cqw / 900));
   --e-corps: calc(15 * var(--p));
   --e-ligne: 1.42;
+  --e-petit: calc(var(--e-corps) * 11 / 13); /* la légende, comme sur les autres Mac du site */
   height: auto;
   min-height: calc(100cqw * 0.625);
 }
 
+/* La bulle part de la barre de saisie, hors du fil : il ne la coupe pas. */
 .s-histoire .e-fil {
+  position: relative;
+  overflow: visible;
   padding-top: calc(20 * var(--p));
+}
+
+/* La carte grandit avec la réponse : son fond remonte de ce qui reste à écrire, la carte ne bouge pas. */
+.s-histoire .e-carte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+  background: none;
+}
+
+.s-histoire .e-carte::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: inherit;
+  background: #383839;
+  transform: translateY(calc(-1 * var(--reste, 0px)));
+}
+
+.h-joue .e-carte::before {
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+/* Comme dans l'app, un titre trop long est coupé, pas renvoyé à la ligne. */
+.s-histoire .e-titre b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .s-histoire .e-lateral,
 .s-histoire .e-saisie {
   font-size: calc(13 * var(--p));
-}
-
-.e-carte .h-signature {
-  margin: calc(26 * var(--p)) 0 calc(6 * var(--p));
-  font-size: calc(26 * var(--p));
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .h-tape {
@@ -66,20 +93,77 @@
 }
 
 .s-histoire .e-titre b,
-.s-histoire .e-bulle,
-.s-histoire .e-carte,
-.s-histoire .e-carte p {
-  transition: opacity 0.4s;
-}
-
-.s-histoire .h-net :is(.e-titre b, .e-bulle, .e-carte, .e-carte p) {
-  transition: none;
+.s-histoire .e-carte {
+  transition: opacity 0.3s;
 }
 
 .h-attend .e-titre b,
 .h-attend .e-bulle,
 .h-attend .e-carte,
-.h-attend .e-carte p {
+.h-attend .e-carte p,
+.h-reflechit .e-carte {
+  opacity: 0;
+}
+
+/* La réponse arrive par petits groupes de mots ; la signature vient ensuite, comme l'avertissement de l'app
+   sous une réponse terminée. */
+.h-joue .e-carte span {
+  transition: opacity 0.22s 0.08s; /* le fond de la carte passe devant */
+}
+
+.h-joue .h-signature {
+  transition: opacity 0.25s;
+}
+
+.e-carte .h-avenir {
+  opacity: 0;
+}
+
+.h-net :is(.e-titre b, .e-bulle, .e-carte, .e-carte p) {
+  transition: none;
+}
+
+/* L'écran vide de l'app (ChatEmptyStateView), tant que la question n'est pas partie */
+.h-neuf {
+  display: none;
+}
+
+.h-attend .e-titre .h-neuf {
+  display: block;
+  opacity: 1;
+}
+
+.h-attend .e-titre .h-neuf + b {
+  display: none;
+}
+
+.h-vide {
+  position: absolute;
+  top: calc(28 * var(--p));
+  right: calc(20 * var(--p));
+  left: calc(20 * var(--p));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(9 * var(--p));
+  transition: opacity 0.18s;
+}
+
+.h-vide > b {
+  margin-bottom: calc(10 * var(--p));
+  font-size: calc(21 * var(--p));
+  font-weight: 600;
+}
+
+.h-vide .e-section {
+  margin: 0;
+}
+
+.h-vide .e-bouton {
+  white-space: normal;
+}
+
+.h-envoi .h-vide {
   opacity: 0;
 }
 

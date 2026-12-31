@@ -92,6 +92,7 @@ export const APP = {
   sources: 'Sources',
   licence: { avant: 'Wikipédia · ', lien: 'CC BY-SA 4.0' },
   invite: 'Pose ta question…',
+  nouvelle: 'Nouvelle recherche',
   mode: 'Approfondie',
   images: 'Rechercher des images',
   videos: 'Rechercher des vidéos',
