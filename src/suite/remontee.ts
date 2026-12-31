@@ -1,17 +1,32 @@
 const VRAIE_REMONTEE = 24 // pixels : en dessous, c'est un doigt qui tremble sur le pavé tactile
 
+type Action = (remonte: number) => void
+
+/** Toutes les parties ensemble : quand l'une se raccourcit, la page se déplace, et les autres ne doivent pas y voir un geste. */
+const actions = new Set<Action>()
+let avant = 0
+let montee = 0
+
+function ecouter(): void {
+  const pas = Math.max(0, avant - scrollY)
+  montee = pas > 0 ? montee + pas : 0
+  const remonte = montee >= VRAIE_REMONTEE ? pas : 0
+  for (const action of [...actions]) action(remonte)
+  avant = scrollY
+}
+
 /** Prévient à chaque défilement. remonte : de combien de pixels la page vient de remonter, ou 0. Renvoie de quoi arrêter. */
-export function ecouterDefilement(action: (remonte: number) => void): () => void {
-  let avant = scrollY
-  let montee = 0
-  const ecouter = (): void => {
-    const pas = Math.max(0, avant - scrollY)
-    montee = pas > 0 ? montee + pas : 0
+export function ecouterDefilement(action: Action): () => void {
+  if (actions.size === 0) {
     avant = scrollY
-    action(montee >= VRAIE_REMONTEE ? pas : 0)
+    montee = 0
+    addEventListener('scroll', ecouter, { passive: true })
   }
-  addEventListener('scroll', ecouter, { passive: true })
-  return () => removeEventListener('scroll', ecouter)
+  actions.add(action)
+  return () => {
+    actions.delete(action)
+    if (actions.size === 0) removeEventListener('scroll', ecouter)
+  }
 }
 
 /**

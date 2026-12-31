@@ -59,33 +59,6 @@
   opacity: 1;
 }
 
-.x-mot {
-  transition: opacity 0.3s 0.15s, color 0.3s, scale 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--s-gris);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  pointer-events: auto;
-}
-
-.x-actif .x-mot {
-  color: var(--s-encre);
-}
-
-/* Au doigt, le survol resterait allumé après un glissement. */
-@media (hover: hover) {
-  .x-mot:hover {
-    color: var(--s-encre);
-  }
-}
-
 .x-phrase {
   margin: 0;
   font-weight: 700;

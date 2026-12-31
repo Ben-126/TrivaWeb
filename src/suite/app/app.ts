@@ -7,6 +7,7 @@ import './calage.css'
 import './feuille.css'
 import './appui.css'
 import { animationsReduites, creer, type Partie } from '../dom'
+import { creerMot, presser } from '../mots'
 import { ecouterDefilement, raccourcir } from '../remontee'
 import { arriveeDe, avancementDe, etapeA, lectureDesSources, placerTelephone } from './parcours'
 import { Telephone } from './telephone'
@@ -98,8 +99,7 @@ class App implements Partie {
 
   #creerMot(ecran: Ecran): { place: HTMLElement; bouton: HTMLButtonElement } {
     const { mot, phrase } = MOTS[ecran]
-    const bouton = creer('button', { classe: 'x-mot', texte: mot, attributs: { type: 'button' } })
-    bouton.addEventListener('click', () => this.#choisir(ecran))
+    const bouton = creerMot(mot, 'x-mot', () => this.#choisir(ecran))
     return { bouton, place: creer('div', { classe: `x-place x-pour-${ecran}` }, bouton, creer('p', { classe: 'x-phrase', texte: phrase })) }
   }
 
@@ -108,7 +108,7 @@ class App implements Partie {
     this.#telephone.montrer(ecran)
     for (const [nom, { place, bouton }] of this.#mots) {
       place.classList.toggle('x-actif', nom === ecran)
-      bouton.setAttribute('aria-pressed', String(nom === ecran))
+      presser(bouton, nom === ecran)
     }
   }
 

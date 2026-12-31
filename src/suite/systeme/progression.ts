@@ -1,7 +1,7 @@
-/** « Partout chez elle. » en calculs purs : tout dépend du défilement, donc tout se rejoue à l'envers. */
+/** « Partout chez elle. » en calculs purs : chaque image ne dépend que d'une position, en « écrans ». Le temps est dans lecteur.ts. */
 import { borner } from '../trajet'
 
-/** Durée de chaque moment, en hauteurs d'écran défilées. */
+/** Longueur de chaque moment, en écrans : l'unité dans laquelle les images sont réglées. */
 export const DUREES = { ile: 1.8, siri: 1.2, widget: 1, spotlight: 0.8, handoff: 2, mac: 1.7 } as const
 export type Moment = keyof typeof DUREES
 export const MOMENTS = ['ile', 'siri', 'widget', 'spotlight', 'handoff', 'mac'] as const satisfies readonly Moment[]
@@ -10,7 +10,7 @@ export const TOTAL = MOMENTS.reduce((somme, moment) => somme + DUREES[moment], 0
 export const parMoment = <T>(valeur: (moment: Moment) => T): Record<Moment, T> =>
   Object.fromEntries(MOMENTS.map((moment) => [moment, valeur(moment)])) as Record<Moment, T>
 
-/** Où commence un moment, en hauteurs d'écran. */
+/** Où commence un moment, en écrans. */
 export const debutDe = (moment: Moment): number =>
   MOMENTS.slice(0, MOMENTS.indexOf(moment)).reduce((somme, avant) => somme + DUREES[avant], 0)
 
@@ -23,6 +23,15 @@ const doux = (v: number): number => v * v * (3 - 2 * v)
 const part = (t: number, [debut, fin]: Passage): number => doux(borner((t - debut) / (fin - debut)))
 /** Arrive, reste, repart. */
 const entre = (t: number, arrive: Passage, repart: Passage): number => part(t, arrive) * (1 - part(t, repart))
+
+const SORTIE_PHRASE = 0.07 // écrans : l'ancienne phrase s'efface avant la fin de son moment
+const FIN_DU_MAC = 0.82 // part du moment : le Mac ne change plus, sa phrase reste
+
+/** La dernière image du dernier moment, en écrans : la partie est finie. */
+export const FINI = debutDe('mac') + DUREES.mac * FIN_DU_MAC
+
+/** La dernière image lisible d'un moment, phrase encore affichée : là où il s'arrête. */
+export const finDe = (moment: Moment): number => (moment === 'mac' ? FINI : debutDe(moment) + DUREES[moment] - SORTIE_PHRASE)
 
 /** Étape d'une recherche en cours : le rang dans ETAPES (textes.ts). */
 export type Etape = 0 | 1 | 2 | 3
@@ -119,10 +128,12 @@ export interface EtatPartout {
   readonly mac: EtatOrdinateur
 }
 
+/** Le moment en cours à une position. */
+export const momentA = (ecrans: number): Moment => MOMENTS.findLast((moment) => ecrans >= debutDe(moment)) ?? 'ile'
+
 /** Avancement d'un moment, de 0 (pas commencé) à 1 (passé). */
 const avancement = (ecrans: number, moment: Moment): number => borner((ecrans - debutDe(moment)) / DUREES[moment])
 
-const SORTIE_PHRASE = 0.07 // écrans : l'ancienne phrase s'efface avant la fin de son moment
 const ENTREE_PHRASE = 0.09
 const ATTENTE_HANDOFF = 0.34 // côte à côte, l'iPhone libère d'abord le haut de l'écran ; seul, il ne bouge pas
 
@@ -250,12 +261,12 @@ function ordinateur(t: number, handoff: Appareils['handoffMac']): EtatOrdinateur
   }
 }
 
-/** Toute la partie à un point du défilement. ecrans : hauteurs d'écran parcourues. etroit : un appareil à la fois. */
+/** Toute la partie à une position, en écrans. etroit : un appareil à la fois. */
 export function etatPartout(ecrans: number, etroit: boolean): EtatPartout {
   const local = parMoment((moment) => avancement(ecrans, moment))
   const appareils = etroit ? unParUn(local.handoff) : coteACote(local.handoff, local.mac)
   return {
-    moment: MOMENTS.findLast((moment) => ecrans >= debutDe(moment)) ?? 'ile',
+    moment: momentA(ecrans),
     phrases: parMoment((moment) => phrase(ecrans, moment, etroit)),
     precisions: { widget: boutonAction(local.widget), mac: 1 - part(local.mac, VERS_LES_SERVICES) },
     scene: appareils.scene,

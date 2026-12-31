@@ -1,4 +1,4 @@
-/* « Partout chez elle. » : l'ouverture, puis une scène collée à l'écran que le défilement fait avancer. */
+/* « Partout chez elle. » : l'ouverture, puis une scène collée à l'écran, où six moments se jouent. */
 .s-systeme {
   --y-tete: clamp(28px, 7svh, 72px); /* la phrase, quand elle est au-dessus */
   --y-zone: calc(var(--y-tete) + clamp(96px, 15svh, 136px)); /* où commencent les appareils */
@@ -34,9 +34,20 @@
   margin: 0 calc(-1 * var(--s-bord));
 }
 
-.y-moment {
+.y-phrases {
   position: absolute;
   z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.y-phrases.y-tues {
+  opacity: 0;
+}
+
+.y-moment {
+  position: absolute;
   top: var(--y-tete);
   right: var(--s-bord);
   left: var(--s-bord);

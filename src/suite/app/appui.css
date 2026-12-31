@@ -37,20 +37,11 @@
   scale: 0.92;
 }
 
-.x-mot {
-  scale: 1;
-}
-
-.x-mot:active {
-  scale: 0.96;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .x-ecran :active,
   .x-ecran :active > span,
   .x-ecran :active::before,
-  .x-ecran :active .s-icone,
-  .x-mot:active {
+  .x-ecran :active .s-icone {
     scale: 1;
   }
 }
