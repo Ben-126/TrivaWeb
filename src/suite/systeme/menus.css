@@ -1,0 +1,216 @@
+/* Moment 6. Le panneau : 300 points, marge 16, espace 12 (MenuBarSearchPanel.swift). Menus et sélection en gris : le bleu reste à Triva. */
+.y-dans-la-barre {
+  display: inline-block;
+  margin-right: calc(16 * var(--m));
+  padding: calc(4 * var(--m)) calc(8 * var(--m));
+  border-radius: calc(7 * var(--m));
+  vertical-align: middle;
+}
+
+.y-dans-la-barre.y-enfonce {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.y-dans-la-barre .y-symbole {
+  display: block;
+  width: calc(22 * var(--m));
+  height: calc(22 * var(--m));
+}
+
+.y-panneau {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 300px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #2a2a2c;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 36px rgb(0 0 0 / 0.45);
+}
+
+.y-saisie-mac {
+  padding: 5px 8px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 6px;
+  background: #1c1c1e;
+  color: #98989d;
+}
+
+.y-recentes {
+  display: grid;
+  gap: 4px;
+}
+
+.y-recentes span {
+  color: rgb(255 255 255 / 0.8);
+  font-size: 10px;
+}
+
+.y-recentes p {
+  padding: 2px 0;
+}
+
+.y-trait {
+  height: 1px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.y-bouton-mac {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 7px;
+  background: #4a4a4d;
+}
+
+/* Les notes */
+.y-notes {
+  position: absolute;
+  top: 70px;
+  left: 190px;
+  width: 620px;
+  height: 420px;
+  padding: 58px 32px 32px;
+  border-radius: 16px;
+  background: #1e1e1f;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 18px 44px rgb(0 0 0 / 0.42);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.y-notes > b {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.y-notes > p {
+  margin-bottom: 10px;
+}
+
+.y-feux {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  gap: 8px;
+}
+
+.y-feux i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.y-notes mark {
+  position: relative;
+  display: inline-block;
+  background: none;
+  color: inherit;
+}
+
+.y-notes mark i {
+  position: absolute;
+  inset: 0 -2px;
+  background: #5d5d62;
+  transform-origin: 0 50%;
+}
+
+.y-notes mark span {
+  position: relative;
+}
+
+.y-menu {
+  position: absolute;
+  top: 172px;
+  left: 150px;
+  display: flex;
+  flex-direction: column;
+  width: 170px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #2c2c2e;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 12px 30px rgb(0 0 0 / 0.45);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.y-menu > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.y-menu > .y-trait {
+  margin: 5px 10px;
+}
+
+.y-menu .y-survole {
+  background: #58585c;
+}
+
+.y-menu .y-icone {
+  width: 12px;
+  height: 12px;
+}
+
+.y-sous-menu {
+  top: 88px;
+  left: 166px;
+  width: 190px;
+}
+
+/* Triva, la question dans le champ */
+.y-bureau .y-entete {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.y-que {
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.y-bureau .y-rempli {
+  color: #fff;
+}
+
+.y-rempli::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: #0a84ff;
+  vertical-align: -0.18em;
+}
+
+.y-bureau .e-micro .y-icone {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 819px) {
+  .y-notes {
+    top: 40px;
+    left: 20px;
+    width: 440px;
+    height: 400px;
+    padding-inline: 24px;
+  }
+
+  .y-menu {
+    left: 70px;
+  }
+
+  .y-sous-menu {
+    left: 166px;
+  }
+}

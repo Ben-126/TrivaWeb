@@ -1,0 +1,156 @@
+/* Moment 3. Le petit widget : 158 points, sous les deux rangées d'icônes, aligné sur la première. */
+.y-widget {
+  position: absolute;
+  top: 288px;
+  left: 30px;
+  width: 158px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.y-widget > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 158px;
+  margin-bottom: 5px;
+  padding: 16px;
+  border-radius: 26px;
+  background: #1c1c1e;
+  box-shadow: inset 0 0 0 0.6px rgb(255 255 255 / 0.14);
+  font-size: 17px;
+  line-height: 22px;
+  text-align: left;
+}
+
+.y-widget .y-icone {
+  width: 27px;
+  height: 27px;
+  color: #0a84ff;
+}
+
+/* Les boutons de la tranche, en points de l'iPhone (--p vient de appareils.css) */
+.y-boutons {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.y-bouton {
+  position: absolute;
+  left: calc(-3 * var(--p));
+  width: calc(5 * var(--p));
+  border-radius: calc(1.6 * var(--p));
+  background: #85868c;
+}
+
+.y-bouton-action { top: calc(176 * var(--p)); height: calc(34 * var(--p)); }
+.y-bouton-plus { top: calc(236 * var(--p)); height: calc(64 * var(--p)); }
+.y-bouton-moins { top: calc(314 * var(--p)); height: calc(64 * var(--p)); }
+
+.y-bouton-veille {
+  top: calc(262 * var(--p));
+  right: calc(-3 * var(--p));
+  left: auto;
+  height: calc(104 * var(--p));
+}
+
+.y-repere {
+  position: absolute;
+  top: calc(193 * var(--p));
+  right: calc(100% + 14px);
+  translate: 0 -50%;
+  color: var(--s-encre);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Triva écoute */
+.y-ecoute {
+  transform-origin: 50% 40%;
+  border-radius: 62px;
+}
+
+.y-vide {
+  position: absolute;
+  top: 316px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.y-vide b {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.y-vide span {
+  margin: 20px 0 4px;
+  color: rgb(235 235 245 / 0.3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.y-vide i {
+  padding: 6px 12px;
+  border-radius: 17px;
+  background: #202020;
+  box-shadow: inset 0 0.7px rgb(255 255 255 / 0.2), inset 0 -0.7px rgb(255 255 255 / 0.2);
+  font-size: 15px;
+  font-style: normal;
+}
+
+/* Exactement par-dessus le champ et le bouton de l'image (barreDeSaisie, ecranTrivaHabillage.ts) */
+.y-champ {
+  position: absolute;
+  top: 729px;
+  left: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 196.6px;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: #202020;
+  box-shadow: inset 0 0.7px rgb(255 255 255 / 0.2), inset 0 -0.7px rgb(255 255 255 / 0.2);
+  color: #5c5c5c;
+}
+
+.y-champ .y-icone {
+  color: #0a84ff;
+}
+
+.y-stop {
+  position: absolute;
+  top: 736.7px;
+  left: 340.7px;
+  display: grid;
+  place-items: center;
+  width: 41.3px;
+  height: 34.3px;
+  border-radius: 18px;
+  background: #0a84ff;
+}
+
+.y-stop .y-icone {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 819px) {
+  .y-repere {
+    right: calc(100% + 8px);
+    width: min-content;
+    font-size: 12px;
+    white-space: normal;
+  }
+}

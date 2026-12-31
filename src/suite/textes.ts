@@ -47,7 +47,7 @@ export const MOTEURS = {
 } as const
 
 export const VOYAGE = {
-  titre: 'La même conversation, partout.', // storyboard 2, image 15
+  titre: 'La même conversation, sur tous tes appareils.', // décision de Ben, 2026-12-31
   precision: 'La synchronisation iCloud arrivera avec la sortie de Triva.',
   description: "Une clé bleue sort de l'iPhone, ouvre l'iPad, puis le Mac. Les trois écrans affichent la même conversation.",
 } as const

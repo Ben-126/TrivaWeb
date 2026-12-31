@@ -1,0 +1,64 @@
+/* L'iPhone : le cadre vient de appareils.css et de app/telephone.css. L'écran est en points, 402 sur 874. */
+.y-points {
+  --l: 402px;
+  --h: 874px;
+  font-size: 17px;
+  line-height: 1.294;
+}
+
+.y-iphone .a-ecran {
+  aspect-ratio: 402 / 874;
+}
+
+.y-iphone .y-points canvas:not(.y-fond, .y-app, .x-temoins) {
+  width: 402px;
+  height: 874px;
+}
+
+.y-plein:has(> canvas) {
+  border-radius: 62px;
+}
+
+.y-couche {
+  position: absolute;
+  inset: 0;
+}
+
+.y-plein {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* L'heure et les témoins, au-dessus de tous les écrans */
+.y-etat > * {
+  position: absolute;
+  top: 20px;
+}
+
+.y-etat b {
+  top: 22px;
+  left: 56px;
+  width: 51px;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+.y-etat .x-temoins {
+  position: static;
+  width: 92px;
+  height: 24px;
+}
+
+.y-reseau,
+.y-batterie {
+  left: 270px;
+}
+
+.y-reseau {
+  clip-path: inset(0 32% 0 0);
+}
+
+.y-batterie {
+  clip-path: inset(0 0 0 68%);
+}

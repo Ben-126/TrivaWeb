@@ -1,0 +1,184 @@
+/* Moment 5 : l'iPad, le Mac et leurs Docks */
+.y-points-ipad {
+  --l: 1032px;
+  --h: 1376px;
+}
+
+.y-points-ipad > canvas {
+  position: absolute;
+  inset: 0;
+  width: 1032px;
+  height: 1376px;
+}
+
+.y-points-ipad .e-fenetre {
+  --p: 1px;
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  overflow: hidden;
+}
+
+.y-dock {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  transform: translateX(-50%) scale(var(--y-dock, 1)) translateX(var(--y-decale, 0px));
+  transform-origin: 50% 100%;
+}
+
+.y-dock > canvas:not(.y-app) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: auto;
+  height: 82px;
+}
+
+.y-points-ipad .y-dock {
+  --y-dock: 1.2;
+  bottom: 24px;
+}
+
+.y-separateur {
+  width: 1px;
+  height: 48px;
+  margin: 0 1px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.y-handoff {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.y-pastille {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+}
+
+/* Le Mac */
+.y-mac .a-ecran {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1512 / 982;
+}
+
+.y-mac .a-menus {
+  font-size: calc(18 * var(--m));
+}
+
+.y-sous-la-barre {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.y-bureau {
+  --l: 1147px;
+  --h: 717px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.y-bureau .y-dock {
+  --y-dock: 0.86;
+}
+
+.y-bureau .e-fenetre {
+  --p: 1px;
+  position: absolute;
+  top: 12px;
+  left: 68px;
+  width: 1010px;
+  height: 610px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 18px 44px rgb(0 0 0 / 0.42);
+}
+
+.y-pointeur {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: calc(26 * 100cqw / 1512);
+  min-width: 13px;
+  height: auto;
+}
+
+/* Trop étroit pour un Mac entier : il reste le haut de son écran et la fenêtre, comme pour l'histoire. */
+@media (max-width: 819px) {
+  .y-mac .a-capot {
+    margin: 0;
+    padding: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 12px 32px rgb(0 0 0 / 0.2);
+  }
+
+  .y-mac .a-ecran {
+    aspect-ratio: 480 / 636;
+    border-radius: 16px;
+  }
+
+  .y-mac :is(.a-base, .a-encoche),
+  .y-mac .a-capot::after,
+  .y-mac.appareil::after {
+    display: none;
+  }
+
+  .y-mac .a-menus {
+    --m: calc(100cqw / 480);
+    height: calc(32 * var(--m));
+    padding: 0 calc(16 * var(--m));
+    font-size: calc(14 * var(--m));
+  }
+
+  .y-bureau {
+    --l: 480px;
+    --h: 604px;
+  }
+
+  .y-bureau .y-dock {
+    --y-dock: 0.84;
+  }
+
+  .y-bureau .e-fenetre {
+    left: 10px;
+    width: 460px;
+    height: 496px;
+  }
+
+  .y-bureau .e-lateral {
+    display: none;
+  }
+
+  /* Les trois boutons de la fenêtre partent avec la barre latérale : ils passent dans le titre. */
+  .y-bureau .e-titre::before {
+    content: '';
+    flex: none;
+    width: 58px;
+    height: 14px;
+    margin-right: 14px;
+    background:
+      radial-gradient(circle at 7px 7px, #ec6a5e 6.500px, transparent 7px),
+      radial-gradient(circle at 29px 7px, #f4bf4f 6.500px, transparent 7px),
+      radial-gradient(circle at 51px 7px, #61c554 6.500px, transparent 7px);
+  }
+
+  .y-bureau .e-saisie .e-bouton:nth-child(2) {
+    display: none; /* sur un écran étroit, la place va au champ */
+  }
+
+  .y-pointeur {
+    width: calc(17 * 100cqw / 480);
+  }
+}

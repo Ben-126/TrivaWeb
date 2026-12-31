@@ -1,0 +1,326 @@
+/* « Partout chez elle. » : l'ouverture, puis une scène collée à l'écran que le défilement fait avancer. */
+.s-systeme {
+  --y-tete: clamp(28px, 7svh, 72px); /* la phrase, quand elle est au-dessus */
+  --y-zone: calc(var(--y-tete) + clamp(96px, 15svh, 136px)); /* où commencent les appareils */
+  --y-libre: calc(100svh - var(--y-zone) - clamp(20px, 4svh, 40px));
+  --y-iphone: min(calc(var(--y-libre) * 0.4793), 330px); /* largeur : 428,9 sur 894,8 */
+  --y-mac: min(1040px, 100%, calc(var(--y-libre) * 1.5));
+  padding-top: var(--s-souffle);
+}
+
+.y-ouverture {
+  text-align: center;
+}
+
+.y-piste {
+  position: relative;
+  height: calc(var(--y-ecrans, 1) * 100svh);
+}
+
+.y-collant {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  margin: 0 calc(-1 * var(--s-bord));
+}
+
+.y-moment {
+  position: absolute;
+  z-index: 2;
+  top: var(--y-tete);
+  right: var(--s-bord);
+  left: var(--s-bord);
+  text-align: center;
+  pointer-events: none;
+}
+
+.suite .y-moment h3 {
+  margin: 0;
+  font-size: clamp(27px, 3.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.y-moment .s-petit {
+  margin-top: 10px;
+  text-wrap: balance;
+}
+
+/* Les appareils */
+.y-scene {
+  position: absolute;
+  inset: var(--y-zone) var(--s-bord) auto;
+  height: var(--y-libre);
+}
+
+.y-scene > * {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.y-loge {
+  flex: none;
+}
+
+.y-loge-iphone {
+  width: var(--y-iphone);
+  aspect-ratio: 428.9 / 894.8;
+}
+
+.y-loge-ipad {
+  aspect-ratio: 1120 / 1464;
+}
+
+.y-loge-mac {
+  width: var(--y-mac);
+  aspect-ratio: 1650 / 1089;
+}
+
+.y-scene .appareil {
+  will-change: transform, opacity;
+}
+
+.y-scene > .y-rang {
+  bottom: 16%; /* un peu plus haut que le milieu : la rangée reste près de sa phrase */
+}
+
+.y-rang {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: min(1200px, 100%, calc(var(--y-libre) * 2.75));
+  height: fit-content;
+}
+
+.y-rang > :first-child {
+  width: 11.8%;
+  aspect-ratio: 428.9 / 894.8;
+}
+
+.y-rang > .y-loge-ipad {
+  width: 26.5%;
+}
+
+.y-rang > :last-child {
+  width: 54%;
+  aspect-ratio: 1650 / 1089;
+}
+
+/* Un écran mis en page en vrais points, puis réduit d'un bloc : les lettres gardent leur dessin. */
+.y-points,
+.y-bureau {
+  --p: 1px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--l);
+  height: var(--h);
+  overflow: hidden;
+  transform: scale(tan(atan2(100cqw, var(--l))));
+  transform-origin: 0 0;
+  color: #fff;
+}
+
+.y-points p,
+.y-bureau p {
+  margin: 0;
+}
+
+.y-points b,
+.y-bureau b {
+  font-weight: 600;
+}
+
+.y-points canvas,
+.y-bureau canvas {
+  display: block;
+}
+
+.y-fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.y-icone {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.y-app {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+/* Grand écran : l'iPhone prend toute la hauteur, et sa phrase se pose à côté, d'un côté puis de l'autre. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  .s-systeme {
+    --y-iphone: min(calc(88svh * 0.4793), 420px);
+    --y-ecart: clamp(32px, 5vw, 88px);
+  }
+
+  .y-scene .y-loge-iphone {
+    top: calc(-1 * var(--y-zone));
+    height: 100svh;
+    aspect-ratio: auto;
+    display: grid;
+    align-content: center;
+  }
+
+  .y-moment:is(.y-pour-ile, .y-pour-siri, .y-pour-widget, .y-pour-spotlight) {
+    top: 50%;
+    width: min(400px, calc(50vw - var(--y-iphone) / 2 - var(--y-ecart) - 24px));
+    translate: 0 -50%;
+  }
+
+  .y-moment:is(.y-pour-ile, .y-pour-widget) {
+    right: calc(50% + var(--y-iphone) / 2 + var(--y-ecart));
+    left: auto;
+    text-align: right;
+  }
+
+  .y-moment:is(.y-pour-siri, .y-pour-spotlight) {
+    right: auto;
+    left: calc(50% + var(--y-iphone) / 2 + var(--y-ecart));
+    text-align: left;
+  }
+}
+
+/* Tablette debout : la largeur commande, tout se rapproche de la phrase. */
+@media (min-width: 820px) and (orientation: portrait) {
+  .s-systeme {
+    --y-tete: 9svh;
+    --y-iphone: min(calc(var(--y-libre) * 0.4793), 400px);
+  }
+
+  .suite .y-moment h3 {
+    font-size: clamp(36px, 5.2vw, 52px);
+  }
+
+  .y-scene > :is(.y-rang, .y-loge-mac) {
+    bottom: 28%;
+  }
+}
+
+/* Même seuil que ETROIT dans systeme.ts : un appareil à la fois, au milieu. */
+@media (max-width: 819px) {
+  .s-systeme {
+    --y-tete: clamp(20px, 5svh, 44px);
+    --y-zone: calc(var(--y-tete) + clamp(88px, 14svh, 124px));
+    --y-iphone: min(calc(var(--y-libre) * 0.4793), 72vw);
+    --y-mac: min(100%, calc(var(--y-libre) * 0.74), 480px);
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .y-collant {
+    margin: 0 -16px;
+  }
+
+  .y-moment,
+  .y-scene {
+    right: 16px;
+    left: 16px;
+  }
+
+  .y-moment .s-petit {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .y-scene > .y-rang {
+    bottom: 0;
+  }
+
+  .y-rang {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .y-rang > :first-child,
+  .y-rang > :last-child {
+    display: none;
+  }
+
+  .y-rang > .y-loge-ipad {
+    width: min(100%, calc(var(--y-libre) * 0.765), 560px);
+  }
+
+  .y-loge-mac {
+    aspect-ratio: 480 / 636;
+  }
+}
+
+/* Version calme : six images fixes, l'une sous l'autre. */
+.y-calme .y-piste {
+  height: auto;
+}
+
+.y-calme .y-moment {
+  position: static;
+  width: auto;
+  text-align: center;
+  translate: none;
+}
+
+.y-figure {
+  margin-top: var(--s-souffle);
+}
+
+.y-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 40px 3.8%;
+  max-width: 1200px;
+  margin: 40px auto 0;
+}
+
+.y-calme .y-loge-iphone {
+  width: min(280px, 72vw);
+}
+
+.y-calme .y-loge-mac {
+  width: min(960px, 100%, 112svh);
+}
+
+@media (min-width: 820px) {
+  .y-image {
+    flex-wrap: nowrap;
+  }
+
+  .y-figure-handoff .y-loge-iphone { width: 11.8%; }
+  .y-figure-handoff .y-loge-ipad { width: 26.5%; }
+  .y-figure-handoff .y-loge-mac { width: 54%; }
+}
+
+@media (max-width: 819px) {
+  .y-calme .y-loge-ipad {
+    width: min(320px, 90%);
+  }
+
+  .y-calme .y-loge-mac {
+    width: min(420px, 100%);
+  }
+}
+
+/* Réglage « Augmenter le contraste » du système, comme dans contraste.css. */
+@media (prefers-contrast: more) {
+  .suite :is(.y-progres, .y-vide span, .y-champ, .y-recentes span, .y-saisie-mac, .y-siri span) {
+    color: #d6d6db;
+  }
+
+  .suite :is(.y-etape, .y-aile b) {
+    color: #64b5ff;
+  }
+}
