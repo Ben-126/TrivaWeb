@@ -133,6 +133,44 @@ body {
   padding-top: 64vh;
 }
 
+/* La présentation en texte passe devant la question et la scène, qui sont fixes. */
+.sans-film {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  background: #fff;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.sans-film h2 {
+  margin: 40px 0 12px;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.sans-film a {
+  color: #0066cc;
+}
+
+@media (scripting: none) {
+  #question.attente {
+    position: static;
+    width: auto;
+    padding: 64px 24px 0;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    scale: none;
+    translate: none;
+  }
+
+  .message {
+    padding-top: 24px;
+  }
+}
+
 [hidden] {
   display: none !important;
 }

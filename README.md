@@ -16,8 +16,8 @@
   <a href="https://github.com/Ben-126/Triva"><b>Voir le code de l'app</b></a>
 </p>
 
-> [!WARNING]
-> **En cours de construction : le site n'est pas fini.** La version en ligne est mise à jour au fil du travail. Elle peut être incomplète, et tout peut encore changer.
+> [!NOTE]
+> Site en cours de construction.
 
 ## Le film
 
@@ -29,11 +29,10 @@ Derrière elle se dresse une porte haute comme un immeuble. Derrière la porte, 
 
 ## Après le film
 
-- **L'app à toucher** : l'écran de Triva refait dans la page, avec des réponses préparées.
-- **« Où va ta question ? »** : ce qui part, et chez qui, pour chacun des trois moteurs.
-- **La clé qui voyage** : elle ouvre l'iPhone, l'iPad, puis le Mac, avec la même conversation partout.
-- **« Partout chez elle. »** : six moments sur l'iPhone, l'iPad et le Mac, joués tout seuls : Dynamic Island, Siri, widget, Spotlight, Handoff et barre des menus. Une fois la partie vue, on touche un mot pour revoir un moment.
-- **« Pourquoi Triva existe ? »** : l'histoire de Ben, présentée comme une réponse de Triva. Écrite par Ben, pas par une IA.
+- **Essaie Triva dans la page** : son écran réagit quand on le touche, avec des réponses préparées.
+- **« Où va ta question ? »** : ce qui reste sur l'appareil et ce qui en sort, selon l'IA choisie.
+- **« Partout chez elle. »** : Triva dans la Dynamic Island, Siri, les widgets, Spotlight, Handoff et la barre des menus du Mac.
+- **« Pourquoi Triva existe ? »** : l'histoire de l'app, écrite par Ben, pas par une IA.
 
 ## Triva, c'est quoi ?
 
@@ -44,31 +43,17 @@ Une app de recherche IA pour iPhone, iPad et Mac. Elle cherche sur le web, lit, 
 - **Trois moteurs au choix** : Apple Intelligence, un modèle local, ou ta propre clé.
 - **Même sans Internet**, elle répond, et prévient alors que c'est sans source.
 
-L'app n'est pas encore disponible : elle arrivera plus tard sur l'App Store. En attendant, [son code est public](https://github.com/Ben-126/Triva).
+L'app n'est pas encore sur l'App Store, mais [son code est public](https://github.com/Ben-126/Triva).
 
-## Où en est le site
-
-- [x] Scénario, storyboard et textes
-- [x] Base technique et modèle 3D de la loupe
-- [x] Test technique : la loupe en verre et la porte
-- [x] Le film en entier, en brouillon, au bon rythme
-- [x] La suite de la page, en brouillon
-- [x] Les scènes finales et l'app à toucher
-- [x] Finitions : téléphone, animations réduites, vitesse de chargement
-- [x] « Partout chez elle. » : Triva dans l'iPhone, l'iPad et le Mac
-- [ ] Sortie
-
-## Fabriqué avec
+## Pour les devs
 
 | Outil | Pour quoi faire |
 |---|---|
 | [Three.js](https://threejs.org) | la 3D, dont le verre de la loupe |
 | [GSAP et ScrollTrigger](https://gsap.com) | le film qui suit le défilement |
-| [Sculta](https://github.com/wrong-nebula/sculta) | les modèles 3D de la loupe, de la serrure et de l'iPhone, écrits en code |
+| [Sculta](https://github.com/wrong-nebula/sculta) | les modèles 3D, écrits en code |
 | [Vite](https://vite.dev) et TypeScript | le développement et la version publiée |
 | [Vercel](https://vercel.com) | l'hébergement |
-
-## Lancer le site chez toi
 
 Il faut Node.js 26.
 
@@ -84,8 +69,6 @@ npm run dev
 | `npm run dev` | lance le site sur ton ordinateur |
 | `npm run build` | prépare la version à publier, dans `dist/` |
 | `npm run modeles` | régénère les modèles 3D depuis `modeles/` (facultatif, demande Sculta) |
-
-## Les dossiers
 
 ```
 src/       le code du site

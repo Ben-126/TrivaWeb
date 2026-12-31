@@ -1,4 +1,23 @@
+# Tout le monde peut lire ce site, IA comprises.
 User-agent: *
+Allow: /
+
+# OpenAI (ChatGPT) : entraînement, recherche, visite demandée par une personne
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+# Anthropic (Claude) : entraînement, recherche, visite demandée par une personne
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+# Google : recherche, usages divers, entraînement et réponses de Gemini
+User-agent: Googlebot
+User-agent: GoogleOther
+User-agent: Google-Extended
+# Meta (Meta AI) : entraînement, recherche, visite demandée par une personne
+User-agent: meta-externalagent
+User-agent: meta-webindexer
+User-agent: meta-externalfetcher
 Allow: /
 
 Sitemap: https://trivaweb.vercel.app/sitemap.xml
