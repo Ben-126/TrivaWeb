@@ -75,7 +75,9 @@ function reponse(): HTMLElement {
     if (numero === 1) detail.append(creer('span', {}, APP.licence.avant, creer('em', { texte: APP.licence.lien })))
     return creer('div', { classe: 'e-source' }, creer('em', { texte: String(numero) }), detail)
   })
-  const actions = (['copier', 'partager', 'ecouter', 'etoile'] as const).map((nom) => creerIcone(nom, GRIS_ACTIONS))
+  // AnswerActionsRow.swift ; la poignée « glisser » n'existe que sur iPad et Mac, donc dans ces fenêtres.
+  const icone = (nom: 'copier' | 'partager' | 'ecouter' | 'etoile'): Element => creerIcone(nom, GRIS_ACTIONS)
+  const actions = [icone('copier'), icone('partager'), icone('ecouter'), creerIconeTrait('glisser'), icone('etoile')]
   return creer('div', { classe: 'e-carte' },
     creer('p', {}, ...texte),
     creer('p', { classe: 'e-legende', texte: APP.avertissement }),

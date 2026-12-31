@@ -317,7 +317,11 @@
   padding: calc(6 * var(--p)) calc(6 * var(--p)) 0;
 }
 
-.e-actions :last-child {
+.e-actions svg {
+  color: rgb(235 235 245 / 0.42);
+}
+
+.e-actions > :last-child {
   margin-left: auto;
 }
 
