@@ -130,7 +130,8 @@ function phrase(ecrans: number, moment: Moment): number {
   const debut = debutDe(moment)
   const fin = debut + DUREES[moment]
   const entree = debut + (moment === 'handoff' ? ATTENTE_HANDOFF : 0)
-  const arrivee = moment === 'ile' ? 1 : part(ecrans, [entree, entree + ENTREE_PHRASE])
+  // La première aussi : tant que la scène n'est pas collée, le titre de la partie est seul à se lire.
+  const arrivee = part(ecrans, [entree, entree + ENTREE_PHRASE])
   const depart = moment === 'mac' ? 0 : part(ecrans, [fin - SORTIE_PHRASE, fin])
   return arrivee * (1 - depart)
 }

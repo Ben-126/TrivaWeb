@@ -7,7 +7,9 @@
   --y-ipad: min(calc(var(--y-libre) * 0.765), 100%);
   --y-mac: min(1040px, 100%, calc(var(--y-libre) * 1.5));
   --y-pres: 0.4; /* combien le Mac grossit quand on s'en approche */
-  padding-top: var(--s-souffle);
+  /* Un seul grand titre à la fois : la scène de la clé est presque sortie quand celui-ci se lit.
+     Ce vide s'ajoute à celui que la scène de la clé garde sous son texte : d'où une valeur par mise en page. */
+  padding-top: 48svh;
   padding-bottom: calc(var(--s-souffle) * 0.6); /* le Mac de l'histoire suit : un peu plus d'air entre les deux */
 }
 
@@ -177,6 +179,7 @@
   .s-systeme {
     --y-iphone: min(calc(88svh * 0.4793), 420px);
     --y-ecart: clamp(32px, 5vw, 88px);
+    padding-top: 38svh;
   }
 
   .y-scene .y-loge-iphone {
@@ -213,6 +216,7 @@
     --y-iphone: min(calc(var(--y-libre) * 0.4793), 400px);
     --y-ipad: min(calc(var(--y-libre) * 0.61), 100%);
     --y-pres: 0.6;
+    padding-top: 18svh;
   }
 
   .suite .y-moment h3 {
@@ -274,6 +278,7 @@
 /* Version calme : six images fixes, l'une sous l'autre. */
 .y-calme.s-systeme {
   --y-pres: 0;
+  padding-top: var(--s-souffle);
 }
 
 .y-calme .y-piste {
