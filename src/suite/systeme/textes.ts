@@ -22,7 +22,10 @@ export const PARTOUT = {
       phrase: 'Tu peux partir. Elle continue.',
       description: "Dynamic Island\u00a0: la recherche continue hors de Triva, puis l'écran verrouillé affiche «\u00a0Réponse prête\u00a0».",
     },
-    siri: { phrase: "Demande, sans ouvrir l'app.", description: 'Siri pose ta question à Triva et lit la réponse. Dans Raccourcis, cinq actions de Triva.' },
+    siri: {
+      phrase: "Demande, sans ouvrir l'app.", precision: 'Quelques améliorations arriveront avec la sortie de Triva.',
+      description: 'Siri pose ta question à Triva et lit la réponse. Dans Raccourcis, cinq actions de Triva.',
+    },
     widget: {
       phrase: 'Une question\u00a0? Un geste.', precision: 'À régler dans les Réglages.',
       description: "Le widget ouvre une nouvelle question. Le bouton Action ouvre Triva, prête à t'écouter.",
