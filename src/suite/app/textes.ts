@@ -9,7 +9,7 @@ export const TITRE = "L'app en vrai"
 export const NOM_ECRAN = "Triva sur l'iPhone"
 
 export const MOTS: Readonly<Record<Ecran, { readonly mot: string; readonly phrase: string }>> = {
-  sources: { mot: 'Sources', phrase: 'Chaque phrase a sa source.' },
+  sources: { mot: 'Sources', phrase: 'Des sources pour vérifier.' },
   images: { mot: 'Images', phrase: 'Des images aussi, quand tu veux.' },
   modes: { mot: 'Modes', phrase: 'Rapide, Approfondie ou Fiable.' },
   hors: { mot: 'Hors connexion', phrase: 'Même sans Internet, elle répond.' },
