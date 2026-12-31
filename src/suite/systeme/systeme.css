@@ -8,6 +8,7 @@
   --y-mac: min(1040px, 100%, calc(var(--y-libre) * 1.5));
   --y-pres: 0.4; /* combien le Mac grossit quand on s'en approche */
   padding-top: var(--s-souffle);
+  padding-bottom: calc(var(--s-souffle) * 0.6); /* le Mac de l'histoire suit : un peu plus d'air entre les deux */
 }
 
 .y-ouverture {
@@ -49,6 +50,14 @@
 .y-moment .s-petit {
   margin-top: 10px;
   text-wrap: balance;
+}
+
+/* Elle ne vient qu'avec le bouton Action : la phrase ne doit pas lui garder une place. */
+.y-collant .y-pour-widget .s-petit {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
 }
 
 /* Les appareils */
@@ -210,9 +219,23 @@
     font-size: clamp(36px, 5.2vw, 52px);
   }
 
-  .y-scene > :is(.y-rang, .y-loge-ipad, .y-loge-mac) {
+  .y-scene > :is(.y-loge-ipad, .y-loge-mac) {
     bottom: 18%;
   }
+
+  /* Trop étroit pour trois appareils de front : l'iPhone et l'iPad, puis le Mac dessous. */
+  .y-scene > .y-rang {
+    bottom: 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: calc(var(--y-libre) * 0.03) 6%;
+    width: 100%;
+  }
+
+  .y-rang > :first-child { width: calc(var(--y-libre) * 0.158); }
+  .y-rang > :nth-child(2) { width: calc(var(--y-libre) * 0.298); }
+  .y-rang > :last-child { width: min(100%, calc(var(--y-libre) * 0.86)); }
 }
 
 /* Même seuil que ETROIT dans systeme.ts : un appareil à la fois, au milieu. */
@@ -303,6 +326,18 @@
   .y-figure-handoff .y-loge-iphone { width: 25%; }
   .y-figure-handoff .y-loge-ipad { width: 48%; }
   .y-figure-handoff .y-loge-mac { width: 100%; }
+
+  /* Le Mac de près, comme dans la version animée : entier, son panneau serait illisible. */
+  .y-calme .y-figure-mac {
+    --y-pres: 0.6;
+    margin-inline: calc(-1 * var(--s-bord));
+    padding-inline: var(--s-bord);
+    overflow: clip;
+  }
+
+  .y-figure-mac .y-image {
+    padding-bottom: 40%; /* la place que prend l'agrandissement */
+  }
 }
 
 @media (max-width: 819px) {

@@ -9,6 +9,8 @@ import type { Moment } from './progression'
 export interface TexteMoment {
   readonly phrase: string
   readonly precision?: string
+  /** Pour les lecteurs d'écran : ce que les appareils dessinés montrent. */
+  readonly description: string
 }
 
 export const PARTOUT = {
@@ -16,12 +18,24 @@ export const PARTOUT = {
   sousTitre: "Triva s'intègre à ton iPhone, ton iPad et ton Mac.",
   /** Si l'essai sur un vrai iPhone échoue : « Quitte l'app, garde un œil dessus. » (décision de Ben). */
   moments: {
-    ile: { phrase: 'Tu peux partir. Elle continue.' },
-    siri: { phrase: "Demande, sans ouvrir l'app." },
-    widget: { phrase: 'Une question\u00a0? Un geste.' },
-    spotlight: { phrase: 'Retrouve ce que tu as déjà demandé.' },
-    handoff: { phrase: 'Commence ici, finis là.', precision: "Handoff passe la conversation d'un appareil à l'autre, directement." },
-    mac: { phrase: 'Toujours en haut de ton écran.', precision: 'À activer dans les Réglages.' },
+    ile: {
+      phrase: 'Tu peux partir. Elle continue.',
+      description: "Dynamic Island\u00a0: la recherche continue hors de Triva, puis l'écran verrouillé affiche «\u00a0Réponse prête\u00a0».",
+    },
+    siri: { phrase: "Demande, sans ouvrir l'app.", description: 'Siri pose ta question à Triva et lit la réponse. Dans Raccourcis, cinq actions de Triva.' },
+    widget: {
+      phrase: 'Une question\u00a0? Un geste.', precision: 'À régler dans les Réglages.',
+      description: "Le widget ouvre une nouvelle question. Le bouton Action ouvre Triva, prête à t'écouter.",
+    },
+    spotlight: { phrase: 'Retrouve ce que tu as déjà demandé.', description: 'Dans Spotlight, le mot «\u00a0ciel\u00a0» retrouve la conversation.' },
+    handoff: {
+      phrase: 'Commence ici, finis là.', precision: "Handoff passe la conversation d'un appareil à l'autre, directement.",
+      description: "Avec Handoff, la conversation de l'iPhone s'ouvre sur l'iPad, puis sur le Mac.",
+    },
+    mac: {
+      phrase: 'Toujours en haut de ton écran.', precision: 'À activer dans les Réglages.',
+      description: "Sur le Mac, Triva s'ouvre depuis la barre des menus, ou depuis un texte sélectionné, par le menu Services.",
+    },
   } satisfies Record<Moment, TexteMoment>,
 } as const
 

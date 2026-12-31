@@ -52,6 +52,11 @@
   color: rgb(235 235 245 / 0.6);
 }
 
+.y-sur-l-ile {
+  top: 32.5px;
+  left: 201px;
+}
+
 /* L'île étendue : 374 sur 119 points, relevé sur la vraie app */
 .y-deployee {
   top: 14px;

@@ -1,11 +1,11 @@
 import { REPONSE } from '../../film/contenu'
 import { creer } from '../dom'
-import { borner, entreDeux, montrer, ouvrir, type Couche } from './couche'
+import { borner, creerDoigt, entreDeux, montrer, ouvrir, type Couche } from './couche'
 import { creerArret, creerSymbole, creerTrait } from './icones'
 import type { EtatIphone } from './progression'
 import { ETAPES, SOURCES_LUES } from './textes'
 
-/** Moment 1 : la Dynamic Island, tant que la recherche dure (la fin est dans verrou.ts). Cotes relevées sur la vraie app. */
+/** Moment 1 : la Dynamic Island, compacte, puis étendue par un appui long (HIG, « Live Activities »), tant que la recherche dure (la fin est dans verrou.ts). Cotes relevées sur la vraie app. */
 const AILE = 52.33 // points : largeur de chaque côté de la caméra, île compacte
 /** L'île compacte, vue depuis le panneau de l'île étendue (374 x 119, en 14, 14). */
 const COMPACTE = { cote: 71.7, bas: 82, rayon: 18.5, symbole: { x: 83.7, y: 6.5, taille: 24 } } as const
@@ -24,7 +24,8 @@ export function creerIle(): Couche<EtatIphone> {
   const etape = creer('b', { classe: 'y-etape' })
   const texte = creer('div', { classe: 'y-dedans' }, etape, creer('span', { texte: REPONSE.question }))
   const deployee = creer('div', { classe: 'y-deployee' }, symbole, sortie, texte)
-  const element = creer('div', { classe: 'y-ile' }, gauche, droite, creer('i', { classe: 'y-camera' }), deployee)
+  const doigt = creerDoigt('y-sur-l-ile')
+  const element = creer('div', { classe: 'y-ile' }, gauche, droite, creer('i', { classe: 'y-camera' }), deployee, doigt.element)
 
   /** Forme et contenu d'un seul geste : le symbole glisse de sa petite place à sa grande, le texte descend avec le bord. */
   const deployer = (part: number): void => {
@@ -39,7 +40,8 @@ export function creerIle(): Couche<EtatIphone> {
 
   return {
     element,
-    poser({ etape: rang, ileCompacte, ileDeployee }) {
+    poser({ etape: rang, ileCompacte, ileDeployee, doigtIle }) {
+      doigt.poser(doigtIle)
       montrer(gauche, ileCompacte > 0 ? 1 : 0, `translateX(${(1 - ileCompacte) * AILE}px)`)
       montrer(droite, ileCompacte > 0 ? 1 : 0, `translateX(${(ileCompacte - 1) * AILE}px)`)
       const signe = rang >= LECTURE ? 1 : 0

@@ -28,9 +28,10 @@ interface Montage {
 
 function creerTextes(): Readonly<Record<Moment, HTMLElement>> {
   return parMoment((moment) => {
-    const { phrase, precision }: TexteMoment = PARTOUT.moments[moment]
+    const { phrase, precision, description }: TexteMoment = PARTOUT.moments[moment]
     const texte = creer('div', { classe: `y-moment y-pour-${moment}` }, creer('h3', { texte: phrase }))
     if (precision) texte.append(creer('p', { classe: 's-petit', texte: precision }))
+    texte.append(creer('p', { classe: 'pour-lecteurs', texte: description }))
     return texte
   })
 }
@@ -101,7 +102,6 @@ class Scene implements Montage {
   readonly #oublier: () => void
   #appareils: Appareils | undefined
   #places: Places | undefined
-  readonly #precision: HTMLElement | null
   #ecrans = 0
   #image = 0
   #heure = 0
@@ -110,7 +110,6 @@ class Scene implements Montage {
   constructor(piste: HTMLElement, textes: Readonly<Record<Moment, HTMLElement>>) {
     this.#piste = piste
     this.#textes = textes
-    this.#precision = textes.mac.querySelector('p')
     const scene = creer('div', { classe: 'y-scene', attributs: { 'aria-hidden': 'true' } },
       creer('div', { classe: 'y-rang' }, ...Object.values(this.#cases)), ...Object.values(this.#loges))
     this.#collant = creer('div', { classe: 'y-collant' }, ...MOMENTS.map((moment) => textes[moment]), scene)
@@ -162,9 +161,11 @@ class Scene implements Montage {
 
   #mesurer(): void {
     const { iphone, ipad, mac } = this.#loges
+    const rangee = { iphone: endroit(this.#cases.iphone), ipad: endroit(this.#cases.ipad), mac: endroit(this.#cases.mac) }
     this.#places = {
       grandes: { iphone: endroit(iphone), ipad: endroit(ipad), mac: endroit(mac) },
-      rangee: { iphone: endroit(this.#cases.iphone), ipad: endroit(this.#cases.ipad), mac: endroit(this.#cases.mac) },
+      rangee,
+      empilee: rangee.mac.y - rangee.ipad.y > rangee.ipad.l / 2,
       largeurEcran: this.#collant.clientWidth,
     }
     this.#appareils?.mac.mesurer()
@@ -197,7 +198,10 @@ class Scene implements Montage {
     const etat = etatPartout(ecrans, this.#etroit.matches)
     this.#piste.dataset.moment = etat.moment
     for (const moment of MOMENTS) this.#textes[moment].style.opacity = String(etat.phrases[moment])
-    if (this.#precision) this.#precision.style.opacity = String(etat.precisionMac)
+    for (const moment of MOMENTS) {
+      const precision = this.#textes[moment].querySelector<HTMLElement>('.s-petit')
+      if (precision) precision.style.opacity = String(etat.precisions[moment] ?? 1)
+    }
     if (!this.#appareils) return
     const { iphone, ipad, mac } = this.#appareils
     this.#placer(etat.scene, this.#appareils)

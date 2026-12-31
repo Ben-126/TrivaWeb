@@ -15,7 +15,7 @@ export const debutDe = (moment: Moment): number =>
   MOMENTS.slice(0, MOMENTS.indexOf(moment)).reduce((somme, avant) => somme + DUREES[avant], 0)
 
 /** Un état bien lisible de chaque moment : celui des six images de la version calme. */
-export const IMAGE_FIXE = { ile: 0.5, siri: 0.5, widget: 0.36, spotlight: 0.8, handoff: 0.95, mac: 0.3 } as const satisfies Record<Moment, number>
+export const IMAGE_FIXE = { ile: 0.48, siri: 0.5, widget: 0.36, spotlight: 0.8, handoff: 0.95, mac: 0.3 } as const satisfies Record<Moment, number>
 
 type Passage = readonly [debut: number, fin: number]
 
@@ -33,6 +33,8 @@ export interface EtatIphone {
   readonly etape: Etape
   readonly ileCompacte: number
   readonly ileDeployee: number
+  /** L'appui long sur l'île, qui l'ouvre. */
+  readonly doigtIle: number
   /** L'écran verrouillé, avec l'activité en direct : « Réponse prête ». */
   readonly verrou: number
   /** Siri ouverte : le voile sur l'écran d'accueil. */
@@ -109,8 +111,8 @@ export interface EtatScene {
 export interface EtatPartout {
   readonly moment: Moment
   readonly phrases: Readonly<Record<Moment, number>>
-  /** « À activer dans les Réglages. » ne parle que de la barre des menus. */
-  readonly precisionMac: number
+  /** Les précisions qui ne valent que pour une part de leur moment : le bouton Action, la barre des menus. */
+  readonly precisions: Readonly<Partial<Record<Moment, number>>>
   readonly scene: EtatScene
   readonly iphone: EtatIphone
   readonly ipad: EtatTablette
@@ -137,7 +139,7 @@ function phrase(ecrans: number, moment: Moment): number {
  * Quand chaque étape remplace la précédente, dans le moment 1 : toutes pendant que l'île est étendue.
  * La fin n'y est pas : hors de l'app, iOS retire l'île dès que la réponse est prête. Elle s'affiche sur l'écran verrouillé.
  */
-const DEBUTS_ETAPES = [0.35, 0.44, 0.54] as const
+const DEBUTS_ETAPES = [0.37, 0.44, 0.51] as const
 
 function etapeDe(t: number): Etape {
   return DEBUTS_ETAPES.filter((debut) => t >= debut).length as Etape
@@ -147,14 +149,18 @@ const CONVERSATION_OUVERTE = 0.1
 const LETTRES: Passage = [0.27, 0.42]
 const NOMBRE_DE_LETTRES = 4
 
+/** Tout ce qui nomme le bouton Action : absent tant qu'on regarde le widget. */
+const boutonAction = (widget: number): number => entre(widget, [0.29, 0.35], [0.82, 0.89])
+
 function iphone(l: Readonly<Record<Moment, number>>): EtatIphone {
   const { ile, siri, widget, spotlight, handoff } = l
   return {
-    recherche: 1 - part(ile, [0.05, 0.13]),
+    recherche: 1 - part(ile, [0.04, 0.11]),
     etape: etapeDe(ile),
-    ileCompacte: entre(ile, [0.1, 0.17], [0.73, 0.77]),
-    ileDeployee: entre(ile, [0.2, 0.26], [0.64, 0.69]),
-    verrou: part(ile, [0.78, 0.84]) * (1 - part(siri, [0, 0.08])),
+    ileCompacte: entre(ile, [0.08, 0.14], [0.75, 0.78]),
+    ileDeployee: entre(ile, [0.255, 0.305], [0.585, 0.63]),
+    doigtIle: entre(ile, [0.2, 0.235], [0.31, 0.35]),
+    verrou: part(ile, [0.785, 0.845]) * (1 - part(siri, [0, 0.08])),
     siri: entre(siri, [0.08, 0.13], [0.59, 0.65]),
     siriPart: part(siri, [0.57, 0.65]),
     repliques: [part(siri, [0.1, 0.14]), part(siri, [0.17, 0.21]), part(siri, [0.25, 0.29]), part(siri, [0.33, 0.4])],
@@ -164,7 +170,7 @@ function iphone(l: Readonly<Record<Moment, number>>): EtatIphone {
     approche: entre(widget, [0.37, 0.45], [0.66, 0.75]),
     appui: entre(widget, [0.42, 0.48], [0.67, 0.71]),
     bouton: entre(widget, [0.5, 0.54], [0.63, 0.67]),
-    repere: entre(widget, [0.29, 0.35], [0.82, 0.89]),
+    repere: boutonAction(widget),
     ecoute: part(widget, [0.56, 0.65]) * (1 - part(spotlight, [0, 0.11])),
     spotlight: handoff < CONVERSATION_OUVERTE ? part(spotlight, [0.17, 0.25]) : 0,
     lettres: Math.round(borner((spotlight - LETTRES[0]) / (LETTRES[1] - LETTRES[0])) * NOMBRE_DE_LETTRES),
@@ -250,7 +256,7 @@ export function etatPartout(ecrans: number, etroit: boolean): EtatPartout {
   return {
     moment: MOMENTS.findLast((moment) => ecrans >= debutDe(moment)) ?? 'ile',
     phrases: parMoment((moment) => phrase(ecrans, moment)),
-    precisionMac: 1 - part(local.mac, VERS_LES_SERVICES),
+    precisions: { widget: boutonAction(local.widget), mac: 1 - part(local.mac, VERS_LES_SERVICES) },
     scene: appareils.scene,
     iphone: iphone(local),
     ipad: appareils.ipad,

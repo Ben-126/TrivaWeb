@@ -35,6 +35,7 @@
 
 .y-clavier .y-touche-large { width: 45.4px; }
 .y-clavier .y-touche-bas { width: 93px; font-size: 18px; }
+.y-clavier .y-valider-loupe { background: #0a84ff; }
 .y-clavier .y-touche-espace { width: 191px; }
 
 .y-clavier > .y-sous-clavier {

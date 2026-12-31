@@ -11,8 +11,10 @@ export interface Endroit {
 export interface Places {
   /** Là où chaque appareil est mis en page, en grand. */
   readonly grandes: Readonly<Record<Appareil, Endroit>>
-  /** Côte à côte, tous les trois entiers. */
+  /** Tous les trois entiers, côte à côte ou le Mac dessous. */
   readonly rangee: Readonly<Record<Appareil, Endroit>>
+  /** Tablette debout : le Mac est sous les deux autres, déjà assez grand pour se passer de gros plan. */
+  readonly empilee?: boolean
   readonly largeurEcran: number
 }
 
@@ -41,10 +43,10 @@ function dePres(grande: Endroit, petite: Endroit): Vue {
 const melanger = (a: Vue, b: Vue, part: number): Vue =>
   ({ x: entreDeux(a.x, b.x, part), y: entreDeux(a.y, b.y, part), zoom: entreDeux(a.zoom, b.zoom, part) })
 
-function vueDe({ ipad, mac }: EtatScene['camera'], { grandes, rangee }: Places): Vue {
+function vueDe({ ipad, mac }: EtatScene['camera'], { grandes, rangee, empilee }: Places): Vue {
   const total = ipad + mac
   if (total === 0) return DE_LOIN
-  const cible = melanger(dePres(grandes.ipad, rangee.ipad), dePres(grandes.mac, rangee.mac), mac / total)
+  const cible = melanger(dePres(grandes.ipad, rangee.ipad), empilee ? DE_LOIN : dePres(grandes.mac, rangee.mac), mac / total)
   return melanger(DE_LOIN, cible, Math.min(1, total))
 }
 

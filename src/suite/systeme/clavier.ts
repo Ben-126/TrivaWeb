@@ -11,7 +11,7 @@ export function creerClavier(valider: Trait): HTMLElement {
     return creer('div', {}, ...(i === RANGEES.length - 1 ? [large('majuscule'), ...touches, large('effacer')] : touches))
   })
   return creer('div', { classe: 'y-clavier' }, ...rangees,
-    creer('div', {}, creer('b', { classe: 'y-touche-bas', texte: '123' }), creer('b', { classe: 'y-touche-espace' }), creer('b', { classe: 'y-touche-bas' }, creerTrait(valider))),
+    creer('div', {}, creer('b', { classe: 'y-touche-bas', texte: '123' }), creer('b', { classe: 'y-touche-espace' }), creer('b', { classe: `y-touche-bas y-valider-${valider}` }, creerTrait(valider))),
     creer('div', { classe: 'y-sous-clavier' }, creerTrait('sourire'), creerTrait('micro')))
 }
 
