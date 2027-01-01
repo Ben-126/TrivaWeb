@@ -21,7 +21,7 @@ interface Flottante {
 }
 
 const FLOTTANTES: readonly Flottante[] = [
-  { texte: 'Combien pèse un nuage\u00a0?', large: [0.02, 0.42], haut: [-0.2, 0.44], proximite: 0.25 },
+  { texte: 'Combien pèse un nuage\u00a0?', large: [0.02, 0.42], haut: [-0.2, 0.41], proximite: 0.25 },
   { texte: 'Est-ce que les poissons dorment\u00a0?', large: [-0.26, 0.35], haut: [-0.07, 0.36], proximite: 0.8 },
   { texte: 'Qui a inventé les frites\u00a0?', large: [0.3, 0.31], haut: [0.18, 0.27], proximite: 0.95 },
   { texte: 'Les chats voient-ils la nuit\u00a0?', large: [-0.36, 0.2], haut: [-0.22, 0.2], proximite: 0.1 },

@@ -12,6 +12,7 @@ export interface Page {
   readonly piste: HTMLElement
   readonly question: HTMLElement
   readonly recit: HTMLElement
+  readonly marque: HTMLElement
   readonly passer: HTMLButtonElement
   readonly panne: HTMLElement
   readonly suite: HTMLElement
@@ -29,12 +30,12 @@ export function lirePage(): Page {
     piste: trouver('piste', HTMLElement),
     question: trouver('question', HTMLElement),
     recit: trouver('recit', HTMLElement),
+    marque: trouver('marque', HTMLElement),
     passer: trouver('passer', HTMLButtonElement),
     panne: trouver('panne', HTMLElement),
     suite: trouver('suite', HTMLElement),
   }
   page.passer.textContent = PHRASES_DU_FILM.passer
-  page.passer.setAttribute('aria-label', 'Passer le film') // « Passer » seul ne dit pas quoi
   return page
 }
 
@@ -45,8 +46,8 @@ export function montrerFilm({ toile, question }: Page): void {
 }
 
 /** Ni film ni défilement : la suite seule, en haut de la page. */
-export function montrerSuiteSeule({ toile, piste, question, passer, suite }: Page): void {
-  for (const element of [toile, piste, passer]) element.hidden = true
+export function montrerSuiteSeule({ toile, piste, question, marque, passer, suite }: Page): void {
+  for (const element of [toile, piste, marque, passer]) element.hidden = true
   question.classList.remove('attente')
   suite.classList.remove('apres-film', 'net', 'devant')
   suite.hidden = false
@@ -66,12 +67,14 @@ export function montrerPanne(page: Page): void {
   page.panne.replaceChildren(image, message)
 }
 
-/** Quand le film finit, « Passer » n'a plus lieu d'être. Le crédit de la vidéo est dans le pied de page. */
-export function suivreFin({ passer }: Page, film: Film): void {
-  passer.hidden = film.credit > 0
+/** Quand le film finit, « Triva » et « Passer le film » n'ont plus lieu d'être. Le crédit de la vidéo est dans le pied de page. */
+export function suivreFin({ marque, passer }: Page, film: Film): void {
+  const fini = film.credit > 0
+  marque.hidden = fini
+  passer.hidden = fini
 }
 
-/** « Passer » : l'image s'efface, le film saute à l'app ouverte, et la suite prend sa place. Renvoie de quoi arrêter. */
+/** « Passer le film » : l'image s'efface, le film saute à l'app ouverte, et la suite prend sa place. Renvoie de quoi arrêter. */
 export function brancherPasser({ toile, passer, suite }: Page, film: Film, surFin: () => void): () => void {
   let attente: ReturnType<typeof setTimeout> | undefined
   const sauter = (): void => {

@@ -66,6 +66,29 @@ body {
   -webkit-user-select: none; /* tirer l'écran à la souris ne sélectionne rien */
 }
 
+/* Le nom, pendant tout le film : blanc inversé par ce qu'il y a derrière, donc noir sur blanc et blanc sur noir. */
+#marque {
+  position: fixed;
+  z-index: 1;
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(var(--bord) + env(safe-area-inset-left));
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 44px; /* aligné sur « Passer le film » */
+  letter-spacing: -0.01em;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+/* Sans film, pas de nom par-dessus la page. */
+@media (prefers-reduced-motion: reduce) or (scripting: none) {
+  #marque {
+    display: none;
+  }
+}
+
 /* La cible fait 44 px de haut ; la capsule visible, dessinée derrière le mot, est plus petite. */
 #passer {
   position: fixed;

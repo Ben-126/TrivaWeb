@@ -70,7 +70,7 @@ export const PHRASES_DU_FILM = {
   deverrouiller: 'Glisse vers le haut pour déverrouiller',
   nom: 'Triva',
   revelation: 'Tout ce que tu viens de voir, Triva le fait gratuitement, et en quelques secondes.',
-  passer: 'Passer',
+  passer: 'Passer le film',
   creditVideo: 'Vidéo\u00a0: Courtesy NASA/JPL-Caltech',
 } as const;
 
